@@ -40,13 +40,14 @@ not a GitHub pull request, report that link as unchecked and finish the other
 checks; never infer its state from the plan's text.
 
 Open the report with the plans grouped by status word, each with its title. On a
-yes to Done, change only the status line. Then offer one list to delete: every
-Done or proposed-Done plan, and every opinion folder linked only from plans on
-the list, whatever its age. One yes covers the list; the user may name items to
-keep, or plans to move to `.drakom-ai/specs/` instead. Leave off the list,
-naming why, a plan marked `**Kind:** Pinned` and a Done plan whose status line
-names a step still to do. Keep deleted plans' unique decisions in local context
-and repair links; ask which uncertain plans still matter before deleting any.
+yes to Done, change only the status line. Also offer one list to delete: every
+Done or proposed-Done plan and each opinion folder linked only from plans on it,
+whatever its age. One yes covers the list; the user may name items to keep, or
+plans to move to `.drakom-ai/specs/` instead; a plan kept, moved or not made
+Done keeps its folders. Leave off, naming why, an uncertain plan, one with a
+pull request open, a `**Kind:** Pinned` plan and one whose status line names a
+step still to do. Keep deleted plans' unique decisions locally and repair links;
+ask which uncertain plans still matter before deleting any.
 
 ## Opinion folders
 

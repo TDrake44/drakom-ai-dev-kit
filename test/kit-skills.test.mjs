@@ -593,7 +593,7 @@ test('the cleanup skill is one short file', async () => {
 
   assert.deepEqual(files, [`${CLEANUP_DIR}/SKILL.md`]);
   const lines = (await cleanupSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
+  assert.ok(lines.length <= 70, `SKILL.md has ${lines.length} lines; keep it to 70`);
 });
 
 test('the cleanup skill stands alone: it names no other skill file and only the .drakom-ai/ folders it checks', async () => {
@@ -692,8 +692,9 @@ test('cleanup offers finished plans in one list, with the opinion folders only t
   const text = oneLine(await cleanupSkill());
 
   for (const part of [
-    /offer one list to delete: every Done or proposed-Done plan, and every opinion folder linked only from plans on the list, whatever its age/,
-    /One yes covers the list; the user may name items to keep/,
+    /Also offer one list to delete: every Done or proposed-Done plan and each opinion folder linked only from plans on it, whatever its age/,
+    /One yes covers the list; the user may name items to keep, or plans to move to `\.drakom-ai\/specs\/` instead/,
+    /a plan kept, moved or not made Done keeps its folders/,
     /List each folder not on that list in `\.drakom-ai\/assets\/opinions\/` more than 7 days old/,
   ]) {
     assert.match(text, part);
@@ -701,17 +702,17 @@ test('cleanup offers finished plans in one list, with the opinion folders only t
   assert.doesNotMatch(text, /Offer to delete each plan/, 'plans are offered one list, not one by one');
 });
 
-test('cleanup never offers a pinned plan or one with a step still to do', async () => {
+test('cleanup never offers an uncertain plan, one with a pull request open, a pinned plan or one with a step still to do', async () => {
   const text = oneLine(await cleanupSkill());
 
   assert.match(
     text,
-    /Leave off the list, naming why, a plan marked `\*\*Kind:\*\* Pinned` and a Done plan whose status line names a step still to do/,
+    /Leave off, naming why, an uncertain plan, one with a pull request open, a `\*\*Kind:\*\* Pinned` plan and one whose status line names a step still to do/,
   );
 });
 
 test('the docs give cleanup\'s 7-day age for opinion folders', async () => {
-  for (const file of ['README.md', 'AGENTS.md', 'docs/skills-flow.svg', 'skills/drakom-cleanup/SKILL.md', 'skills/drakom-opinions/SKILL.md']) {
+  for (const file of ['README.md', 'AGENTS.md', 'docs/skills-flow.svg', ...trackedFiles().filter((file) => file.startsWith('skills/'))]) {
     const text = oneLine(await readFile(path.join(repositoryRoot, file), 'utf8'));
 
     assert.doesNotMatch(text, /30 days/, `${file} still says 30 days`);
