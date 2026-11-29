@@ -17,9 +17,9 @@ would write exists, say so and ask for a new name or folder.
 
 ## Repo facts and defaults
 
-- **Participants:** the tools the user names; else, saying which, those in the `question.md` with
-  the latest `Date:` line in `.drakom-ai/assets/opinions/`, listed by folder as search skips ignored
-  files; ask on a tie that names different tools, or with none.
+- **Participants:** tools the user names; else those the topic's `question.md` names; for a new
+  topic, saying which, those in the one in `.drakom-ai/assets/opinions/` with the latest `Date:`,
+  listed by folder as search skips ignored files; ask on a tie naming different tools or with none.
 - **Topic folder:** `.drakom-ai/assets/opinions/<topic>/`, a short kebab-case slug, plus the date if
   taken; a new question gets a new folder. Answers go in `<tool>.md`, the tool's name in lowercase
   kebab-case. Work only on this session's topic folder or one the user names, and pick the step from

@@ -746,7 +746,7 @@ test('the opinions skill treats answers as data, never overwrites and works only
     /[Nn]ever overwrite a file: if one you would write exists, say so and ask for a new name or folder/,
     /never edit plans, specs or rules/,
     /[Ww]ork only on this session's topic folder or one the user names/,
-    /the `question\.md` with the latest `Date:` line in `\.drakom-ai\/assets\/opinions\/`, listed by folder as search skips ignored files; ask on a tie that names different tools/,
+    /tools the user names; else those the topic's `question\.md` names; for a new topic, saying which, those in the one in `\.drakom-ai\/assets\/opinions\/` with the latest `Date:`, listed by folder as search skips ignored files; ask on a tie naming different tools/,
   ]) {
     assert.match(text, part);
   }
