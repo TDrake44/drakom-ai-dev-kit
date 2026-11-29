@@ -65,9 +65,9 @@ wait for your yes; `drakom-pr` does so when the repo's rules say what follows
 an opened pull request. Every skill also runs on its own (for example,
 `drakom-dev` straight from a request without a plan, or `drakom-review` on an
 existing branch or pull request). `drakom-opinions` fits at any step, research
-before a plan included, whenever you want several AI tools' views, and
-`drakom-plan` offers it before building when a plan splits or you say you are
-unsure of a decision, unless you asked for `quick`.
+before a plan included, whenever you want several AI tools' views. When
+`drakom-opinions` is installed, `drakom-plan` offers it before building when a
+plan splits or you say you are unsure of a decision, unless you asked for `quick`.
 
 ## Project layout
 
