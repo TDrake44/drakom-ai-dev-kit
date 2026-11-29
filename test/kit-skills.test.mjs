@@ -681,7 +681,7 @@ test('the opinions skill is one short file', async () => {
 
   assert.deepEqual(files, [`${OPINIONS_DIR}/SKILL.md`]);
   const lines = (await opinionsSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 60, `SKILL.md has ${lines.length} lines; keep it to 60`);
+  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
 });
 
 test('the opinions skill stands alone: it names no other skill file and only the .drakom-ai/ paths it uses', async () => {
@@ -747,6 +747,19 @@ test('the opinions skill writes a dated question, one prompt per tool, and stops
     /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with only `question\.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with `synthesis-round2\.md`, or a synthesis that leaves no disagreement open, say the topic is done; else step 3, going straight to the round-2 synthesis when round-2 answers are in/,
   ]) {
     assert.match(text, part);
+  }
+});
+
+test('the opinions skill notes old opinion folders in its Ask step, and offers no deletion', async () => {
+  const ask = step(await opinionsSkill(), 'Ask');
+
+  for (const part of [
+    /other folders in `\.drakom-ai\/assets\/opinions\/` are more than 30 days old/,
+    /`drakom-cleanup` clears them, when installed/,
+    /skip the line when there are none/,
+    /never offer to delete/,
+  ]) {
+    assert.match(ask, part);
   }
 });
 
