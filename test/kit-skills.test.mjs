@@ -621,6 +621,8 @@ test('cleanup reports first, then changes, deletes or moves anything only on a y
 
   for (const part of [
     /[Rr]eport every finding and proposed action first/,
+    /[Cc]hange, move or delete nothing through a symlink: report a symlinked file, folder or parent and leave it/,
+    /[Aa]sk which uncertain plans still matter before deleting any/,
     /change, move or delete nothing without a yes for that item/,
     /absence of an answer is not approval/,
     /On a yes to Done, change only the status line/,
@@ -654,7 +656,7 @@ test('cleanup lists opinion folders over 30 days old with their links, and delet
     /keep a linked one unless the user names it/,
     /say which links its deletion breaks/,
     /[Dd]elete nothing outside `\.drakom-ai\/assets\/opinions\/`/,
-    /nothing outside `\.drakom-ai\/assets\/opinions\/` or through a symlink: report a symlinked folder or parent and leave it/,
+    /fix none in a spec or rule/,
     /only this checkout was cleaned up/,
   ]) {
     assert.match(text, part);
