@@ -25,8 +25,8 @@ would write exists, say so and ask for a new name or folder.
   kebab-case. Work only on this session's topic folder or one the user names, and pick the step from
   its files: with no `question.md`, Ask, asking first if other files are there; with only
   `question.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with
-  `synthesis.md`, step 3 if it leaves a disagreement open, going straight to the round-2 synthesis
-  when round-2 answers are in; else say the topic is done.
+  `synthesis-round2.md`, or a synthesis that leaves no disagreement open, say the topic is done;
+  else step 3, going straight to the round-2 synthesis when round-2 answers are in.
 
 ## Steps
 

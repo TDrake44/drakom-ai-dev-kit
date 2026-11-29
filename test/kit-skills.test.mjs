@@ -707,7 +707,7 @@ test('the opinions skill writes a dated question, one prompt per tool, and stops
     /cannot read the files, print the whole question with the material it must read/,
     /have it say what it could not inspect/,
     /[Ss]top until the user says the answers are in/,
-    /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with only `question\.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with `synthesis\.md`, step 3 if it leaves a disagreement open, going straight to the round-2 synthesis when round-2 answers are in; else say the topic is done/,
+    /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with only `question\.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with `synthesis-round2\.md`, or a synthesis that leaves no disagreement open, say the topic is done; else step 3, going straight to the round-2 synthesis when round-2 answers are in/,
   ]) {
     assert.match(text, part);
   }
