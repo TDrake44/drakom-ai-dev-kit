@@ -1293,7 +1293,22 @@ test('the setup skill is one short file, with its references beside it', async (
     'references/specs-README.md',
   ]);
   const lines = (files.get('SKILL.md') ?? '').trimEnd().split('\n');
-  assert.ok(lines.length <= 90, `SKILL.md has ${lines.length} lines; keep it to 90`);
+  assert.ok(lines.length <= 95, `SKILL.md has ${lines.length} lines; keep it to 95`);
+});
+
+test('the setup skill\'s description puts audit in its first words', async () => {
+  const description = String((await readFrontmatter(`${SETUP_DIR}/SKILL.md`)).description);
+
+  assert.ok(description.indexOf('audit') >= 0 && description.indexOf('audit') < 20, description.slice(0, 40));
+});
+
+test('the setup skill points cleanup work to drakom-cleanup', async () => {
+  const skill = oneLine((await setupSkillFiles()).get('SKILL.md') ?? '');
+
+  assert.match(
+    skill,
+    /clean up plans or opinion folders, say that is `drakom-cleanup`'s job and offer to run it, when installed, on a yes; without it, say so and clean up nothing/,
+  );
 });
 
 test('the setup skill stands alone: it names only its own references and the repo files it reads or offers', async () => {

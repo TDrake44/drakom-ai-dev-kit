@@ -24,7 +24,7 @@ Prefer invoking the standardized skills over ad-hoc prompting. Skills guarantee 
 
 | Skill | Purpose |
 | :--- | :--- |
-| `/drakom-setup` | Set up or revise the repo's `.drakom-ai/` context and offer what lives outside it; `audit` reports on the existing rules. Installed at user level with `npx skills add` |
+| `/drakom-setup` | Set up, audit or revise the repo's `.drakom-ai/` context: `audit` reports on the existing rules; otherwise it creates the folders and offers what lives outside them. Installed at user level with `npx skills add` |
 | `/drakom-plan` | Interview on the open decisions, with a recommended answer for each, then write a plan file in `.drakom-ai/plans/` and stop for approval before any code; `quick` skips the interview. Installed at user level with `npx skills add` |
 | `/drakom-dev` | Build one pull request's worth of work from a plan, test first, then verify, re-read the diff and report. Installed at user level with `npx skills add` |
 | `/drakom-review` | Review the branch diff against repo rules before opening a PR; `fix` runs up to three review and fix rounds, and `post` posts the report to the pull request as one review. Installed at user level with `npx skills add` |
