@@ -25,8 +25,9 @@ the header or the stop for approval.
    it can handle the task; decisions are the user's.
 4. **Interview**, unless the user asked for `quick`. Each round, ask every open decision whose
    answer does not hang on another still open: numbered, each with your recommended answer and
-   worded so a yes accepts it. Record the answers in the plan file, creating it after the first
-   round, then ask the next round. Stop when no decision is open or silently assumed.
+   worded so a yes accepts it. Mark an answer as a close call when the user says they are unsure
+   of it. Record the answers in the plan file, creating it after the first round, then ask the
+   next round. Stop when no decision is open or silently assumed.
 5. Write the plan, sized to the change: a small fix needs a few lines. Cover what changes and why,
    the acceptance criteria, how it will be tested, and any questions still open.
 6. When the work outgrows one pull request, such as one passing about 1,000 changed lines or
@@ -51,7 +52,10 @@ ignore file.
 ## Next step
 
 A request to plan is not approval to build. When the plan is written, ask any questions still open
-in one round, as in the interview. Then offer to build its next pull request with `drakom-dev`,
-here or in a fresh session started from a `drakom-handoff` prompt, each when installed, and
-recommend one in a few words; without them, offer to build it here. A yes is the approval to build:
-set the status to Active first. Start nothing without a yes; a no keeps you on this step.
+in one round, as in the interview. If the plan was split or an answer was a close call, and the
+user did not ask for `quick`, offer once to gather second opinions with `drakom-opinions`, when
+installed, before building; bring its synthesis back as one more round and record the answers.
+Then offer to build its next pull request with `drakom-dev`, here or in a fresh session started
+from a `drakom-handoff` prompt, each when installed, and recommend one in a few words; without
+them, offer to build it here. A yes is the approval to build: set the status to Active first.
+Start nothing without a yes; a no keeps you on this step.

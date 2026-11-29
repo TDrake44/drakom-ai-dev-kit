@@ -554,6 +554,31 @@ test('the plan skill writes the header cleanup reads', async () => {
   }
 });
 
+test('the plan skill marks close calls and offers drakom-opinions once, before building, on a split or a close call', async () => {
+  const skill = await planSkill();
+
+  const interview = skill.match(/^4\. \*\*Interview\*\*([\s\S]*?)(?=\n5\. )/m);
+  assert.ok(interview, 'no interview step');
+  assert.match(oneLine(interview[1]), /[Mm]ark an answer as a close call when the user says they are unsure of it\./);
+  const next = skill.match(/^## Next step\n([\s\S]*?)(?=\n## |(?![\s\S]))/m);
+  assert.ok(next, 'no "Next step" section');
+  const text = oneLine(next[1]);
+  const offer = text.split(/(?<=\.)\s+/).find((sentence) => sentence.includes('`drakom-opinions`'));
+  assert.ok(offer, 'the "Next step" section does not offer drakom-opinions');
+  for (const part of [
+    /plan was split or an answer was a close call/,
+    /did not ask for `quick`/,
+    /offer once/,
+    /when installed/,
+    /before building/,
+    /bring its synthesis back as one more round and record the answers/,
+  ]) {
+    assert.match(offer, part);
+  }
+  assert.ok(text.indexOf('`drakom-opinions`') < text.indexOf('`drakom-dev`'), 'the opinions offer comes after the build offer');
+  assert.match(text, /A yes is the approval to build: set the status to Active first/);
+});
+
 const CLEANUP_DIR = 'skills/drakom-cleanup';
 
 /** The cleanup skill's SKILL.md, or an empty string when it is missing. */
@@ -877,6 +902,17 @@ test('neither the README image nor the workflow diagram\'s lead text counts the 
   const lead = [...diagram.matchAll(/<text\b[^>]*class="lead"[^>]*>([^<]*)<\/text>/g)].map(([, line]) => line);
   assert.ok(lead.length > 0, 'the diagram has no lead text');
   for (const line of lead) assert.doesNotMatch(line, count);
+});
+
+test('the workflow diagram shows every kit skill, with drakom-opinions as an any-step relay through you', async () => {
+  const diagram = await readFile(path.join(repositoryRoot, 'docs/skills-flow.svg'), 'utf8');
+  const texts = [...diagram.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(([, line]) => line.trim());
+
+  for (const name of OFFERED_SKILLS) {
+    assert.ok(texts.some((line) => new RegExp(`\\b${name}(?![\\w-])`).test(line)), `the workflow diagram does not show ${name}`);
+  }
+  assert.ok(texts.includes('Any step'), 'the workflow diagram has no "Any step" row');
+  assert.ok(texts.includes('Relay prompts'), 'the workflow diagram does not show you relaying prompts');
 });
 
 test('the docs say opinion rounds live in .drakom-ai/assets/', async () => {
