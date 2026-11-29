@@ -303,7 +303,7 @@ test('the handoff skill prints a prompt to copy, points to what is written down 
 });
 
 /** Every kit skill the workflow plans, including those not yet shipped. Longest names first. */
-const KIT_SKILL_NAME = /\bdrakom-(?:cleanup|opinions|handoff|review|setup|plan|dev|pr)(?![\w-])/g;
+const KIT_SKILL_NAME = /\bdrakom-(?:opinions|cleanup|handoff|review|setup|plan|dev|pr)(?![\w-])/g;
 
 /** Consumer docs that setup copies into a repo. They describe the kit skills; they offer none. */
 const CONSUMER_DOCS = ['skills/drakom-setup/references/rules-README.md', 'skills/drakom-setup/references/specs-README.md'];
