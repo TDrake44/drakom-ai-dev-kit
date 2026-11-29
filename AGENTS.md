@@ -31,7 +31,7 @@ Prefer invoking the standardized skills over ad-hoc prompting. Skills guarantee 
 | `/drakom-pr` | Open the pull request: a blind risk check, a description from the template within its word budget, and the link in the plan; never merges or replies. Installed at user level with `npx skills add` |
 | `/drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. Installed at user level with `npx skills add` |
 | `/drakom-opinions` | Ask several AI tools the same question, research topic, plan or change, with the user relaying each prompt, then synthesize their answers with its own recommendation; no tool runs another and no API keys. Installed at user level with `npx skills add` |
-| `/drakom-cleanup` | Audit or clean up the local plans in `.drakom-ai/plans/`, such as after pull requests merge; deletes nothing uncertain without asking. Installed at user level with `npx skills add` |
+| `/drakom-cleanup` | Report where the local plans stand and what to clean up: stale statuses, broken links, merged plans and opinion folders over 30 days old; changes, moves or deletes each item only on a yes. Installed at user level with `npx skills add` |
 
 *Note: In Claude Code, Copilot, and Antigravity, invoke with `/`. In OpenAI Codex CLI, invoke with `$`.*
 

@@ -37,6 +37,11 @@ your yes.
 Coming from a version that used the `drakom-ai` command? Follow the one-time
 cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
 
+Upgrading from 0.7.0, where `drakom-setup` and `drakom-cleanup` had other
+names? Run `npx skills remove -g drakom-ai-setup drakom-plan-audit`, then
+`npx skills add TDrake44/drakom-ai-dev-kit -g`; for a project install, run both
+without `-g`.
+
 ## Included skills
 
 | Skill | When to use it |
@@ -48,7 +53,7 @@ cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
 | `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter it offers once to add), and the link recorded in the plan; never merges, replies or resolves threads. |
 | `drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. |
 | `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another and no API keys are needed. |
-| `drakom-cleanup` | Review or clean up local plans when explicitly requested, such as after pull requests merge. |
+| `drakom-cleanup` | See where your local plans stand and clean up after merges: stale statuses, broken links, plans whose pull request merged and opinion folders over 30 days old. It reports first and changes, moves or deletes each item only on your yes. |
 
 ## How the skills flow together
 

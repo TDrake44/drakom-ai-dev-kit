@@ -1,12 +1,20 @@
 ---
 name: drakom-cleanup
-description: Audit or clean up ignored local plans when explicitly requested, such as after pull requests merge. Find stale status, broken links, obsolete plans, and plans whose pull request merged; ask before deleting uncertain plans. Do not use for ordinary scoped planning.
+description: Check where the local plans stand and clean up the kit's leftovers - stale plan statuses, broken links, plans whose pull request merged, and opinion folders over 30 days old. Reports first; changes, moves or deletes nothing without a yes. Use for requests such as checking stale plans, where plans stand, or cleaning up old opinions.
 ---
 
-# Plan Audit
+# Cleanup
 
-Paths are relative to the repository root. Use this skill only for an explicit
-audit or cleanup of `.drakom-ai/plans/`.
+Paths are relative to the repository root. Run only when asked. Report every
+finding and proposed action first, then change, move or delete nothing without
+a yes for that item; absence of an answer is not approval. List
+`.drakom-ai/plans/`, `.drakom-ai/specs/` and `.drakom-ai/assets/opinions/` by
+folder, since search tools skip ignored files. Asked to check or revise the
+repo's rules, say that is `drakom-setup audit`'s job and offer to run it, when
+installed, on a yes; without it, say so and audit no rules. For a mixed
+request, do the checks here and make that offer for the rest.
+
+## Plans
 
 Expect each plan to start with a title, then `**Status:** <word>: <one line>`
 (word is Active, Next, Later, or Done) and `**Synopsis:**`. A missing header is
@@ -29,12 +37,24 @@ uncertain, so ask. When `gh` is missing, not logged in or fails, or the URL is
 not a GitHub pull request, report that link as unchecked and finish the other
 checks; never infer its state from the plan's text.
 
-For an audit request, report findings and proposed actions without deleting or
-editing. On a yes to Done, change only the status line. For a cleanup request,
-also offer to delete each plan whose pull requests merged, or move it to
-`.drakom-ai/specs/`; act only on a yes. Delete other clearly completed or
-superseded local plans after preserving unique decisions in the remaining local
-context and repairing links. Ask the user which
-uncertain plans still matter before deleting them; absence of an answer is not
-approval. Verify remaining relative links, list retained and deleted plans, and
-report that ignored-file deletions do not appear in Git status.
+Open the report with the plans grouped by status word, each with its title. On a
+yes to Done, change only the status line. Offer to delete each plan whose pull
+requests merged, or move it to `.drakom-ai/specs/`, and each other plan clearly
+completed or superseded, once its unique decisions live in the remaining plans
+and links are repaired. Ask which uncertain plans matter before deleting any.
+
+## Opinion folders
+
+List each folder in `.drakom-ai/assets/opinions/` more than 30 days old, by the
+first `Date: YYYY-MM-DD` line in its `question.md`, else its newest file,
+whatever its synthesis says, with each plan, spec or rule (`.drakom-ai/plans/`,
+`.drakom-ai/specs/`, `.drakom-ai/rules/`) linking to it. Offer to delete each
+unlinked one; keep a linked one unless the user names it, and then say which
+links its deletion breaks. Offer to fix a plan's link on its own yes; fix none
+in a spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/`.
+
+## Report
+
+Verify the remaining relative links and list what was kept, changed and
+deleted. Say that deletions of ignored files do not show in Git status, and that
+only this checkout was cleaned up, since other worktrees keep their own copies.
