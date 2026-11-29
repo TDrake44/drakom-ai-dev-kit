@@ -758,7 +758,7 @@ test('the opinions skill notes old opinion folders in its Ask step, and offers n
 
   for (const part of [
     /other folders in `\.drakom-ai\/assets\/opinions\/` are more than 30 days old/,
-    /`drakom-cleanup` clears them, when installed/,
+    /and, when `drakom-cleanup` is installed, that it clears them/,
     /skip the line when there are none/,
     /never offer to delete/,
   ]) {
