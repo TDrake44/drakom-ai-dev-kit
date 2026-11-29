@@ -1,5 +1,5 @@
 ---
-name: drakom-plan-audit
+name: drakom-cleanup
 description: Audit or clean up ignored local plans when explicitly requested, such as after pull requests merge. Find stale status, broken links, obsolete plans, and plans whose pull request merged; ask before deleting uncertain plans. Do not use for ordinary scoped planning.
 ---
 

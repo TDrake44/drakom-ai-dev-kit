@@ -9,7 +9,7 @@ repository. The context below is yours to edit.
 
 ## The `.drakom-ai/` layout
 
-`/drakom-ai-setup` (`$drakom-ai-setup` in Codex) writes the missing
+`/drakom-setup` (`$drakom-setup` in Codex) writes the missing
 `.drakom-ai/.gitignore`, `rules/README.md` and `specs/README.md`, then offers the
 rest, writing each of those only on your yes:
 
@@ -62,7 +62,7 @@ name, with no route. Each adds to a skill's steps and cannot switch one off:
 
 Without them, the skills use the commands and conventions in `AGENTS.md` or
 `CLAUDE.md`, then their own defaults. To add, revise or retire a rule, run
-`/drakom-ai-setup`; `/drakom-ai-setup audit` reports broken routes and duplicate
+`/drakom-setup`; `/drakom-setup audit` reports broken routes and duplicate
 or conflicting rules without changing anything.
 
 Your own skills stay yours. Don't name them with the `drakom-` prefix, which the

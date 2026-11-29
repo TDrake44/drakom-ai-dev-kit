@@ -1,5 +1,5 @@
 ---
-name: drakom-ai-setup
+name: drakom-setup
 description: Set up or revise a repository's Drakom AI project context - create the `.drakom-ai/` folders, offer what lives outside them, propose the smallest useful set of project-owned rules from evidence, suggest skills worth adding, and audit existing rules with `audit`.
 ---
 
