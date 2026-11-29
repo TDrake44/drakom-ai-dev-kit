@@ -6,13 +6,16 @@ description: Check where the local plans stand and clean up the kit's leftovers 
 # Cleanup
 
 Paths are relative to the repository root. Run only when asked. Report every
-finding and proposed action first, then change, move or delete nothing without
-a yes for that item; absence of an answer is not approval. List
+finding and proposed action first, then change, move or delete nothing without a
+yes for that item; absence of an answer is not approval. Afterwards, verify the
+remaining relative links, list what was kept, changed and deleted, and say that
+deletions of ignored files do not show in Git status and that only this checkout
+was cleaned up, since other worktrees keep their own copies. List
 `.drakom-ai/plans/`, `.drakom-ai/specs/` and `.drakom-ai/assets/opinions/` by
 folder, since search tools skip ignored files. Asked to check or revise the
 repo's rules, say that is `drakom-setup audit`'s job and offer to run it, when
-installed, on a yes; without it, say so and audit no rules. For a mixed
-request, do the checks here and make that offer for the rest.
+installed, on a yes; without it, say so and audit no rules. For a mixed request,
+do the checks here and make that offer for the rest.
 
 ## Plans
 
@@ -40,8 +43,8 @@ checks; never infer its state from the plan's text.
 Open the report with the plans grouped by status word, each with its title. On a
 yes to Done, change only the status line. Offer to delete each plan whose pull
 requests merged, or move it to `.drakom-ai/specs/`, and each other plan clearly
-completed or superseded, once its unique decisions live in the remaining plans
-and links are repaired. Ask which uncertain plans matter before deleting any.
+completed or superseded, keeping its unique decisions in the remaining local
+context and repairing links. Ask which uncertain plans still matter first.
 
 ## Opinion folders
 
@@ -50,11 +53,6 @@ first `Date: YYYY-MM-DD` line in its `question.md`, else its newest file,
 whatever its synthesis says, with each plan, spec or rule (`.drakom-ai/plans/`,
 `.drakom-ai/specs/`, `.drakom-ai/rules/`) linking to it. Offer to delete each
 unlinked one; keep a linked one unless the user names it, and then say which
-links its deletion breaks. Offer to fix a plan's link on its own yes; fix none
-in a spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/`.
-
-## Report
-
-Verify the remaining relative links and list what was kept, changed and
-deleted. Say that deletions of ignored files do not show in Git status, and that
-only this checkout was cleaned up, since other worktrees keep their own copies.
+links its deletion breaks. Offer to fix a plan's link on its own yes, none in a
+spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/` or through a
+symlink: report a symlinked folder or parent and leave it.

@@ -654,6 +654,7 @@ test('cleanup lists opinion folders over 30 days old with their links, and delet
     /keep a linked one unless the user names it/,
     /say which links its deletion breaks/,
     /[Dd]elete nothing outside `\.drakom-ai\/assets\/opinions\/`/,
+    /nothing outside `\.drakom-ai\/assets\/opinions\/` or through a symlink: report a symlinked folder or parent and leave it/,
     /only this checkout was cleaned up/,
   ]) {
     assert.match(text, part);
