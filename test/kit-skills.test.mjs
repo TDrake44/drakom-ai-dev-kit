@@ -692,9 +692,9 @@ test('cleanup offers finished plans in one list, with the opinion folders only t
   const text = oneLine(await cleanupSkill());
 
   for (const part of [
-    /Also offer one list to delete: every Done or proposed-Done plan and each opinion folder linked only from plans on it, whatever its age/,
+    /Also offer one list to delete: every Done or proposed-Done plan whose last listed pull request `gh` showed merged with none open, or that lists none and is clearly completed or superseded, and each opinion folder linked only from plans on it, whatever its age/,
     /One yes covers the list; the user may name items to keep, or plans to move to `\.drakom-ai\/specs\/` instead/,
-    /a plan kept, moved or not made Done keeps its folders/,
+    /A plan kept or not made Done stays, and it and a moved plan keep their folders/,
     /List each folder not on that list in `\.drakom-ai\/assets\/opinions\/` more than 7 days old/,
   ]) {
     assert.match(text, part);
@@ -702,12 +702,12 @@ test('cleanup offers finished plans in one list, with the opinion folders only t
   assert.doesNotMatch(text, /Offer to delete each plan/, 'plans are offered one list, not one by one');
 });
 
-test('cleanup never offers an uncertain plan, one with a pull request open, a pinned plan or one with a step still to do', async () => {
+test('cleanup offers only plans gh showed merged or clearly finished, never a pinned plan or one with a step still to do', async () => {
   const text = oneLine(await cleanupSkill());
 
   assert.match(
     text,
-    /Leave off, naming why, an uncertain plan, one with a pull request open, a `\*\*Kind:\*\* Pinned` plan and one whose status line names a step still to do/,
+    /Leave off, naming why, a `\*\*Kind:\*\* Pinned` plan and one whose status line names a step still to do/,
   );
 });
 
