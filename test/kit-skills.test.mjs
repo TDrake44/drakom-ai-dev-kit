@@ -904,6 +904,17 @@ test('neither the README image nor the workflow diagram\'s lead text counts the 
   for (const line of lead) assert.doesNotMatch(line, count);
 });
 
+test('the workflow diagram shows every kit skill, with drakom-opinions as an any-step relay through you', async () => {
+  const diagram = await readFile(path.join(repositoryRoot, 'docs/skills-flow.svg'), 'utf8');
+  const texts = [...diagram.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(([, line]) => line.trim());
+
+  for (const name of OFFERED_SKILLS) {
+    assert.ok(texts.some((line) => new RegExp(`\\b${name}(?![\\w-])`).test(line)), `the workflow diagram does not show ${name}`);
+  }
+  assert.ok(texts.includes('Any step'), 'the workflow diagram has no "Any step" row');
+  assert.ok(texts.includes('Relay prompts'), 'the workflow diagram does not show you relaying prompts');
+});
+
 test('the docs say opinion rounds live in .drakom-ai/assets/', async () => {
   const readme = (await readFile(path.join(repositoryRoot, 'README.md'), 'utf8')).replaceAll('\r\n', '\n');
   const workflows = (await readFile(path.join(repositoryRoot, 'docs/agent-workflows.md'), 'utf8')).replaceAll('\r\n', '\n');
