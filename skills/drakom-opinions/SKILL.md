@@ -35,7 +35,7 @@ would write exists, say so and ask for a new name or folder.
    research, sources with link and date read, and checked facts kept apart from recalled ones. Tell
    the tools to read only what is listed, edit nothing but their answer file, and not read the other
    round-1 answers: an instruction, not a lock. Leave out secrets and personal details. Then say in
-   one line how many other folders in `.drakom-ai/assets/opinions/` are more than 30 days old, by
+   one line how many other folders in `.drakom-ai/assets/opinions/` are more than 7 days old, by
    the first `Date:` line in their `question.md`, else their newest file, and, when `drakom-cleanup`
    is installed, that it clears them; skip the line when there are none, and never offer to delete.
    Print one prompt per tool, each in its own fenced block, with full paths: read `question.md`,

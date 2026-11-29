@@ -593,7 +593,7 @@ test('the cleanup skill is one short file', async () => {
 
   assert.deepEqual(files, [`${CLEANUP_DIR}/SKILL.md`]);
   const lines = (await cleanupSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
+  assert.ok(lines.length <= 70, `SKILL.md has ${lines.length} lines; keep it to 70`);
 });
 
 test('the cleanup skill stands alone: it names no other skill file and only the .drakom-ai/ folders it checks', async () => {
@@ -648,10 +648,10 @@ test('cleanup reports first, then changes, deletes or moves anything only on a y
     /[Rr]eport every finding and proposed action first/,
     /[Cc]hange, move or delete nothing through a symlink: report a symlinked file, folder or parent and leave it/,
     /[Aa]sk which uncertain plans still matter before deleting any/,
-    /change, move or delete nothing without a yes for that item/,
+    /change, move or delete nothing without a yes for that item, or for a list that names it/,
     /absence of an answer is not approval/,
     /On a yes to Done, change only the status line/,
-    /or move it to `\.drakom-ai\/specs\/`/,
+    /or plans to move to `\.drakom-ai\/specs\/` instead/,
   ]) {
     assert.match(text, part);
   }
@@ -662,7 +662,7 @@ test('cleanup reports first, then changes, deletes or moves anything only on a y
 test('cleanup\'s description finds it for plan status, stale plans and old opinion folders, and says it reports first', async () => {
   const description = oneLine(String((await readFrontmatter(`${CLEANUP_DIR}/SKILL.md`)).description));
 
-  for (const part of [/where (?:the local )?plans stand/, /stale plan statuses/, /opinion folders over 30 days old/, /[Rr]eports first/]) {
+  for (const part of [/where (?:the local )?plans stand/, /stale plan statuses/, /opinion folders over 7 days old/, /[Rr]eports first/]) {
     assert.match(description, part);
   }
 });
@@ -671,11 +671,11 @@ test('cleanup opens its report with the plans grouped by status word', async () 
   assert.match(oneLine(await cleanupSkill()), /grouped by status word, each with its title/);
 });
 
-test('cleanup lists opinion folders over 30 days old with their links, and deletes one only on a yes', async () => {
+test('cleanup lists opinion folders over 7 days old with their links, and deletes one only on a yes', async () => {
   const text = oneLine(await cleanupSkill());
 
   for (const part of [
-    /more than 30 days old, by the first `Date: YYYY-MM-DD` line in its `question\.md`, else its newest file/,
+    /more than 7 days old, by the first `Date: YYYY-MM-DD` line in its `question\.md`, else its newest file/,
     /whatever its synthesis says/,
     /plan, spec or rule/,
     /keep a linked one unless the user names it/,
@@ -685,6 +685,40 @@ test('cleanup lists opinion folders over 30 days old with their links, and delet
     /only this checkout was cleaned up/,
   ]) {
     assert.match(text, part);
+  }
+});
+
+test('cleanup offers finished plans in one list, with the opinion folders only they link to', async () => {
+  const text = oneLine(await cleanupSkill());
+
+  for (const part of [
+    /Also offer one list to delete: every Done or proposed-Done plan whose last listed pull request `gh` showed merged with none open, or that lists none and is clearly completed or superseded, and each opinion folder linked only from plans on it, whatever its age/,
+    /One yes covers the list; the user may name items to keep, or plans to move to `\.drakom-ai\/specs\/` instead/,
+    /A plan kept or not made Done stays, and it and a moved plan keep their folders/,
+    /List each folder not on that list in `\.drakom-ai\/assets\/opinions\/` more than 7 days old/,
+  ]) {
+    assert.match(text, part);
+  }
+  assert.doesNotMatch(text, /Offer to delete each plan/, 'plans are offered one list, not one by one');
+});
+
+test('cleanup offers only plans gh showed merged or clearly finished, never a pinned plan or one with a step still to do', async () => {
+  const text = oneLine(await cleanupSkill());
+
+  assert.match(
+    text,
+    /Leave off, naming why, a `\*\*Kind:\*\* Pinned` plan and one whose status line names a step still to do/,
+  );
+});
+
+test('the docs give cleanup\'s 7-day age for opinion folders', async () => {
+  for (const file of ['README.md', 'AGENTS.md', 'docs/skills-flow.svg', ...trackedFiles().filter((file) => file.startsWith('skills/'))]) {
+    const text = oneLine(await readFile(path.join(repositoryRoot, file), 'utf8'));
+
+    assert.doesNotMatch(text, /30 days/, `${file} still says 30 days`);
+  }
+  for (const file of ['README.md', 'AGENTS.md', 'docs/skills-flow.svg']) {
+    assert.match(await readFile(path.join(repositoryRoot, file), 'utf8'), /opinion folders over 7 days old/, file);
   }
 });
 
@@ -782,7 +816,7 @@ test('the opinions skill notes old opinion folders in its Ask step, and offers n
   const ask = step(await opinionsSkill(), 'Ask');
 
   for (const part of [
-    /other folders in `\.drakom-ai\/assets\/opinions\/` are more than 30 days old/,
+    /other folders in `\.drakom-ai\/assets\/opinions\/` are more than 7 days old/,
     /and, when `drakom-cleanup` is installed, that it clears them/,
     /skip the line when there are none/,
     /never offer to delete/,
