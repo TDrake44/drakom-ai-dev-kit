@@ -14,10 +14,7 @@ it. List `.drakom-ai/plans/`, `.drakom-ai/specs/` and
 Asked to check or revise the repo's rules, say that is `drakom-setup audit`'s
 job and offer to run it, when installed, on a yes; without it, say so and audit
 no rules. For a mixed request, do the checks here and make that offer for the
-rest. Afterwards, verify the remaining relative links, list what was kept,
-changed and deleted, and say that deletions of ignored files do not show in Git
-status and that only this checkout was cleaned up, since other worktrees keep
-their own copies.
+rest.
 
 ## Plans
 
@@ -58,3 +55,9 @@ whatever its synthesis says, with each plan, spec or rule (`.drakom-ai/plans/`,
 unlinked one; keep a linked one unless the user names it, and then say which
 links its deletion breaks. Offer to fix a plan's link on its own yes; fix none
 in a spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/`.
+
+## Report
+
+Verify the remaining relative links and list what was kept, changed and deleted.
+Say that deletions of ignored files do not show in Git status, and that only
+this checkout was cleaned up, since other worktrees keep their own copies.
