@@ -1,20 +1,20 @@
 ---
 name: drakom-cleanup
-description: Check where the local plans stand and clean up the kit's leftovers - stale plan statuses, broken links, plans whose pull request merged, and opinion folders over 30 days old. Reports first; changes, moves or deletes nothing without a yes. Use for requests such as checking stale plans, where plans stand, or cleaning up old opinions.
+description: Check where the local plans stand and clean up the kit's leftovers - stale plan statuses, broken links, plans whose pull request merged, and opinion folders over 7 days old, offering finished plans and their opinion folders in one list. Reports first; changes, moves or deletes nothing without a yes. Use for requests such as checking stale plans, where plans stand, or cleaning up old opinions.
 ---
 
 # Cleanup
 
 Paths are relative to the repository root. Run only when asked. Report every
 finding and proposed action first, then change, move or delete nothing without a
-yes for that item; absence of an answer is not approval. Change, move or delete
-nothing through a symlink: report a symlinked file, folder or parent and leave
-it. List `.drakom-ai/plans/`, `.drakom-ai/specs/` and
-`.drakom-ai/assets/opinions/` by folder, since search tools skip ignored files.
-Asked to check or revise the repo's rules, say that is `drakom-setup audit`'s
-job and offer to run it, when installed, on a yes; without it, say so and audit
-no rules. For a mixed request, do the checks here and make that offer for the
-rest.
+yes for that item, or for a list that names it; absence of an answer is not
+approval. Change, move or delete nothing through a symlink: report a symlinked
+file, folder or parent and leave it. List `.drakom-ai/plans/`,
+`.drakom-ai/specs/` and `.drakom-ai/assets/opinions/` by folder, since search
+tools skip ignored files. Asked to check or revise the repo's rules, say that is
+`drakom-setup audit`'s job and offer to run it, when installed, on a yes;
+without it, say so and audit no rules. For a mixed request, do the checks here
+and make that offer for the rest.
 
 ## Plans
 
@@ -40,21 +40,23 @@ not a GitHub pull request, report that link as unchecked and finish the other
 checks; never infer its state from the plan's text.
 
 Open the report with the plans grouped by status word, each with its title. On a
-yes to Done, change only the status line. Offer to delete each plan whose pull
-requests merged, or move it to `.drakom-ai/specs/`, and each other plan clearly
-completed or superseded, keeping its unique decisions in the remaining local
-context and repairing links. Ask which uncertain plans still matter before
-deleting any.
+yes to Done, change only the status line. Then offer one list to delete: every
+Done or proposed-Done plan, and every opinion folder linked only from plans on
+the list, whatever its age. One yes covers the list; the user may name items to
+keep, or plans to move to `.drakom-ai/specs/` instead. Leave off the list,
+naming why, a plan marked `**Kind:** Pinned` and a Done plan whose status line
+names a step still to do. Keep deleted plans' unique decisions in local context
+and repair links; ask which uncertain plans still matter before deleting any.
 
 ## Opinion folders
 
-List each folder in `.drakom-ai/assets/opinions/` more than 30 days old, by the
-first `Date: YYYY-MM-DD` line in its `question.md`, else its newest file,
-whatever its synthesis says, with each plan, spec or rule (`.drakom-ai/plans/`,
-`.drakom-ai/specs/`, `.drakom-ai/rules/`) linking to it. Offer to delete each
-unlinked one; keep a linked one unless the user names it, and then say which
-links its deletion breaks. Offer to fix a plan's link on its own yes; fix none
-in a spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/`.
+List each folder not on that list in `.drakom-ai/assets/opinions/` more than 7
+days old, by the first `Date: YYYY-MM-DD` line in its `question.md`, else its
+newest file, whatever its synthesis says, with each plan, spec or rule
+(`.drakom-ai/plans/`, `.drakom-ai/specs/`, `.drakom-ai/rules/`) linking to it.
+Offer to delete each unlinked one; keep a linked one unless the user names it,
+and say which links its deletion breaks. Fix a plan's link on its own yes; fix
+none in a spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/`.
 
 ## Report
 
