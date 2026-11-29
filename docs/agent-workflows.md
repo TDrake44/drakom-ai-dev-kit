@@ -33,7 +33,7 @@ CLAUDE.md               # left as it is when it already links to AGENTS.md
 | `.drakom-ai/plans/` | Local (gitignored) | Plans written by `drakom-plan` and worked from by `drakom-dev`, before and while code is written. |
 | `.drakom-ai/specs/` | Tracked | Specifications and decisions elevated for review by others or for continuity across sessions. |
 | `.drakom-ai/rules/` | Tracked | Project-owned rules, loaded only for the tasks they are routed to. |
-| `.drakom-ai/assets/` | Local (gitignored) | Screenshots, mockups or logs an agent reads during a task. |
+| `.drakom-ai/assets/` | Local (gitignored) | Screenshots, mockups or logs an agent reads during a task, and opinion rounds. |
 | `AGENTS.md` / `CLAUDE.md` | Tracked | The front door: routes each task to the rules it needs. |
 | `.worktreeinclude` | Tracked | Copies the ignored plans and assets into new worktrees. |
 
