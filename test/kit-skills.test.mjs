@@ -12,14 +12,14 @@ const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url))
 
 /** The skills `npx skills add TDrake44/drakom-ai-dev-kit` should offer. */
 const OFFERED_SKILLS = [
-  'drakom-ai-setup',
+  'drakom-cleanup',
   'drakom-dev',
   'drakom-handoff',
   'drakom-opinions',
-  'drakom-plan', 
-  'drakom-plan-audit',
+  'drakom-plan',
   'drakom-pr',
   'drakom-review',
+  'drakom-setup',
 ];
 
 /** Files Git tracks, which is what an install from GitHub sees. */
@@ -303,10 +303,10 @@ test('the handoff skill prints a prompt to copy, points to what is written down 
 });
 
 /** Every kit skill the workflow plans, including those not yet shipped. Longest names first. */
-const KIT_SKILL_NAME = /\bdrakom-(?:plan-audit|ai-setup|opinions|handoff|review|plan|dev|pr)(?![\w-])/g;
+const KIT_SKILL_NAME = /\bdrakom-(?:opinions|cleanup|handoff|review|setup|plan|dev|pr)(?![\w-])/g;
 
 /** Consumer docs that setup copies into a repo. They describe the kit skills; they offer none. */
-const CONSUMER_DOCS = ['skills/drakom-ai-setup/references/rules-README.md', 'skills/drakom-ai-setup/references/specs-README.md'];
+const CONSUMER_DOCS = ['skills/drakom-setup/references/rules-README.md', 'skills/drakom-setup/references/specs-README.md'];
 
 test('a kit skill offers another kit skill only when that one is installed', async () => {
   for (const file of trackedFiles().filter((tracked) => /^skills\/[^/]+\/.+\.md$/.test(tracked) && !CONSUMER_DOCS.includes(tracked))) {
@@ -543,9 +543,9 @@ test('the plan skill\'s description offers a split rather than promising one', a
   assert.doesNotMatch(description, /and split into/);
 });
 
-test('the plan skill writes the header plan-audit reads', async () => {
+test('the plan skill writes the header cleanup reads', async () => {
   const plan = (await planSkill()).replace(/\s+/g, ' ');
-  const audit = (await readFile(path.join(repositoryRoot, 'skills/drakom-plan-audit/SKILL.md'), 'utf8')).replace(/\s+/g, ' ');
+  const audit = (await readFile(path.join(repositoryRoot, 'skills/drakom-cleanup/SKILL.md'), 'utf8')).replace(/\s+/g, ' ');
 
   for (const text of [plan, audit]) {
     assert.match(text, /`\*\*Status:\*\* <word>: <one line/);
@@ -554,53 +554,53 @@ test('the plan skill writes the header plan-audit reads', async () => {
   }
 });
 
-const PLAN_AUDIT_DIR = 'skills/drakom-plan-audit';
+const CLEANUP_DIR = 'skills/drakom-cleanup';
 
-/** The plan-audit skill's SKILL.md, or an empty string when it is missing. */
-async function planAuditSkill() {
-  const file = `${PLAN_AUDIT_DIR}/SKILL.md`;
+/** The cleanup skill's SKILL.md, or an empty string when it is missing. */
+async function cleanupSkill() {
+  const file = `${CLEANUP_DIR}/SKILL.md`;
   if (!trackedFiles().includes(file)) return '';
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the plan-audit skill is one short file', async () => {
-  const files = trackedFiles().filter((file) => file.startsWith(`${PLAN_AUDIT_DIR}/`));
+test('the cleanup skill is one short file', async () => {
+  const files = trackedFiles().filter((file) => file.startsWith(`${CLEANUP_DIR}/`));
 
-  assert.deepEqual(files, [`${PLAN_AUDIT_DIR}/SKILL.md`]);
-  const lines = (await planAuditSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 40, `SKILL.md has ${lines.length} lines; keep it to 40`);
+  assert.deepEqual(files, [`${CLEANUP_DIR}/SKILL.md`]);
+  const lines = (await cleanupSkill()).trimEnd().split('\n');
+  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
 });
 
-test('the plan-audit skill stands alone: it names no other skill file and only plan and spec folders', async () => {
-  const text = await planAuditSkill();
+test('the cleanup skill stands alone: it names no other skill file and only the .drakom-ai/ folders it checks', async () => {
+  const text = await cleanupSkill();
 
-  assert.ok(text.length > 0, 'the plan-audit skill is missing');
-  assert.doesNotMatch(text, /skills\/(?!drakom-plan-audit\b)[\w-]+\//, 'names a file in another skill folder');
+  assert.ok(text.length > 0, 'the cleanup skill is missing');
+  assert.doesNotMatch(text, /skills\/(?!drakom-cleanup\b)[\w-]+\//, 'names a file in another skill folder');
   assert.doesNotMatch(text, /\.(agents|claude)\/skills\//, 'names an installed skill folder');
   const named = new Set(
     [...text.matchAll(/`((?:\.[\w-]+\/)[^`\s]*|[A-Z]+\.md)`/g)].map(([, file]) => file).filter((file) => file !== 'SKILL.md'),
   );
-  assert.deepEqual([...named].sort(), ['.drakom-ai/plans/', '.drakom-ai/specs/']);
+  assert.deepEqual([...named].sort(), ['.drakom-ai/assets/opinions/', '.drakom-ai/plans/', '.drakom-ai/rules/', '.drakom-ai/specs/']);
 });
 
-test('the plan-audit skill acts as if no earlier kit version existed', async () => {
-  const text = await planAuditSkill();
+test('the cleanup skill acts as if no earlier kit version existed', async () => {
+  const text = await cleanupSkill();
 
-  assert.ok(text.length > 0, 'the plan-audit skill is missing');
+  assert.ok(text.length > 0, 'the cleanup skill is missing');
   for (const pattern of [/\bCLI\b/, /state\.json/, /drakom-ai sync/, /\b0\.6\.0\b/, /payload/i]) {
     assert.doesNotMatch(text, pattern);
   }
 });
 
-test('plan-audit reads the pull request line the pull request skill writes', async () => {
-  const audit = oneLine(await planAuditSkill());
+test('cleanup reads the pull request line the pull request skill writes', async () => {
+  const audit = oneLine(await cleanupSkill());
   const pr = oneLine((await prSkillFiles()).get('SKILL.md') ?? '');
 
   for (const text of [audit, pr]) assert.ok(text.includes('`**Pull request:** <url>`'), text.slice(0, 80));
 });
 
-test('plan-audit checks a listed pull request with gh, and leaves a plan without the line as it was', async () => {
-  const text = oneLine(await planAuditSkill());
+test('cleanup checks a listed pull request with gh, and leaves a plan without the line as it was', async () => {
+  const text = oneLine(await cleanupSkill());
 
   for (const part of [
     /A plan without the line gets these checks unchanged and no `gh` call/,
@@ -616,18 +616,58 @@ test('plan-audit checks a listed pull request with gh, and leaves a plan without
   }
 });
 
-test('plan-audit changes, deletes or moves a plan only on a yes', async () => {
-  const text = oneLine(await planAuditSkill());
+test('cleanup reports first, then changes, deletes or moves anything only on a yes for that item', async () => {
+  const text = oneLine(await cleanupSkill());
 
   for (const part of [
-    /report findings and proposed actions without deleting or editing/,
-    /On a yes to Done, change only the status line/,
-    /offer to delete each plan whose pull requests merged, or move it to `\.drakom-ai\/specs\/`; act only on a yes/,
+    /[Rr]eport every finding and proposed action first/,
+    /[Cc]hange, move or delete nothing through a symlink: report a symlinked file, folder or parent and leave it/,
+    /[Aa]sk which uncertain plans still matter before deleting any/,
+    /change, move or delete nothing without a yes for that item/,
     /absence of an answer is not approval/,
+    /On a yes to Done, change only the status line/,
+    /or move it to `\.drakom-ai\/specs\/`/,
   ]) {
     assert.match(text, part);
   }
+  assert.doesNotMatch(text, /audit request|cleanup request/, 'no hidden split between an audit and a cleanup');
   assert.doesNotMatch(text, /Do not promote plans into tracked specs/);
+});
+
+test('cleanup\'s description finds it for plan status, stale plans and old opinion folders, and says it reports first', async () => {
+  const description = oneLine(String((await readFrontmatter(`${CLEANUP_DIR}/SKILL.md`)).description));
+
+  for (const part of [/where (?:the local )?plans stand/, /stale plan statuses/, /opinion folders over 30 days old/, /[Rr]eports first/]) {
+    assert.match(description, part);
+  }
+});
+
+test('cleanup opens its report with the plans grouped by status word', async () => {
+  assert.match(oneLine(await cleanupSkill()), /grouped by status word, each with its title/);
+});
+
+test('cleanup lists opinion folders over 30 days old with their links, and deletes one only on a yes', async () => {
+  const text = oneLine(await cleanupSkill());
+
+  for (const part of [
+    /more than 30 days old, by the first `Date: YYYY-MM-DD` line in its `question\.md`, else its newest file/,
+    /whatever its synthesis says/,
+    /plan, spec or rule/,
+    /keep a linked one unless the user names it/,
+    /say which links its deletion breaks/,
+    /[Dd]elete nothing outside `\.drakom-ai\/assets\/opinions\/`/,
+    /fix none in a spec or rule/,
+    /only this checkout was cleaned up/,
+  ]) {
+    assert.match(text, part);
+  }
+});
+
+test('cleanup points rules work to drakom-setup audit', async () => {
+  const text = oneLine(await cleanupSkill());
+
+  assert.match(text, /`drakom-setup audit`'s job and offer to run it, when installed, on a yes; without it, say so and audit no rules/);
+  assert.match(text, /mixed request/);
 });
 
 const OPINIONS_DIR = 'skills/drakom-opinions';
@@ -644,7 +684,7 @@ test('the opinions skill is one short file', async () => {
 
   assert.deepEqual(files, [`${OPINIONS_DIR}/SKILL.md`]);
   const lines = (await opinionsSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 60, `SKILL.md has ${lines.length} lines; keep it to 60`);
+  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
 });
 
 test('the opinions skill stands alone: it names no other skill file and only the .drakom-ai/ paths it uses', async () => {
@@ -710,6 +750,19 @@ test('the opinions skill writes a dated question, one prompt per tool, and stops
     /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with only `question\.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with `synthesis-round2\.md`, or a synthesis that leaves no disagreement open, say the topic is done; else step 3, going straight to the round-2 synthesis when round-2 answers are in/,
   ]) {
     assert.match(text, part);
+  }
+});
+
+test('the opinions skill notes old opinion folders in its Ask step, and offers no deletion', async () => {
+  const ask = step(await opinionsSkill(), 'Ask');
+
+  for (const part of [
+    /other folders in `\.drakom-ai\/assets\/opinions\/` are more than 30 days old/,
+    /and, when `drakom-cleanup` is installed, that it clears them/,
+    /skip the line when there are none/,
+    /never offer to delete/,
+  ]) {
+    assert.match(ask, part);
   }
 });
 
@@ -786,6 +839,22 @@ test('the opinions skill checks that Git ignores assets/, and the check catches 
 
   await writeFile(path.join(repo, '.drakom-ai', '.gitignore'), `${ignoreLines[1]}\n`);
   assert.equal(git(...checkArgs).status, 1, 'the check passes when assets are not ignored');
+});
+
+test('no tracked file names an old skill name but the changelog and the README upgrade line', async () => {
+  // Built from parts, so this test does not name the old skills itself.
+  const oldNames = new RegExp(`drakom-(?:${'ai-' + 'setup'}|${'plan-' + 'audit'})(?![\\w-])`);
+  const found = [];
+  for (const file of trackedFiles().filter((tracked) => tracked !== 'CHANGELOG.md')) {
+    const text = (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
+    for (const line of text.split('\n')) {
+      if (oldNames.test(line) && !(file === 'README.md' && line.includes('npx skills remove'))) found.push(`${file}: ${line.trim()}`);
+    }
+  }
+
+  assert.deepEqual(found, []);
+  const readme = await readFile(path.join(repositoryRoot, 'README.md'), 'utf8');
+  assert.ok(readme.includes(`npx skills remove -g drakom-${'ai-' + 'setup'} drakom-${'plan-' + 'audit'}`), 'the README gives the upgrade command');
 });
 
 test('the README lists every kit skill under Included skills', async () => {
@@ -1143,7 +1212,7 @@ test('every kit skill that names .drakom-ai/.gitignore carries the same setup st
 
   assert.ok(copies.has(`${PLAN_DIR}/SKILL.md`), 'the plan skill has no "Setting up `.drakom-ai/`" section');
   assert.ok(copies.has(`${PR_DIR}/SKILL.md`), 'the pull request skill has no "Setting up `.drakom-ai/`" section');
-  assert.ok(copies.has('skills/drakom-ai-setup/SKILL.md'), 'the setup skill has no "Setting up `.drakom-ai/`" section');
+  assert.ok(copies.has('skills/drakom-setup/SKILL.md'), 'the setup skill has no "Setting up `.drakom-ai/`" section');
   assert.ok(copies.has(`${OPINIONS_DIR}/SKILL.md`), 'the opinions skill has no "Setting up `.drakom-ai/`" section');
   const [first, ...rest] = [...copies.entries()];
   for (const [file, step] of rest) {
@@ -1189,7 +1258,7 @@ test('in an empty repository the setup step adds only .drakom-ai/.gitignore, and
   assert.equal(git(...checkArgs).status, 1, 'the check passes when plans are not ignored');
 });
 
-const SETUP_DIR = 'skills/drakom-ai-setup';
+const SETUP_DIR = 'skills/drakom-setup';
 
 /**
  * Every file of the setup skill, keyed by its path inside the skill folder, with LF endings.
@@ -1227,7 +1296,22 @@ test('the setup skill is one short file, with its references beside it', async (
     'references/specs-README.md',
   ]);
   const lines = (files.get('SKILL.md') ?? '').trimEnd().split('\n');
-  assert.ok(lines.length <= 90, `SKILL.md has ${lines.length} lines; keep it to 90`);
+  assert.ok(lines.length <= 95, `SKILL.md has ${lines.length} lines; keep it to 95`);
+});
+
+test('the setup skill\'s description puts audit in its first words', async () => {
+  const description = String((await readFrontmatter(`${SETUP_DIR}/SKILL.md`)).description);
+
+  assert.ok(description.indexOf('audit') >= 0 && description.indexOf('audit') < 20, description.slice(0, 40));
+});
+
+test('the setup skill points cleanup work to drakom-cleanup', async () => {
+  const skill = oneLine((await setupSkillFiles()).get('SKILL.md') ?? '');
+
+  assert.match(
+    skill,
+    /clean up plans or opinion folders, say that is `drakom-cleanup`'s job and offer to run it, when installed, on a yes; without it, say so and clean up nothing/,
+  );
 });
 
 test('the setup skill stands alone: it names only its own references and the repo files it reads or offers', async () => {
@@ -1235,7 +1319,7 @@ test('the setup skill stands alone: it names only its own references and the rep
   const skill = files.get('SKILL.md') ?? '';
   const text = [...files.values()].join('\n');
 
-  assert.doesNotMatch(text, /skills\/(?!drakom-ai-setup\b)[\w-]+\//, 'names a file in another skill folder');
+  assert.doesNotMatch(text, /skills\/(?!drakom-setup\b)[\w-]+\//, 'names a file in another skill folder');
   assert.doesNotMatch(text, /\.(agents|claude)\/skills\/drakom-/, 'names an installed kit skill');
   const references = new Set([...skill.matchAll(/`references\/([^`<]+)`/g)].map(([, file]) => `references/${file}`));
   assert.deepEqual(
@@ -1415,7 +1499,7 @@ test('setup and drakom-pr make the same template offer, from the same starter, a
 
   assert.equal(setup.get('references/pull_request_template.md'), pr.get('references/pull_request_template.md'), 'the starters differ');
   for (const [name, skill] of [
-    ['drakom-ai-setup', setup.get('SKILL.md') ?? ''],
+    ['drakom-setup', setup.get('SKILL.md') ?? ''],
     ['drakom-pr', pr.get('SKILL.md') ?? ''],
   ]) {
     const text = oneLine(skill);
@@ -1440,7 +1524,7 @@ test('the rules README lists every extension file a kit skill names, each option
       if (name === 'README.md') continue;
       if (!readers.has(name)) readers.set(name, new Set());
       // Setup writes `pr.md`; the others read the files they name.
-      if (skill !== 'drakom-ai-setup') readers.get(name)?.add(skill);
+      if (skill !== 'drakom-setup') readers.get(name)?.add(skill);
     }
   }
 

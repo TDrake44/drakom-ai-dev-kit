@@ -34,11 +34,14 @@ would write exists, say so and ask for a new name or folder.
    path or URL, not copied, numbered questions, the answer format and each tool's answer file; for
    research, sources with link and date read, and checked facts kept apart from recalled ones. Tell
    the tools to read only what is listed, edit nothing but their answer file, and not read the other
-   round-1 answers: an instruction, not a lock. Leave out secrets and personal details. Print one
-   prompt per tool, each in its own fenced block, with full paths: read `question.md`, follow it and
-   write the answer to `<tool>.md`. For a tool that cannot read the files, print the whole question
-   with the material it must read, save the answer pasted back, and have it say what it could not
-   inspect. Stop until the user says the answers are in.
+   round-1 answers: an instruction, not a lock. Leave out secrets and personal details. Then say in
+   one line how many other folders in `.drakom-ai/assets/opinions/` are more than 30 days old, by
+   the first `Date:` line in their `question.md`, else their newest file, and, when `drakom-cleanup`
+   is installed, that it clears them; skip the line when there are none, and never offer to delete.
+   Print one prompt per tool, each in its own fenced block, with full paths: read `question.md`,
+   follow it and write the answer to `<tool>.md`. For a tool that cannot read the files, print the
+   whole question with the material it must read, save the answer pasted back, and have it say what
+   it could not inspect. Stop until the user says the answers are in.
 2. **Synthesize.** Read `question.md`, and count as answers only the current round's files:
    `<tool>.md` in round 1, `<tool>-round2.md` in round 2; a synthesis and earlier answers are
    context, never answers. Name any tool whose file is missing and ask whether to wait or go on.

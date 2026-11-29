@@ -26,8 +26,8 @@ For one project (project level), run it in that project without `-g`; the
 Then ask your AI assistant to run the setup skill in your repository:
 
 ```text
-/drakom-ai-setup    # Claude Code, Antigravity, GitHub Copilot
-$drakom-ai-setup    # OpenAI Codex CLI
+/drakom-setup    # Claude Code, Antigravity, GitHub Copilot
+$drakom-setup    # OpenAI Codex CLI
 ```
 
 It creates the `.drakom-ai/` folders, offers the rest of the context below and
@@ -37,18 +37,23 @@ your yes.
 Coming from a version that used the `drakom-ai` command? Follow the one-time
 cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
 
+Upgrading from 0.7.0, where `drakom-setup` and `drakom-cleanup` had other
+names? Run `npx skills remove -g drakom-ai-setup drakom-plan-audit`, then
+`npx skills add TDrake44/drakom-ai-dev-kit -g`; for a project install, run both
+without `-g`.
+
 ## Included skills
 
 | Skill | When to use it |
 | --- | --- |
-| `drakom-ai-setup` | Create the `.drakom-ai/` folders, offer an `AGENTS.md`, a pointer line, `.worktreeinclude` and a pull request template, each written only on a yes, and propose project-specific rules for approval. `audit` checks the existing rules and changes nothing unasked. |
+| `drakom-setup` | Create the `.drakom-ai/` folders, offer an `AGENTS.md`, a pointer line, `.worktreeinclude` and a pull request template, each written only on a yes, and propose project-specific rules for approval. `audit` checks the existing rules and changes nothing unasked. |
 | `drakom-plan` | Turn a request into a plan file before any code: an interview on the open decisions, each with a recommended answer (`quick` skips it), and an offer to split it into smaller plans when the work outgrows one pull request. The interview is adapted from Matt Pocock's [`grilling`](https://github.com/mattpocock/skills) skill (MIT). |
 | `drakom-dev` | Build one pull request's worth of work from a plan or a request, test first, then run the repo's checks, re-read the diff and report. |
 | `drakom-review` | Review a branch or pull request with a blind risk check and a fresh reviewer, once or in up to three fix rounds (`fix`), and post the report to the pull request as one Copilot-style review (`post`, GitHub only). |
 | `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter it offers once to add), and the link recorded in the plan; never merges, replies or resolves threads. |
 | `drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. |
-| `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another and no API keys are needed. |
-| `drakom-plan-audit` | Review or clean up local plans when explicitly requested, such as after pull requests merge. |
+| `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another, so it works on subscription plans whose terms don't allow that: Antigravity's [FAQ](https://antigravity.google/docs/faq/) says wrapping its CLI in other coding agents is not supported under consumer plans, and other providers' terms don't clearly allow it. No API keys are needed. |
+| `drakom-cleanup` | See where your local plans stand and clean up after merges: stale statuses, broken links, plans whose pull request merged and opinion folders over 30 days old. It reports first and changes, moves or deletes each item only on your yes. |
 
 ## How the skills flow together
 
