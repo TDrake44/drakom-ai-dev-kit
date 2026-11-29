@@ -23,8 +23,10 @@ would write exists, say so and ask for a new name or folder.
 - **Topic folder:** `.drakom-ai/assets/opinions/<topic>/`, a short kebab-case slug, plus the date if
   taken; a new question gets a new folder. Answers go in `<tool>.md`, the tool's name in lowercase
   kebab-case. Work only on this session's topic folder or one the user names, and pick the step from
-  its files: with no `question.md`, Ask, asking first if other files are there; with answers and no
-  synthesis, Synthesize; with a synthesis, step 3 if it leaves a disagreement open.
+  its files: with no `question.md`, Ask, asking first if other files are there; with only
+  `question.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with
+  `synthesis.md`, step 3 if it leaves a disagreement open, going straight to the round-2 synthesis
+  when round-2 answers are in; else say the topic is done.
 
 ## Steps
 
