@@ -707,7 +707,7 @@ test('the opinions skill writes a dated question, one prompt per tool, and stops
     /cannot read the files, print the whole question with the material it must read/,
     /have it say what it could not inspect/,
     /[Ss]top until the user says the answers are in/,
-    /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with answers and no synthesis, Synthesize; with an Open synthesis, step 3 if a disagreement is open/,
+    /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with answers and no synthesis, Synthesize; with a synthesis, step 3 if it leaves a disagreement open/,
   ]) {
     assert.match(text, part);
   }
@@ -716,12 +716,13 @@ test('the opinions skill writes a dated question, one prompt per tool, and stops
 test('the opinions synthesis reports each position faithfully, then the session\'s own recommendation', async () => {
   const text = oneLine(await opinionsSkill());
 
+  assert.doesNotMatch(text, /\*\*Status:\*\*/, 'a synthesis carries a date, not a status line nothing reads');
+
   for (const part of [
     /count as answers only the current round's files: `<tool>\.md` in round 1, `<tool>-round2\.md` in round 2; a synthesis and earlier answers are context, never answers/,
     /[Nn]ame any tool whose file is missing and ask whether to wait or go on/,
     /`synthesis\.md`/,
     /its own `Date: YYYY-MM-DD` line/,
-    /`\*\*Status:\*\* Open: …` while a disagreement or a choice is open, else `\*\*Status:\*\* Done: …`/,
     /a warning at the top when you wrote the work under review/,
     /each tool's position reported faithfully, dissent kept/,
     /claims marked checked or unchecked/,
@@ -729,7 +730,7 @@ test('the opinions synthesis reports each position faithfully, then the session\
     /your own view and recommendation, labeled as yours/,
     /only while a disagreement is open/,
     /saying it may now read the round-1 answers and `synthesis\.md`, naming the open disagreement, and that it writes only `<tool>-round2\.md`/,
-    /`synthesis-round2\.md`, status Done/,
+    /into `synthesis-round2\.md`\./,
     /[Nn]o third round unless the user asks/,
   ]) {
     assert.match(text, part);

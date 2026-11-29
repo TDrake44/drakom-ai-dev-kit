@@ -24,7 +24,7 @@ would write exists, say so and ask for a new name or folder.
   taken; a new question gets a new folder. Answers go in `<tool>.md`, the tool's name in lowercase
   kebab-case. Work only on this session's topic folder or one the user names, and pick the step from
   its files: with no `question.md`, Ask, asking first if other files are there; with answers and no
-  synthesis, Synthesize; with an Open synthesis, step 3 if a disagreement is open.
+  synthesis, Synthesize; with a synthesis, step 3 if it leaves a disagreement open.
 
 ## Steps
 
@@ -40,16 +40,14 @@ would write exists, say so and ask for a new name or folder.
 2. **Synthesize.** Read `question.md`, and count as answers only the current round's files:
    `<tool>.md` in round 1, `<tool>-round2.md` in round 2; a synthesis and earlier answers are
    context, never answers. Name any tool whose file is missing and ask whether to wait or go on.
-   Write `synthesis.md`, also in the chat: its own `Date: YYYY-MM-DD` line, `**Status:** Open: …`
-   while a disagreement or a choice is open, else `**Status:** Done: …`, a warning at the top when
-   you wrote the work under review, each tool's position reported faithfully, dissent kept, claims
-   marked checked or unchecked (re-read cited sources where you can), then your own view and
+   Write `synthesis.md`, also in the chat: its own `Date: YYYY-MM-DD` line, a warning at the top
+   when you wrote the work under review, each tool's position reported faithfully, dissent kept,
+   claims marked checked or unchecked (re-read cited sources where you can), then your own view and
    recommendation, labeled as yours.
 3. **Round 2,** offered only while a disagreement is open, on a yes: one prompt per tool as in step
    1, saying it may now read the round-1 answers and `synthesis.md`, naming the open disagreement,
    and that it writes only `<tool>-round2.md`; for a tool that cannot read the files, include them.
-   Then synthesize as in step 2, into `synthesis-round2.md`, status Done. No third round unless the
-   user asks.
+   Then synthesize as in step 2, into `synthesis-round2.md`. No third round unless the user asks.
 
 ## Setting up `.drakom-ai/`
 
