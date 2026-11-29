@@ -47,18 +47,20 @@ cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
 | `drakom-review` | Review a branch or pull request with a blind risk check and a fresh reviewer, once or in up to three fix rounds (`fix`), and post the report to the pull request as one Copilot-style review (`post`, GitHub only). |
 | `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter it offers once to add), and the link recorded in the plan; never merges, replies or resolves threads. |
 | `drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. |
+| `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another and no API keys are needed. |
 | `drakom-plan-audit` | Review or clean up local plans when explicitly requested, such as after pull requests merge. |
 
 ## How the skills flow together
 
-![Swimlane flowchart of the seven Drakom AI Dev Kit skills across fresh contexts, the main session, your approvals and GitHub](docs/skills-flow.svg)
+![Swimlane flowchart of the Drakom AI Dev Kit skills across fresh contexts, the main session, your approvals and GitHub](docs/skills-flow.svg)
 
 `drakom-plan`, `drakom-dev` and `drakom-review` each finish by offering the next
 step — in the same session or in a fresh one through `drakom-handoff` — and
 wait for your yes; `drakom-pr` does so when the repo's rules say what follows
 an opened pull request. Every skill also runs on its own (for example,
 `drakom-dev` straight from a request without a plan, or `drakom-review` on an
-existing branch or pull request).
+existing branch or pull request). `drakom-opinions` fits at any step, research
+before a plan included, whenever you want several AI tools' views.
 
 ## Project layout
 
@@ -68,7 +70,7 @@ existing branch or pull request).
   rules/                 # Project-owned policies and the optional extension files
   plans/                 # Local, ignored scratchpads
   specs/                 # Shared specifications and decisions
-  assets/                # Local, ignored screenshots and logs
+  assets/                # Local, ignored screenshots, logs and opinion rounds
 AGENTS.md / CLAUDE.md    # Agent entry points
 .worktreeinclude         # Copies the ignored plans and assets into new worktrees
 ```

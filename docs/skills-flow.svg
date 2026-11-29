@@ -35,7 +35,7 @@
 
   <!-- Header -->
   <text x="28" y="42" class="h1" fill="#eef2ff">How the skills flow together</text>
-  <text x="28" y="66" class="lead" fill="#94a3b8">Seven composable skills for Claude Code, Codex, Antigravity and GitHub Copilot. Plan, dev and review each</text>
+  <text x="28" y="66" class="lead" fill="#94a3b8">Composable skills for Claude Code, Codex, Antigravity and GitHub Copilot. Plan, dev and review each</text>
   <text x="28" y="85" class="lead" fill="#94a3b8">offer the next — in the same session or a fresh one via drakom-handoff — and wait for your yes.</text>
 
   <!-- Legend -->
