@@ -54,7 +54,7 @@ name, with no route. Each adds to a skill's steps and cannot switch one off:
 | File | Read by | Holds |
 | --- | --- | --- |
 | `verification.md` | `drakom-dev`, `drakom-review`, `drakom-pr` | Commands to run before work counts as done, and manual checks. |
-| `review.md` | `drakom-review`, `drakom-dev`, `drakom-pr` | What a review checks, and the cheap model tier for the blind risk check. |
+| `review.md` | `drakom-review`, `drakom-dev`, `drakom-pr` | What a review checks, and optionally the model for the blind risk check. |
 | `plan.md` | `drakom-plan` | Steps a repo adds to planning. |
 | `dev.md` | `drakom-dev` | Steps a repo adds to building a change. |
 | `pr.md` | `drakom-pr` | Pull request habits, and the answer to the template offer. |

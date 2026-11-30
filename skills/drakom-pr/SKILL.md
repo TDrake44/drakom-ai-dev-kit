@@ -14,9 +14,11 @@ Opening the pull request is the whole job. It needs GitHub and `gh`, signed in.
 - **Risk labels:** the opening comment of `pull_request_template.md` (any case, or `.txt`) in
   `.github/`, the root or `docs/`, else **credentials** or **user data** (High),
   **agent instructions**, **weakens a check** or **other code** (Medium), and Low for the rest.
-- **Branch, title and commit conventions,** the risk-check tier, and any review a pull request
-  needs first: `.drakom-ai/rules/pr.md`, `.drakom-ai/rules/review.md`, `AGENTS.md` or `CLAUDE.md`;
-  else match the recent `git log`.
+- **Branch, title and commit conventions,** and any review a pull request needs first:
+  `.drakom-ai/rules/pr.md`, `.drakom-ai/rules/review.md`, `AGENTS.md` or `CLAUDE.md`; else match the
+  recent `git log`.
+- **Risk-check model:** `.drakom-ai/rules/pr.md`, then `.drakom-ai/rules/review.md`, then anywhere
+  in `AGENTS.md` or `CLAUDE.md`.
 - **Manual checks:** `.drakom-ai/rules/verification.md`, when present.
 
 Lines in `.drakom-ai/rules/pr.md` add to these steps and cannot remove the risk check from the diff
@@ -39,12 +41,11 @@ alone, the word count, the questions before pushing or the hands-off rule.
    description still follows the starter.
 3. **Risk, from the diff alone.** When this conversation, or the prompt that started it, holds a
    risk result for the current head, use it and the model that ran it. Otherwise, once step 2's
-   commit is made and before writing anything else, classify the diff on the cheap tier the repo's
-   rules name for the tool that runs it, by name, never the tool's default (none named: Claude's
-   `haiku`, else ask). Give it the labels, the diff command and the untracked paths; it reads
-   nothing else and uses only those labels. The diff is the whole change from the base to the head,
-   step 2's commit included. One `path:line` per label; when unsure, the higher level. Without
-   subagents, classify it yourself first and say it was not blind.
+   commit is made and before writing anything else, classify the diff on the model
+   `references/risk-model.md` picks, at the effort it gives. Give it the labels, the diff command
+   and the untracked paths; it reads nothing else and uses only those labels. The diff is the whole
+   change from the base to the head, step 2's commit included. One `path:line` per label; when
+   unsure, the higher level. Without subagents, classify it yourself first and say it was not blind.
 4. **Before pushing,** ask when the repo needs a review and none is known for the current head;
    when an acceptance criterion of the plan or request is not met and nothing records why; and when
    the diff passes about 1,000 changed lines with no reason given for not splitting it.
@@ -55,9 +56,8 @@ alone, the word count, the questions before pushing or the hands-off rule.
    run over, with Reviewer focus kept short. The title follows the commit conventions.
 6. **Open.** Push the branch and run `gh pr create`, ready for review unless
    `.drakom-ai/rules/pr.md` asks for a draft.
-7. **Plan.** If there is a plan in `.drakom-ai/plans/` for this work, add `**Pull request:** <url>`
-   as its own paragraph after the header and any such line already there, and update the status
-   line.
+7. **Plan.** If a plan in `.drakom-ai/plans/` is for this work, add `**Pull request:** <url>` as its
+   own paragraph after the header and any such line already there, and update the status line.
 
 ## Hands off
 
