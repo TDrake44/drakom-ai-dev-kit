@@ -266,7 +266,7 @@ test('the risk-check model rule: a named model, then haiku in Claude Code, then 
   assert.equal(current, 'Otherwise the current model at the current effort.');
   assert.match(text, /Never ask the user for a model\./);
   assert.match(text, /Effort: `medium` where the tool offers it, else the model's default; none where the tool has no setting; with 4, the session's\./);
-  assert.match(text, /On the line that reports the risk, give the model and effort that ran\./);
+  assert.match(text, /On the line that reports the risk \(in a pull request description, the "Assessed by" line under it\), give the model and effort that ran\./);
   assert.match(text, /Only after a named model not found, add there that it was not found and to check the one named in that file; only after 4, add that a model can be named in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`\./);
 });
 
