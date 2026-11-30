@@ -21,11 +21,11 @@ and cannot switch one off.
   and manual checks that need a person, such as a look on a phone. Read by drakom-dev and
   drakom-review, and by drakom-pr for the manual checks. Without it, the commands in `AGENTS.md` or
   `CLAUDE.md`, else the package scripts, Makefile or CI.
-- `review.md`: what a review checks here, and the cheap model tier for the blind risk check. Read
-  by drakom-review, by drakom-dev when it re-reads its own diff, and by drakom-pr for the risk-check
-  tier. Without it, a `## Code Review Rules` section in `AGENTS.md` or `CLAUDE.md`, else three
-  rules that apply anywhere: a claim nothing backs, an input the author did not try, and a stated
-  risk that claims too little.
+- `review.md`: what a review checks here. A repo may name the model for the blind risk check, here
+  or in `AGENTS.md`; most repos don't need to. Read by drakom-review, by drakom-dev when it re-reads
+  its own diff, and by drakom-pr for the risk-check model. Without it, a `## Code Review Rules`
+  section in `AGENTS.md` or `CLAUDE.md`, else three rules that apply anywhere: a claim nothing
+  backs, an input the author did not try, and a stated risk that claims too little.
 - `plan.md`: steps a repo adds to planning, such as a section every plan needs. Read by drakom-plan.
   Without it, the skill's own steps.
 - `dev.md`: steps a repo adds to building a change, such as branch and commit conventions. Read by

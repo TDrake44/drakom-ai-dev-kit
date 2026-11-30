@@ -147,10 +147,10 @@ async function reviewSkillFiles() {
   return files;
 }
 
-test('the review skill states its rules in one short file, with only the GitHub layout beside it', async () => {
+test('the review skill states its rules in one short file, with only the GitHub layout and the risk-check model beside it', async () => {
   const files = await reviewSkillFiles();
 
-  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/github-review.md']);
+  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/github-review.md', 'references/risk-model.md']);
   const lines = (files.get('SKILL.md') ?? '').replaceAll('\r\n', '\n').trimEnd().split('\n');
   assert.ok(lines.length <= 95, `SKILL.md has ${lines.length} lines; keep it to 95`);
 });
@@ -220,6 +220,7 @@ test('the review report gives what a posted review needs', async () => {
     ['Recommendation', 'Goal', 'Reviewed', 'Risk', 'Review', 'Reviewer', 'Findings', 'Verification'],
   );
   assert.match(items.get('Reviewed') ?? '', /not read/);
+  assert.match(items.get('Risk') ?? '', /with what `references\/risk-model\.md` adds$/, 'the model, effort and any note go on the Risk line');
   assert.match(items.get('Reviewer') ?? '', /family and tier/);
   assert.doesNotMatch(items.get('Reviewer') ?? '', /effort/);
   for (const part of [/short title/, /line range/, /exact replacement lines/, /every input/]) {
@@ -227,19 +228,65 @@ test('the review report gives what a posted review needs', async () => {
   }
 });
 
-test('the review skill names the cheap tier by rule, not by model, apart from Claude\'s haiku default', async () => {
-  const text = [...(await reviewSkillFiles()).values()].join('\n');
+/** Model names the kit skills must not hold: versioned names go stale, and only Claude's `haiku` is named. */
+const BANNED_MODEL_NAMES = [/\bgpt-/i, /\bgemini-/i, /\bclaude-/i, /\bluna\b/i, /\bhydrogen\b/i, /\bterra\b/i, /\bsonnet\b/i, /\bopus\b/i, /\bflash\b/i];
 
-  assert.match(text, /cheap tier/);
-  assert.match(text, /never the tool's default/);
-  for (const model of [/\bgpt-/i, /\bgemini-/i, /\bclaude-/i, /\bluna\b/i, /\bhydrogen\b/i, /\bterra\b/i, /\bsonnet\b/i, /\bopus\b/i]) {
-    assert.doesNotMatch(text, model);
+test('the review and pull request skills name no model but Claude\'s haiku', async () => {
+  for (const files of [await reviewSkillFiles(), await prSkillFiles()]) {
+    for (const [file, text] of files) {
+      for (const model of BANNED_MODEL_NAMES) assert.doesNotMatch(text, model, file);
+    }
   }
 });
 
-test('the PR templates keep the Risk line to the level and the label names', async () => {
-  for (const file of ['.github/pull_request_template.md', 'skills/drakom-pr/references/pull_request_template.md']) {
+test('the risk-check model rule is identical in the review and pull request skills', async () => {
+  const review = ((await reviewSkillFiles()).get('references/risk-model.md') ?? '').replaceAll('\r\n', '\n');
+  const pr = (await prSkillFiles()).get('references/risk-model.md') ?? '';
+
+  assert.ok(review.length > 0, 'drakom-review has no references/risk-model.md');
+  assert.equal(pr, review);
+});
+
+test('the risk-check model rule: a named model, then haiku in Claude Code, then the tool\'s own descriptions, then the current model', async () => {
+  const rule = (await prSkillFiles()).get('references/risk-model.md') ?? '';
+  const text = oneLine(rule);
+
+  assert.match(text, /^# Risk-check model To choose a model, name it in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`; this file is replaced when the kit updates\./);
+  const steps = [...rule.matchAll(/^(\d)\. ([\s\S]*?)(?=\n\d\. |\n\n|(?![\s\S]))/gm)].map(([, number, step]) => [number, oneLine(step)]);
+  assert.deepEqual(steps.map(([number]) => number), ['1', '2', '3', '4'], 'four steps, in order');
+  const [named, claude, described, current] = steps.map(([, step]) => step);
+  assert.match(named, /^The model the repo's rules name for the tool running it/);
+  assert.match(named, /If the tool doesn't list it, go on and report it as not found\./);
+  assert.equal(claude, 'In Claude Code, `haiku`.');
+  assert.match(described, /^From the model list of the subagent tool that will run it/);
+  for (const left of ['legacy', 'previous-generation', 'preview', 'experimental', 'specialized', 'completion-only', 'trivial or high-volume work']) {
+    assert.ok(described.includes(left), `step 3 does not leave out ${left}`);
+  }
+  assert.match(described, /the one current general model described as for simpler or easier tasks rather than everyday or complex work\./);
+  assert.equal(current, 'Otherwise the current model at the current effort.');
+  assert.match(text, /Never ask the user for a model\./);
+  assert.match(text, /Effort: `medium` where the tool offers it, else the model's default; none where the tool has no setting; with 4, the session's\./);
+  assert.match(text, /On the line that reports the risk \(in a pull request description, the "Assessed by" line under it, where the template has one\), give the model and effort that ran\./);
+  assert.match(text, /Only after a named model not found, add there that it was not found and to check the one named in that file; only after 4, add that a model can be named in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`\./);
+});
+
+test('both skills read a named risk-check model from review.md, then anywhere in AGENTS.md or CLAUDE.md', async () => {
+  const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+  const pr = oneLine((await prSkillFiles()).get('SKILL.md') ?? '');
+  const sources = '`\\.drakom-ai\\/rules\\/review\\.md`, then anywhere in `AGENTS\\.md` or `CLAUDE\\.md`\\.';
+
+  assert.match(review, new RegExp(`\\*\\*Risk-check model:\\*\\* ${sources}`));
+  assert.match(pr, new RegExp(`\\*\\*Risk-check model:\\*\\* \`\\.drakom-ai\\/rules\\/pr\\.md\`, then ${sources}`));
+  for (const skill of [review, pr]) {
+    assert.match(skill, /the model `references\/risk-model\.md` picks/, 'the rule gives the fallbacks');
+  }
+});
+
+test('the PR templates keep the Risk line to the level and the label names, and say who assessed it', async () => {
+  for (const file of ['.github/pull_request_template.md', 'skills/drakom-pr/references/pull_request_template.md', 'skills/drakom-setup/references/pull_request_template.md']) {
     const template = (await readFile(path.join(repositoryRoot, file), 'utf8')).replace(/\s+/g, ' ');
+
+    assert.match(template, /says who assessed it: the model's family, tier and effort, such as "Claude Haiku at medium effort"/, file);
 
     assert.match(template, /The Risk line is a quick eye catch: the level and the label names, nothing more\./, file);
     assert.match(template, /Paths and reasons go in Reviewer focus\./, file);
@@ -1014,10 +1061,10 @@ async function starterRiskLevels() {
   return names.map((name) => [name, byLabel.get(name) ?? 'none']);
 }
 
-test('the pull request skill is one short file, with only the starter template beside it', async () => {
+test('the pull request skill is one short file, with only the starter template and the risk-check model beside it', async () => {
   const files = await prSkillFiles();
 
-  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/pull_request_template.md']);
+  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/pull_request_template.md', 'references/risk-model.md']);
   const lines = (files.get('SKILL.md') ?? '').trimEnd().split('\n');
   assert.ok(lines.length <= 75, `SKILL.md has ${lines.length} lines; keep it to 75`);
 });
@@ -1060,7 +1107,7 @@ test('the pull request skill gives a default for each repo fact a repo may lack'
   assert.match(text, /\*\*Risk labels:\*\* [^*]*, else \*\*credentials\*\*[\s\S]*Low for the rest\./);
   assert.match(
     text,
-    /commit conventions,\*\* the risk-check tier, and any review a pull request needs first: `\.drakom-ai\/rules\/pr\.md`, `\.drakom-ai\/rules\/review\.md`, `AGENTS\.md` or `CLAUDE\.md`; else match the recent `git log`\./,
+    /commit conventions,\*\* and any review a pull request needs first: `\.drakom-ai\/rules\/pr\.md`, `\.drakom-ai\/rules\/review\.md`, `AGENTS\.md` or `CLAUDE\.md`; else match the recent `git log`\./,
   );
   assert.match(text, /`\.drakom-ai\/rules\/verification\.md`, when present/, 'verification.md must stay optional');
 });
@@ -1087,7 +1134,7 @@ test('the pull request skill keeps the kit steps, which a repo\'s rules add to b
     /[Tt]he risk result, at the top, after any opening comment, when the template has no place for it/,
     /commit what you wrote, on its own, before the risk check/,
     /[Ww]ith no template and a no, the description still follows the starter/,
-    /risk result for the current head, use it and the model that ran it/,
+    /risk result for the current head, use it and the model and effort that ran it/,
     /[Oo]therwise, once step 2's commit is made and before writing anything else, classify/,
     /[Tt]he diff is the whole change from the base to the head, step 2's commit included\./,
     /[Ww]ithout subagents, classify it yourself first and say it was not blind/,
@@ -1116,7 +1163,7 @@ test('the pull request skill keeps the kit steps, which a repo\'s rules add to b
 
 /** The sentences of the blind risk check that `drakom-pr` and `drakom-review` share word for word. */
 const SHARED_RISK_SENTENCES = [
-  "classify the diff on the cheap tier the repo's rules name for the tool that runs it, by name, never the tool's default (none named: Claude's `haiku`, else ask). Give it the labels, the diff command and the untracked paths; it reads nothing else and uses only those labels.",
+  'classify the diff on the model `references/risk-model.md` picks, at the effort it gives. Give it the labels, the diff command and the untracked paths; it reads nothing else and uses only those labels.',
   'One `path:line` per label; when unsure, the higher level.',
 ];
 
@@ -1612,6 +1659,20 @@ test('the rules README lists every extension file a kit skill names, each option
     for (const skill of readers.get(name) ?? []) assert.match(line, new RegExp(`\\b${skill}\\b`), `${name}'s line does not name ${skill}`);
     assert.match(line, /[Ww]ithout it/, `${name}'s line gives no fallback`);
   }
+});
+
+test('the rules README and the README say a repo may name a risk-check model, and most need not', async () => {
+  const readme = (await setupSkillFiles()).get('references/rules-README.md') ?? '';
+  const item = readme.match(/^- `review\.md`[\s\S]*?(?=\n- |(?![\s\S]))/m);
+  assert.ok(item, 'the rules README does not list review.md');
+  const line = oneLine(item[0]);
+  assert.match(line, /may name the model for the blind risk check, here or in `AGENTS\.md`; most repos don't need to/);
+  assert.doesNotMatch(line, /tier/);
+
+  const quickStart = oneLine(
+    (await readFile(path.join(repositoryRoot, 'README.md'), 'utf8')).replaceAll('\r\n', '\n').match(/^## Quick start\n([\s\S]*?)(?=\n## )/m)?.[1] ?? '',
+  );
+  assert.match(quickStart, /name one in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`/);
 });
 
 test('the rules README says any rule file can go in the folder and starts with an empty "Topic rules" list', async () => {

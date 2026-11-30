@@ -16,6 +16,7 @@ description: Review a pull request or local branch before it opens or merges, wi
 - **Risk labels:** the opening comment of `pull_request_template.md` (any case, or `.txt`) in
   `.github/`, the root or `docs/`, else **credentials** or **user data** (High),
   **agent instructions**, **weakens a check** or **other code** (Medium), and Low for the rest.
+- **Risk-check model:** `.drakom-ai/rules/review.md`, then anywhere in `AGENTS.md` or `CLAUDE.md`.
 
 A repo's rules add to the steps below. They cannot remove the risk check from the diff alone, the
 fresh reviewer, or the rule that only confirmed findings are reported.
@@ -30,10 +31,9 @@ fresh reviewer, or the rule that only confirmed findings are reported.
    is signed in and the remote is GitHub; if not, say so, offer a local review and ask for the base.
 2. **Risk, from the diff alone.** Before reading the description, plan or commit messages (for a
    pull request, take its base and head as `references/github-review.md` says), classify the diff on
-   the cheap tier the repo's rules name for the tool that runs it, by name, never the tool's default
-   (none named: Claude's `haiku`, else ask). Give it the labels, the diff command and the untracked
-   paths; it reads nothing else and uses only those labels. On a re-review too, classify the whole
-   change. One `path:line` per label; when unsure, the higher level.
+   the model `references/risk-model.md` picks, at the effort it gives. Give it the labels, the diff
+   command and the untracked paths; it reads nothing else and uses only those labels. On a re-review
+   too, classify the whole change. One `path:line` per label; when unsure, the higher level.
 3. **Fresh reviewer.** If you wrote or fixed any of the change, hand steps 4 and 5 to a subagent on
    a full model that never saw your conversation. Give it the tool and model it runs on, the base
    and head, the uncommitted paths, the description or the plan in `.drakom-ai/plans/`, where the
@@ -59,7 +59,7 @@ fresh reviewer, or the rule that only confirmed findings are reported.
      needs a person (say what), else `Approval recommended`
    - Goal: what the change is for, in one sentence from the description or plan
    - Reviewed: base, head and the uncommitted paths, and each changed file not read, with why
-   - Risk: level and labels, against the risk the description states
+   - Risk: level and labels against the stated risk, with what `references/risk-model.md` adds
    - Review: fresh, or by the author
    - Reviewer: the model's family and tier, from the tool's output, not the model's word
    - Findings: a short title, file and line range, what breaks and the fix, as exact replacement

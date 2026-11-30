@@ -34,6 +34,10 @@ It creates the `.drakom-ai/` folders, offers the rest of the context below and
 proposes project-specific rules from repository evidence, writing each only on
 your yes.
 
+The blind risk check in drakom-review and drakom-pr picks a light model from
+your tool's own model list (`haiku` in Claude Code). To choose the model, name
+one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
+
 Coming from a version that used the `drakom-ai` command? Follow the one-time
 cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
 
