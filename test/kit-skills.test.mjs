@@ -220,7 +220,7 @@ test('the review report gives what a posted review needs', async () => {
     ['Recommendation', 'Goal', 'Reviewed', 'Risk', 'Review', 'Reviewer', 'Findings', 'Verification'],
   );
   assert.match(items.get('Reviewed') ?? '', /not read/);
-  assert.match(items.get('Risk') ?? '', /its model and effort$/);
+  assert.match(items.get('Risk') ?? '', /with what `references\/risk-model\.md` adds$/, 'the model, effort and any note go on the Risk line');
   assert.match(items.get('Reviewer') ?? '', /family and tier/);
   assert.doesNotMatch(items.get('Reviewer') ?? '', /effort/);
   for (const part of [/short title/, /line range/, /exact replacement lines/, /every input/]) {
@@ -266,8 +266,8 @@ test('the risk-check model rule: a named model, then haiku in Claude Code, then 
   assert.equal(current, 'Otherwise the current model at the current effort.');
   assert.match(text, /Never ask the user for a model\./);
   assert.match(text, /Effort: `medium` where the tool offers it, else the model's default; none where the tool has no setting; with 4, the session's\./);
-  assert.match(text, /Report the model and effort that ran\./);
-  assert.match(text, /Only after 4, or a named model not found, add that a model can be named in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`\./);
+  assert.match(text, /On the line that reports the risk, give the model and effort that ran\./);
+  assert.match(text, /Only after a named model not found, add there that it was not found and to check the one named in that file; only after 4, add that a model can be named in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`\./);
 });
 
 test('both skills read a named risk-check model from review.md, then anywhere in AGENTS.md or CLAUDE.md', async () => {

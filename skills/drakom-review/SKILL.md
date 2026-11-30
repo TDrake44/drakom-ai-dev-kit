@@ -59,7 +59,7 @@ fresh reviewer, or the rule that only confirmed findings are reported.
      needs a person (say what), else `Approval recommended`
    - Goal: what the change is for, in one sentence from the description or plan
    - Reviewed: base, head and the uncommitted paths, and each changed file not read, with why
-   - Risk: level and labels, against the risk the description states, and its model and effort
+   - Risk: level and labels against the stated risk, with what `references/risk-model.md` adds
    - Review: fresh, or by the author
    - Reviewer: the model's family and tier, from the tool's output, not the model's word
    - Findings: a short title, file and line range, what breaks and the fix, as exact replacement
