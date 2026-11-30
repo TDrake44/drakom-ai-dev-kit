@@ -266,7 +266,7 @@ test('the risk-check model rule: a named model, then haiku in Claude Code, then 
   assert.equal(current, 'Otherwise the current model at the current effort.');
   assert.match(text, /Never ask the user for a model\./);
   assert.match(text, /Effort: `medium` where the tool offers it, else the model's default; none where the tool has no setting; with 4, the session's\./);
-  assert.match(text, /On the line that reports the risk \(in a pull request description, the "Assessed by" line under it\), give the model and effort that ran\./);
+  assert.match(text, /On the line that reports the risk \(in a pull request description, the "Assessed by" line under it, where the template has one\), give the model and effort that ran\./);
   assert.match(text, /Only after a named model not found, add there that it was not found and to check the one named in that file; only after 4, add that a model can be named in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`\./);
 });
 
@@ -1134,7 +1134,7 @@ test('the pull request skill keeps the kit steps, which a repo\'s rules add to b
     /[Tt]he risk result, at the top, after any opening comment, when the template has no place for it/,
     /commit what you wrote, on its own, before the risk check/,
     /[Ww]ith no template and a no, the description still follows the starter/,
-    /risk result for the current head, use it and the model that ran it/,
+    /risk result for the current head, use it and the model and effort that ran it/,
     /[Oo]therwise, once step 2's commit is made and before writing anything else, classify/,
     /[Tt]he diff is the whole change from the base to the head, step 2's commit included\./,
     /[Ww]ithout subagents, classify it yourself first and say it was not blind/,

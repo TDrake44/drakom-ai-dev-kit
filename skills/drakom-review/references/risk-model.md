@@ -16,6 +16,7 @@ Run the blind risk check on the first that applies, passed to the subagent tool 
 
 Never ask the user for a model. Effort: `medium` where the tool offers it, else the model's default;
 none where the tool has no setting; with 4, the session's. On the line that reports the risk (in a
-pull request description, the "Assessed by" line under it), give the model and effort that ran. Only
-after a named model not found, add there that it was not found and to check the one named in that
-file; only after 4, add that a model can be named in `.drakom-ai/rules/review.md` or `AGENTS.md`.
+pull request description, the "Assessed by" line under it, where the template has one), give the
+model and effort that ran. Only after a named model not found, add there that it was not found and
+to check the one named in that file; only after 4, add that a model can be named in
+`.drakom-ai/rules/review.md` or `AGENTS.md`.

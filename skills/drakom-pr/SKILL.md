@@ -40,8 +40,8 @@ alone, the word count, the questions before pushing or the hands-off rule.
    commit what you wrote, on its own, before the risk check. With no template and a no, the
    description still follows the starter.
 3. **Risk, from the diff alone.** When this conversation, or the prompt that started it, holds a
-   risk result for the current head, use it and the model that ran it. Otherwise, once step 2's
-   commit is made and before writing anything else, classify the diff on the model
+   risk result for the current head, use it and the model and effort that ran it. Otherwise, once
+   step 2's commit is made and before writing anything else, classify the diff on the model
    `references/risk-model.md` picks, at the effort it gives. Give it the labels, the diff command
    and the untracked paths; it reads nothing else and uses only those labels. The diff is the whole
    change from the base to the head, step 2's commit included. One `path:line` per label; when
