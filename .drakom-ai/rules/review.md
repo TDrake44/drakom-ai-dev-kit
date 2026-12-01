@@ -5,6 +5,6 @@ The review rules themselves are in `AGENTS.md` § Code Review Rules. This file a
 
 ## Other tools
 
-Never call another tool's CLI to run a review or a risk check: Antigravity's consumer terms forbid
-other agents running `agy` (<https://antigravity.google/docs/faq/>), and the other providers' terms
-don't clearly allow it.
+Never call another tool's CLI to run a review or a risk check: Anthropic's and OpenAI's terms don't
+clearly allow one agent to drive another's CLI. Antigravity's terms now allow calling `agy` from
+another agent (<https://antigravity.google/terms>), but the rule applies to every tool alike.
