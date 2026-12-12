@@ -31,9 +31,11 @@ work out. If intent is unavailable, disclose the gap instead of guessing.
 ## Coverage
 
 A full independent review is the default. The reviewer sees the whole change before earlier
-opinions, and gets no earlier review, finding or thread. `continue` names a prior review, posted
-(by link) or reported in this conversation, and checks the delta since its head plus its
-outstanding findings. Report an empty delta, since open findings can remain. A shared account, a
+opinions, and gets no earlier review, finding or thread. `continue` names a prior review in this
+conversation or links to a posted review. A link selects that pull request as the target.
+After the risk check, validate the linked review as `references/github-review.md` directs,
+even without `post`. For a valid baseline, check the delta since its head plus its outstanding
+findings. Report an empty delta, since open findings can remain. A shared account, a
 switch of tool or provider, or a review marker does not show which review the user meant. When the
 prior review or its head is ambiguous, the base changed or is unknown, the prior head is not
 an ancestor, or local edits cannot be compared, run a full review and say why. Include staged,
@@ -46,7 +48,7 @@ Fix rounds after the first continue from the round before.
    default, where it split from the default branch; on the default branch, its uncommitted changes
    against `HEAD`. Ask only when the default branch cannot be found locally. Do not fetch or switch
    branches. Stop if the base or head does not resolve, or there is nothing to review, counting
-   staged, unstaged and untracked changes. For `post` or a pull request by number, first check `gh`
+   staged, unstaged and untracked changes. For any pull request, first check `gh`
    is signed in and the remote is GitHub; if not, say so, offer a local review and ask for the base.
    Record base and head SHAs, the merge base and local edits by content. For a PR, verify the diff
    against the recorded pair and exclude unrelated local work. Recheck the target before reporting.

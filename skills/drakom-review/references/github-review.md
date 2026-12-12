@@ -1,11 +1,13 @@
 # Posting the report to GitHub
 
-Read this when the user passed `post`; for any pull request, read the first bullet of Before posting
-before the risk check. It says how the report looks on a pull request, not what the review checks:
-the steps in `SKILL.md` decide that. Posting is for GitHub only, through `gh` signed in to an
-account that can review the pull request. Check both before reviewing (`gh auth status`, and a
-`github.com` remote); without them, or with no pull request as the target, say so, offer a local
-review and give its report in chat.
+For any pull request, read the first bullet of Before posting before the risk check.
+When `continue` names a posted review, look it up after the blind risk check using Earlier
+review and Threads under Commands. Apply the validation and reply rules below, even without
+`post`. Without `post`, GitHub access is read-only. Give the report in chat.
+
+For `post`, use the full reference. Check for a `github.com` remote and an account that can
+review the pull request (`gh auth status`) before reviewing. If either is missing or there is
+no target pull request, explain the gap and offer a local review in chat.
 
 ## Before posting
 

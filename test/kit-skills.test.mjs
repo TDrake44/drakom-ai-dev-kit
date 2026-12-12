@@ -1818,7 +1818,10 @@ test('review reuses no CI result, risk result or review on a matching head alone
   assert.match(pr, /risk result for the current head and base, with no uncommitted changes since, use it/);
   assert.doesNotMatch(pr, /risk result for the current head, use it/);
   assert.match(pr, /no independent review is known for the current head and base/);
-  assert.match(pr, /a self-review, or one that saw only part of the change, doesn't count/);
+  const evidence = pr.split('1. **Target.**')[0];
+  assert.match(evidence, /clean tree.*blind risk.*independent review/i);
+  assert.match(evidence, /full independent review.*every delta.*same base/i);
+  assert.match(evidence, /self-review.*gaps/i);
 });
 
 test('review publication rechecks both revisions even between draft creation and submission', async () => {
@@ -1836,5 +1839,22 @@ test('review evidence ties a continuation and the reviewer brief to the actual t
   assert.match(brief, /acceptance criteria and explicit exclusions/i);
   assert.match(skill, /base (changed|moved).*local edits.*full review/i);
   assert.match(skill, /Needs a closer look.*independence.*Approval recommended/i);
-  assert.match(files.get('references/github-review.md') ?? '', /commit_id.*marker/i);
+  assert.match(oneLine(files.get('references/github-review.md') ?? ''), /commit_id.*marker/i);
+});
+
+test('linked continuations validate the posted review after risk even in chat', async () => {
+  const files = await reviewSkillFiles();
+  const skill = oneLine(files.get('SKILL.md') ?? '');
+  const intro = oneLine((files.get('references/github-review.md') ?? '').split('## Before posting')[0]);
+  assert.match(skill.split('## Each review')[0], /continue.*posted.*references\/github-review\.md/i);
+  assert.match(intro, /continue.*after the .*risk check/i);
+  for (const rule of [/Earlier review/i, /validat/i, /without `post`/i, /read-only/i]) {
+    assert.match(intro, rule);
+  }
+});
+
+test('the workflow diagram requires clean head and base for risk reuse', async () => {
+  const diagram = await readFile(path.join(repositoryRoot, 'docs/skills-flow.svg'), 'utf8');
+  const reuse = diagram.match(/>[^<>]*reus[^<>]*</i)?.[0] ?? '';
+  for (const condition of [/blind/i, /clean/i, /HEAD/, /base/i]) assert.match(reuse, condition);
 });
