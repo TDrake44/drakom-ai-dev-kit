@@ -22,7 +22,8 @@ scope, or reporting each check as it ran.
 ## Steps
 
 1. Start from the plan in `.drakom-ai/plans/` for this work, when there is one, and build only its
-   next pull request. Otherwise state the acceptance criteria you take from the request.
+   next pull request. Otherwise state the request's acceptance criteria and explicit exclusions.
+   Carry both into the review brief or fresh-session prompt when no plan or PR body covers them.
 2. When the work outgrows one pull request's purpose, stop and propose a split.
 3. For a behavior change, write one test, run it alone and see it fail for the right reason, then
    write the least code that passes it. Repeat.

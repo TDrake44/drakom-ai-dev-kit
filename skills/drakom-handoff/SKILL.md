@@ -12,6 +12,9 @@ that.
 
 - Point to plans, specs, issues, commits and diffs by path or URL; don't copy them.
 - Name the skill the next session should run, when that skill is installed.
+- For review, include the request's acceptance criteria and explicit exclusions when no plan
+  or PR description supplies them. For a full independent review, omit earlier opinions and
+  implementation commentary. For `continue`, identify the prior review and outstanding issues.
 - Don't write a belief as a fact: say what was checked and what was only assumed.
 - Leave out secrets, such as keys, tokens and passwords, and personal details.
 - When a plan in `.drakom-ai/plans/` exists for this work, update its status line first. Never

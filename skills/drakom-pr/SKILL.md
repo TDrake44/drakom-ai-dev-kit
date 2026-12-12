@@ -39,14 +39,19 @@ alone, the word count, the questions before pushing or the hands-off rule.
    `.drakom-ai/rules/pr.md` as one line, `PR template offer: yes` or `PR template offer: no`, and
    commit what you wrote, on its own, before the risk check. With no template and a no, the
    description still follows the starter.
+   For steps 3 and 4, verify the recorded base and head SHAs and a clean tree both at assessment
+   and now. Require evidence of blind risk assessment and separate evidence of independent review.
+   Unknown or inherited author context cannot establish independence. Recheck if the target changes.
 3. **Risk, from the diff alone.** When this conversation, or the prompt that started it, holds a
-   risk result for the current head, use it and the model and effort that ran it. Otherwise, once
-   step 2's commit is made and before writing anything else, classify the diff on the model
-   `references/risk-model.md` picks, at the effort it gives. Give it the labels, the diff command
+   risk result for the current head and base, with no uncommitted changes since, use it and the
+   model and effort that ran it. Otherwise, once step 2's commit is made and before writing
+   anything else, classify the diff on the model `references/risk-model.md` picks, at the effort
+   it gives. Give it the labels, the diff command
    and the untracked paths; it reads nothing else and uses only those labels. The diff is the whole
    change from the base to the head, step 2's commit included. One `path:line` per label; when
    unsure, the higher level. Without subagents, classify it yourself first and say it was not blind.
-4. **Before pushing,** ask when the repo needs a review and none is known for the current head;
+4. **Before pushing,** ask when the repo needs a review and no independent review is known for the
+   current head and base (a self-review, or one that saw only part of the change, doesn't count);
    when an acceptance criterion of the plan or request is not met and nothing records why; and when
    the diff passes about 1,000 changed lines with no reason given for not splitting it.
 5. **Description.** Follow the template, with the risk result, at the top, after any opening

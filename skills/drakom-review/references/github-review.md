@@ -13,16 +13,34 @@ review and give its report in chat.
   repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha'`), not a local remote's. Until
   the blind risk check is done, read only those and the diff (`gh pr diff`): `gh pr view` prints
   the title and description, which the check must not see.
-- Post once per run: the final report, after any fix rounds.
-- The last review is the latest one the signed-in account posted with the `drakom-review` marker,
-  if its `head` is an ancestor of the pull request's head; ignore marked reviews from anyone else.
-  The changes since that `head` are the changes since the last review, and its findings, nits
-  excepted, are the earlier findings for step 3. The user's answers are the signed-in account's
-  replies in their threads and the threads it resolved; other people's are discussion. With no
-  such review, review it all.
-- An earlier finding is resolved when a later commit fixes it, whatever its thread says. Otherwise
-  the user's reply decides by what it means, not its words: agreeing leaves the finding open, even
-  in a resolved thread, and refusing declines it. With no reply, a thread the user resolved is
+- Post once per run, after any fix rounds.
+- Before each write (create, submit, retry or resolve each thread), reread GitHub's base and head.
+  Compare both with the pair recorded for the report. Verify the diff, all files the reviewer read
+  and checks belong to that head using a clean matching checkout or pinned commit contents.
+  If either SHA or content differs or cannot be verified, withhold stale conclusions, post nothing
+  further and resolve nothing. Leave any pending review untouched. Report the gap and any writes
+  already made. Review the new target when available.
+- Pin `commit_id` to the verified head. After fix rounds use the last round that reviewed the
+  published revision, usually the first. A fix that is only local, committed or not, resolves no
+  finding and no thread. Keep the remote finding open as `fixed locally, not pushed`. Report
+  local-only results separately in chat.
+- Review it all unless the user passed `continue`. Another tool posting under the same GitHub
+  account, or a switch of provider, does not show intent to continue, so a marked review is never
+  the baseline on its own. With `continue`, the last review is the one the user named: it counts
+  only when the signed-in account posted it with the `drakom-review` marker and its `head` is an
+  ancestor of the pull request's head. Verify the submitted review's `commit_id` matches the marker
+  and its recorded base matches the current base. On missing or conflicting evidence review it all
+  and say why. The changes since that
+  `head` are the changes since the last review, and its findings, nits excepted, are the earlier
+  findings for step 3. The user's answers are the signed-in account's replies in their threads and
+  the threads it resolved; other people's are discussion.
+- In a full review, the signed-in account's earlier marked reviews and their threads are read only
+  once the review's own findings are settled, as Other threads says, to fill the later-review
+  sections.
+- An earlier finding is resolved when a later commit on the pull request's head fixes it, whatever
+  its thread says. Otherwise the user's reply decides by what it means, not its words: agreeing
+  leaves the finding open, even in a resolved thread, and refusing declines it. With no reply,
+  a thread the user resolved is
   declined, unless a marked review listed that finding as resolved: `post` resolves the threads it
   confirmed fixed, under the same account. Anything else, an unclear reply included, stays open.
 - Never post a secret. Check every line, command output included, for tokens, keys and passwords,
@@ -81,7 +99,7 @@ One sentence on why.
 <details>
 <summary><b>What changed</b> · 4 files (+42 / −7)</summary>
 
-Goal, as read from the PR description: the report's Goal line.
+Use the report's Goal line.
 
 | File | Change |
 | --- | --- |
@@ -97,8 +115,8 @@ Goal, as read from the PR description: the report's Goal line.
 </details>
 
 ---
-<sub>`/drakom-review` · <model family and tier> · reviewed [`<short head>`](<commit link>)</sub>
-<!-- drakom-review head=<full head sha> -->
+<sub>`/drakom-review` · <model family and tier> · <coverage> · reviewed [`<short head>`](<commit link>)</sub>
+<!-- drakom-review head=<full head sha> base=<full base sha> -->
 ```
 
 The later-review sections, after the open issues:
@@ -180,12 +198,15 @@ last review is listed under `N resolved since last review` with its chip, its bo
   declined` (also on a first review when a fix round declined a finding), laid out as above. A
   declined finding quotes the user's reply in full, gives the author's reason when a fix round
   declined it, or says `resolved without a reply`, and isn't raised again. What changed counts only
-  the changes since the last review's head. ` · New` ends a finding's line only when new and carried
-  ones are mixed. No round numbers.
+  the changes since the last review's head in a continuation, else the whole change. ` · New` ends
+  a finding's line only when new and carried ones are mixed. No round numbers.
 - **Model:** the reviewer's family and tier, read from its tool's output (a startup header, for
   one), not the model's own answer, which can be vaguer or wrong. No effort, provider or tool name.
-  Leave out what the tool doesn't report; never write "not reported". A footer link to the run log
-  is added only when an automated run posts the review.
+  When the tool doesn't report it, write `model unknown`. A footer link to the run log is added
+  only when an automated run posts the review.
+- **Coverage:** `full review`, or `continued from` with a link to the prior review; add
+  the base SHA, any empty delta, reviewer independence, inherited context and whether risk was
+  assessed blind. Identify local edits excluded from the published review.
 
 ## A finding's comment
 
@@ -222,9 +243,10 @@ fence one backtick longer than the longest run of backticks in the replacement.
 - No comments: `gh api repos/{owner}/{repo}/pulls/{number}/reviews -f commit_id=<head> -f
   event=COMMENT -F body=@summary.md`, which posts it at once with no pending step.
 - Earlier review: `gh api user --jq .login` for the signed-in account, then
-  `gh api --paginate repos/{owner}/{repo}/pulls/{number}/reviews`, taking its latest with the
-  marker, and `gh api --paginate repos/{owner}/{repo}/pulls/{number}/comments` for its comments
-  and the replies to them.
+  `gh api --paginate repos/{owner}/{repo}/pulls/{number}/reviews` for its marked reviews (with
+  `continue`, the one whose `id` or `html_url` the user named), and
+  `gh api --paginate repos/{owner}/{repo}/pulls/{number}/comments` for their comments and the
+  replies to them.
 - Threads: each thread's first comment `databaseId` is the `id` of the review comment it started
   from, and its `author` says who started it.
 

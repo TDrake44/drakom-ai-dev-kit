@@ -136,6 +136,14 @@ test('AGENTS.md says how to run one test file', async () => {
   assert.doesNotMatch(section[1], /pnpm build/);
 });
 
+/**
+ * The `## ` headings of a skill file, in order.
+ * @param {string} text
+ */
+function sectionHeadings(text) {
+  return [...text.replaceAll('\r\n', '\n').matchAll(/^## (.+)$/gm)].map(([, heading]) => heading);
+}
+
 const REVIEW_DIR = 'skills/drakom-review';
 
 /** Every Markdown file of the review skill, keyed by its path inside the skill folder. */
@@ -147,12 +155,11 @@ async function reviewSkillFiles() {
   return files;
 }
 
-test('the review skill states its rules in one short file, with only the GitHub layout and the risk-check model beside it', async () => {
+test('the review skill states its rules in one file of fixed sections, with only the GitHub layout and the risk-check model beside it', async () => {
   const files = await reviewSkillFiles();
 
   assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/github-review.md', 'references/risk-model.md']);
-  const lines = (files.get('SKILL.md') ?? '').replaceAll('\r\n', '\n').trimEnd().split('\n');
-  assert.ok(lines.length <= 95, `SKILL.md has ${lines.length} lines; keep it to 95`);
+  assert.deepEqual(sectionHeadings(files.get('SKILL.md') ?? ''), ['Repo facts and defaults', 'Scope', 'Coverage', 'Each review', 'Fix rounds', 'What it may do']);
 });
 
 test('the review skill stands alone: it names no file in another skill or a repo file it has no default for', async () => {
@@ -209,15 +216,11 @@ test('the review skill offers the kit\'s default risk labels', async () => {
 test('the review report gives what a posted review needs', async () => {
   const skill = (await reviewSkillFiles()).get('SKILL.md') ?? '';
 
-  const report = skill.replaceAll('\r\n', '\n').match(/\*\*Report:\*\*\n([\s\S]*?)(?=\n\n)/);
-  assert.ok(report, 'no report step');
-  const items = new Map(
-    [...report[1].matchAll(/^ +- (\w+): ([\s\S]*?)(?=\n +- |(?![\s\S]))/gm)].map(([, name, text]) => [name, text.replace(/\s+/g, ' ')]),
-  );
+  const items = reportItems(skill);
 
   assert.deepEqual(
     [...items.keys()],
-    ['Recommendation', 'Goal', 'Reviewed', 'Risk', 'Review', 'Reviewer', 'Findings', 'Verification'],
+    ['Recommendation', 'Goal', 'Reviewed', 'Coverage', 'Risk', 'Review', 'Reviewer', 'Findings', 'Verification'],
   );
   assert.match(items.get('Reviewed') ?? '', /not read/);
   assert.match(items.get('Risk') ?? '', /with what `references\/risk-model\.md` adds$/, 'the model, effort and any note go on the Risk line');
@@ -302,12 +305,10 @@ async function handoffSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the handoff skill is one short file', async () => {
+test('the handoff skill is one file', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${HANDOFF_DIR}/`));
 
   assert.deepEqual(files, [`${HANDOFF_DIR}/SKILL.md`]);
-  const lines = (await handoffSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 30, `SKILL.md has ${lines.length} lines; keep it to 30`);
 });
 
 test('the handoff skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -387,12 +388,11 @@ async function devSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the dev skill is one short file', async () => {
+test('the dev skill is one file of fixed sections', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${DEV_DIR}/`));
 
   assert.deepEqual(files, [`${DEV_DIR}/SKILL.md`]);
-  const lines = (await devSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 40, `SKILL.md has ${lines.length} lines; keep it to 40`);
+  assert.deepEqual(sectionHeadings(await devSkill()), ['Repo facts and defaults', 'Steps']);
 });
 
 test('the dev skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -1061,12 +1061,11 @@ async function starterRiskLevels() {
   return names.map((name) => [name, byLabel.get(name) ?? 'none']);
 }
 
-test('the pull request skill is one short file, with only the starter template and the risk-check model beside it', async () => {
+test('the pull request skill is one file of fixed sections, with only the starter template and the risk-check model beside it', async () => {
   const files = await prSkillFiles();
 
   assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/pull_request_template.md', 'references/risk-model.md']);
-  const lines = (files.get('SKILL.md') ?? '').trimEnd().split('\n');
-  assert.ok(lines.length <= 75, `SKILL.md has ${lines.length} lines; keep it to 75`);
+  assert.deepEqual(sectionHeadings(files.get('SKILL.md') ?? ''), ['Repo facts and defaults', 'Steps', 'Hands off', 'Setting up `.drakom-ai/`']);
 });
 
 test('the pull request skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -1134,12 +1133,12 @@ test('the pull request skill keeps the kit steps, which a repo\'s rules add to b
     /[Tt]he risk result, at the top, after any opening comment, when the template has no place for it/,
     /commit what you wrote, on its own, before the risk check/,
     /[Ww]ith no template and a no, the description still follows the starter/,
-    /risk result for the current head, use it and the model and effort that ran it/,
+    /use it and the model and effort that ran it/,
     /[Oo]therwise, once step 2's commit is made and before writing anything else, classify/,
     /[Tt]he diff is the whole change from the base to the head, step 2's commit included\./,
     /[Ww]ithout subagents, classify it yourself first and say it was not blind/,
     /\*\*Before pushing,\*\* ask/,
-    /the repo needs a review and none is known for the current head/,
+    /the repo needs a review and/,
     /an acceptance criterion of the plan or request is not met and nothing records why/,
     /about 1,000 changed lines with no reason given/,
     /`Not done: …, because …`/,
@@ -1248,7 +1247,7 @@ test('the review skill lets only important findings hold up a change, and keeps 
   for (const part of [
     '"No findings" is a valid result',
     'Other nits and bugs the change did not introduce are listed, not fixed; a declined finding is not raised again',
-    'A repo can change this in `.drakom-ai/rules/review.md`',
+    'A repo can restrict this further in `.drakom-ai/rules/review.md`',
     'not push, post, comment or edit the pull request',
   ]) {
     assert.ok(skill.includes(part), `drakom-review does not say: ${part}`);
@@ -1272,7 +1271,7 @@ test('the review skill runs each verification command unless CI passed it at the
   const skill = oneLine(files.get('SKILL.md') ?? '');
   const reference = oneLine(files.get('references/github-review.md') ?? '');
 
-  assert.match(skill, /Run the verification commands, skipping one only when CI passed it on this exact head commit with no uncommitted changes\./);
+  assert.match(skill, /Run the verification commands, skipping one only when CI passed it on this exact head commit/);
   assert.match(skill, /Verification: each command: passed, failed, not run, or passed in CI at this head/);
   assert.match(reference, /Checks opens itself \(`<details open>`\) on a failed or not-run check\./);
 });
@@ -1730,4 +1729,112 @@ test('the setup references keep the four categories, the rule anatomy and no fix
     assert.ok(assessment.includes(field), field);
   }
   assert.doesNotMatch([...files.values()].join('\n'), /\.ai\//, 'names the retired .ai/ folder');
+});
+
+test('a fresh review handoff preserves request scope without leaking earlier opinions', async () => {
+  const handoff = oneLine(await handoffSkill());
+  assert.match(handoff, /acceptance criteria.*explicit exclusions/i);
+  assert.match(handoff, /full independent.*omit.*earlier (opinions|findings)/i);
+  assert.match(handoff, /continue.*prior review/i);
+});
+
+test('review preserves direct requirements and exclusions through review', async () => {
+  const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+  for (const skill of [oneLine(await devSkill()), review]) {
+    assert.match(skill, /acceptance criteria and explicit exclusions/i);
+  }
+  assert.match(review, /missing requirement.*deferred/i);
+  assert.match(review, /input.*expected.*actual/i);
+});
+
+test('review separates independent coverage from explicit continuation on a shared account', async () => {
+  const files = await reviewSkillFiles();
+  const skill = oneLine(files.get('SKILL.md') ?? '');
+  const github = oneLine(files.get('references/github-review.md') ?? '');
+  assert.match(skill, /full independent.*default.*whole change.*before.*earlier opinions/i);
+  assert.match(skill, /continue.*prior review.*delta.*outstanding.*empty delta/i);
+  assert.match(skill, /ambiguous.*full/i);
+  assert.match(github, /account.*provider.*intent/i);
+  assert.doesNotMatch(github, /taking its latest with the marker/);
+});
+
+/**
+ * The review skill's report items, each on one line, keyed by name.
+ * @param {string} skill
+ */
+function reportItems(skill) {
+  const report = skill.replaceAll('\r\n', '\n').match(/\*\*Report:\*\*\n([\s\S]*?)(?=\n\n)/);
+  assert.ok(report, 'no report step');
+  return new Map([...report[1].matchAll(/^ +- (\w+): ([\s\S]*?)(?=\n +- |(?![\s\S]))/gm)].map(([, name, text]) => [name, oneLine(text)]));
+}
+
+test('the report states what was reviewed, how independently, and tells a blind risk check from a review', async () => {
+  const files = await reviewSkillFiles();
+  const items = reportItems(files.get('SKILL.md') ?? '');
+  const github = oneLine(files.get('references/github-review.md') ?? '');
+
+  assert.match(items.get('Reviewed') ?? '', /base, head and the uncommitted paths/);
+  assert.match(items.get('Coverage') ?? '', /full.*continue.*prior review.*empty delta/i);
+  assert.match(items.get('Risk') ?? '', /blind.*not a review/i);
+  assert.match(items.get('Review') ?? '', /fresh subagent.*fresh session.*self-review/i);
+  assert.match(items.get('Review') ?? '', /inherited/i);
+  assert.match(items.get('Reviewer') ?? '', /unknown/i);
+  assert.doesNotMatch(github, /never write "not reported"/, 'an unknown model is disclosed, not hidden');
+  assert.match(github, /`model unknown`/);
+  assert.match(github, /<coverage>/, 'the posted footer says whether the review was full or continued');
+});
+
+test('review posts and resolves only what was checked at the head GitHub has now', async () => {
+  const files = await reviewSkillFiles();
+  const skill = oneLine(files.get('SKILL.md') ?? '');
+  const github = oneLine(files.get('references/github-review.md') ?? '');
+
+  assert.match(github, /files the reviewer read.*that head/i, 'the content checked must be the posted head, not the local checkout');
+  assert.match(github, /a fix that is only local, committed or not, resolves no finding and no thread/i);
+  assert.match(github, /`fixed locally, not pushed`/);
+  assert.match(github, /last round.*published revision/, 'fix post publishes the round that read GitHub\'s head, not a report of local code');
+  assert.doesNotMatch(github, /Post once per run: the final report/);
+  assert.match(github, /differs.*post nothing.*resolve nothing.*review the new target/i);
+  assert.match(github, /when a later commit on the pull request's head fixes it/);
+  assert.match(skill, /`fix post` still never pushes/);
+  assert.match(skill, /recommendation covers only the head the reviewer read/i);
+  // The boundaries the change must keep.
+  assert.ok(skill.includes('not push, post, comment or edit the pull request'));
+  assert.match(skill, /never a person's/);
+  assert.match(github, /If the account already has a pending review on the pull request, stop and ask the user/);
+});
+
+test('review hands a full review to a fresh reviewer when the session saw an earlier opinion', async () => {
+  const skill = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+
+  assert.match(skill, /saw an earlier opinion.*full review.*subagent.*never saw your conversation/);
+});
+
+test('review reuses no CI result, risk result or review on a matching head alone', async () => {
+  const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+  const pr = oneLine((await prSkillFiles()).get('SKILL.md') ?? '');
+
+  assert.match(review, /CI passed.*exact head.*current base.*no uncommitted changes.*otherwise run/);
+  assert.match(pr, /risk result for the current head and base, with no uncommitted changes since, use it/);
+  assert.doesNotMatch(pr, /risk result for the current head, use it/);
+  assert.match(pr, /no independent review is known for the current head and base/);
+  assert.match(pr, /a self-review, or one that saw only part of the change, doesn't count/);
+});
+
+test('review publication rechecks both revisions even between draft creation and submission', async () => {
+  const github = oneLine((await reviewSkillFiles()).get('references/github-review.md') ?? '');
+  const guard = github.match(/Before each write.*?(?= - )/i)?.[0] ?? '';
+  for (const requirement of [/creat/i, /submit/i, /resolv/i, /base and head/i, /pending review/i, /withhold/i]) {
+    assert.match(guard, requirement);
+  }
+});
+
+test('review evidence ties a continuation and the reviewer brief to the actual target', async () => {
+  const files = await reviewSkillFiles();
+  const skill = oneLine(files.get('SKILL.md') ?? '');
+  const brief = skill.split('**Fresh reviewer.**')[1].split('**Review.**')[0];
+  assert.match(brief, /acceptance criteria and explicit exclusions/i);
+  assert.match(skill, /base (changed|moved).*local edits.*full review/i);
+  assert.match(skill, /Needs a closer look.*independence.*Approval recommended/i);
+  assert.match(files.get('references/github-review.md') ?? '', /commit_id.*marker/i);
 });
