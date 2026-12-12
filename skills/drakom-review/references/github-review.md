@@ -37,8 +37,9 @@ no target pull request, explain the gap and offer a local review in chat.
   findings for step 3. The user's answers are the signed-in account's replies in their threads and
   the threads it resolved; other people's are discussion.
 - In a full review, the signed-in account's earlier marked reviews and their threads are read only
-  once the review's own findings are settled, as Other threads says, to fill the later-review
-  sections.
+  once the review's own findings are settled, as Other threads says. An earlier finding, nits
+  excepted, that is still there at the head and not declined stays open: list it with a link to
+  its thread and count it in the status. They also fill the later-review sections.
 - An earlier finding is resolved when a later commit on the pull request's head fixes it, whatever
   its thread says. Otherwise the user's reply decides by what it means, not its words: agreeing
   leaves the finding open, even in a resolved thread, and refusing declines it. With no reply,

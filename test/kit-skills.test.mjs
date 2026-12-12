@@ -305,10 +305,12 @@ async function handoffSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the handoff skill is one file', async () => {
+test('the handoff skill is one short file', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${HANDOFF_DIR}/`));
 
   assert.deepEqual(files, [`${HANDOFF_DIR}/SKILL.md`]);
+  const lines = (await handoffSkill()).trimEnd().split('\n');
+  assert.ok(lines.length <= 30, `SKILL.md has ${lines.length} lines; keep it to 30`);
 });
 
 test('the handoff skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -1856,5 +1858,13 @@ test('linked continuations validate the posted review after risk even in chat', 
 test('the workflow diagram requires clean head and base for risk reuse', async () => {
   const diagram = await readFile(path.join(repositoryRoot, 'docs/skills-flow.svg'), 'utf8');
   const reuse = diagram.match(/>[^<>]*reus[^<>]*</i)?.[0] ?? '';
-  for (const condition of [/blind/i, /clean/i, /HEAD/, /base/i]) assert.match(reuse, condition);
+  for (const condition of [/session/i, /blind/i, /clean/i, /HEAD/, /base/i]) assert.match(reuse, condition);
+});
+
+test('a full review keeps still-open earlier findings open after settling its own findings', async () => {
+  const github = oneLine((await reviewSkillFiles()).get('references/github-review.md') ?? '');
+  const fullReview = github.match(/In a full review, .*?(?= - )/)?.[0] ?? '';
+  assert.match(fullReview, /once the review's own findings are settled/);
+  assert.match(fullReview, /nits excepted.*still there at the head.*not declined.*stays open/i);
+  assert.match(fullReview, /link to its thread.*count it in the status/i);
 });
