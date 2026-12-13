@@ -61,14 +61,15 @@ Self-review cannot establish independence. Mark missing model information unknow
 ## Findings and report
 
 Read the diff, callers and tests. Compare changed instructions (including `.drakom-ai/rules/`),
-tests and CI with their base versions. Run verification commands unless CI passed them for the same base and head on a clean
-tree. Explain gaps. Before reporting, recheck both commits and local content. If they changed,
+tests and CI with their base versions. Run checks unless CI passed them for the same base and
+head on a clean tree. Recheck both commits and local content before reporting. If changed,
 withhold stale conclusions and review the new target or report the gap.
 
 Lead with one recommendation and why. Only a confirmed important problem introduced by this
 change warrants `Changes recommended`. Use `Needs a closer look` for missing checks, uncertain
 coverage or independence, or a human decision. Otherwise use `Approval recommended`.
-A recommendation never grants approval. Keep the rest short.
+A recommendation never grants approval. Give evidence once. Name checks and results, coverage, reviewer,
+risk and any mismatch. Put gaps up front. Skip the inventory and recap.
 
 - Important means broken behavior, lost data, a broken build, a false claim in shipped work,
   a missing requirement or understated risk. Give file and line, a concrete input, expected
@@ -76,10 +77,10 @@ A recommendation never grants approval. Keep the rest short.
 - Mention a misleading PR description once with the correction. Never count editorial changes
   as fixes. Skip cosmetic template issues. List pre-existing bugs separately.
 - Under Optional suggestions give at most three concrete nits, one sentence each. Omit
-  speculative inputs and empty sections. When clean, give just the recommendation and evidence.
-- Include the goal, full or follow-up scope, base/head, local edits, omissions, reviewer and
-  independence, risk level and labels versus stated risk, blind assessment details from
-  `references/risk-model.md` and each check's result. Put gaps where a reader will see them.
+  speculative inputs and empty sections.
+- For a clean review, use two lines. Use actual evidence in this format.
+  **Approval recommended.** Trimming preserves internal spaces. Tests passed.
+  Full or follow-up · base…head · local edits · reviewer and independence · risk labels, level and assessor
 
 ## Optional actions
 

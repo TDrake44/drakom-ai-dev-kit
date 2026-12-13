@@ -1178,6 +1178,8 @@ test('review separates optional suggestions from fixes and ignores editorial chu
     /pre-existing/i, /speculative/i, /understated risk/i, /misleading/i, /never.*editorial/i,
     /never.*push/i, /never.*merge/i, /three rounds/i, /scope.*decision/i,
   ]) assert.match(skill, rule);
+  assert.match(skill, /clean review.*two lines/i);
+  assert.match(skill, /evidence.*once/i);
   assert.doesNotMatch(github, /No open issues|description fixes|shields\.io|N resolved since last review/i);
   assert.match(github, /optional suggestion/i);
   assert.match(github, /no thread/i);
