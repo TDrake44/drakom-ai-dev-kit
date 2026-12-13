@@ -3,8 +3,9 @@
 For any PR, check the GitHub remote and `gh auth status`. If unavailable, disclose the gap and
 offer a local review. Until the blind risk check is done, read only the PR base and head and
 their diff. Use `gh api repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha'`
-and `gh pr diff`. Verify the diff, file contents and checks against that pair with a clean
-matching checkout or pinned contents. Never count unrelated local work.
+and `gh pr diff`. Use the checkout only if it is already clean and matches that pair,
+otherwise use pinned contents. Verify the diff, files and checks against that pair.
+Report checks you cannot verify as gaps. Never count unrelated local work.
 
 ## When someone has already reviewed
 

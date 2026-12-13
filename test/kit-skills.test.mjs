@@ -367,6 +367,16 @@ test('a second tool needs permission, isolation and evidence, with a local fallb
   ]) assert.match(skill, requirement);
 });
 
+test('project rules cannot waive review safeguards or change the user checkout', async () => {
+  const files = await reviewSkillFiles();
+  const review = oneLine(files.get('SKILL.md') ?? '');
+  const github = oneLine(files.get('references/github-review.md') ?? '');
+
+  assert.match(review, /cannot waive[^.]*blind risk check[^.]*fresh reviewer[^.]*only confirmed findings/i);
+  assert.match(review, /never fetch, stash or switch branches/i);
+  assert.match(github, /checkout only if it is already clean and matches[^.]*pinned contents/i);
+});
+
 const DEV_DIR = 'skills/drakom-dev';
 
 /** The dev skill's SKILL.md, or an empty string when it is missing. */
