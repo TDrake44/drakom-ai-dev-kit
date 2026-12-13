@@ -174,10 +174,13 @@ If stopping with findings, report only those verified on the published revision.
   review untouched and stop if one exists for this account. Submit a single `COMMENT` review
   with `commit_id` set to the reviewed head. Mark the summary with
   `<!-- drakom-ship final body-sha256=<digest> -->` before the footer. Hash the exact UTF-8
-  description (empty if absent) and include both full commit SHAs in the report.
+  description (empty if absent). Whether or not the review skill is installed, end the footer with
+  `<!-- drakom-review head=<head> base=<base> -->` using both full commit SHAs.
   Never approve or request changes through GitHub.
 - Before posting, including on resume or after an uncertain result, check all pages of
-  reviews from all authors for a final marker. If a marker has a different or unverified author,
+  reviews from all authors. Consider only a submitted `COMMENT` review with the final marker,
+  a valid digest and the closing footer matching its submitted commit. Ignore quoted or fenced
+  examples. If a candidate has a different or unverified author,
   withhold the post and report the possible duplicate. Never trust a marker alone.
   Verify submission and match the signed-in author, PR, commits, final marker and description digest.
   Reuse a confirmed post to avoid a duplicate. If the existing final post is stale, report

@@ -86,6 +86,7 @@ test('only the coordinator posts the final verified PR review, once, after repai
     /pending review/i, /resume.*uncertain.*duplicate/i, /review link/i,
     /chat-only request/i, /signed-in author.*description digest/i, /stale.*do not repost/i,
     /all pages.*all authors/i, /different or unverified author.*withhold/i,
+    /only a submitted `COMMENT` review.*footer.*quoted.*examples/i,
   ]) assert.match(post, rule);
   assert.match(text.split('## Report once')[1], /Needs inspection.*missing required post/i);
 });
