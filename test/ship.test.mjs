@@ -56,6 +56,18 @@ test('ship limits authority to one explicit request, with no dependency on sibli
   assert.doesNotMatch(text, /skills\/drakom-|\.agents\/skills|\.claude\/skills/);
 });
 
+test('ship loads each installed skill at its step and owns the review loop', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  const start = text.split('## Build')[0];
+  assert.match(start, /check which.*installed/i);
+  assert.match(start, /only for a missing skill/i);
+  assert.match(start, /one review at a time.*without `fix` or `post`/i);
+  const [build, publish] = text.split('## Build')[1].split('## Publish');
+  assert.match(build, /load and follow `drakom-dev`/i);
+  assert.match(build, /load and follow `drakom-review`/i);
+  assert.match(publish, /load and follow `drakom-pr`.*return to shipping/i);
+});
+
 test('standalone shipping protects mandatory checks and the source of reviewer commands', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   assert.match(text, /cannot remove steps or raise either limit/i);
@@ -77,6 +89,21 @@ test('ship bounds repairs and distinguishes pending evidence from success', asyn
     /pending/i, /fresh.*review/i, /current base and head/i, /required approvals/i,
     /Ready to merge/, /Needs inspection/, /Blocked/, /pre-existing/i,
   ]) assert.match(text, rule);
+});
+
+test('ship requires an independent published review even without CI or a bot, including after repairs', async () => {
+  const text = await readFile(source, 'utf8');
+  const [phase, summary] = text.split('## Publish')[1].split('## Report');
+  const [review] = itemsWith(phase, /published PR review/i);
+  for (const part of [
+    /open or resume/i, /after every repair push/i, /even without CI or a bot/i,
+    /fresh read-only/, /`drakom-review`.*installed/, /base and head/, /diff and description/,
+    /important findings as PR feedback/, /no repair attempt/,
+  ]) assert.match(review ?? '', part);
+  assert.match(phase.replace(/\s+/g, ' '), /fresh local review.*push.*published PR review/i);
+  const report = summary.replace(/\s+/g, ' ');
+  assert.match(report, /local and published.*separately.*reviewer.*base and head/i);
+  assert.match(report, /Needs inspection.*missing published review.*Ready to merge.*published PR review/i);
 });
 
 test('local review and GitHub repairs have independent limits that survive resuming', async () => {

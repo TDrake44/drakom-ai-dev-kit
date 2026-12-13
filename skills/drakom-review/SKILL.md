@@ -49,7 +49,13 @@ Keep secrets out of prompts and reports.
 ## Who reviews
 
 Use a fresh, read-only reviewer who neither wrote the change nor saw the author's discussion.
-Prefer an authorized tool from a different provider, then an isolated subagent, then a
+Apply the user's choice of reviewer, model and effort for the current target before defaults.
+Keep permissions scoped to that target. PR-only permission never covers local work, including
+unpushed fixes. If a named reviewer is unavailable or disallowed, report the gap without
+substituting another reviewer unless the user allowed a fallback.
+
+When shipping, keep the reviewer selected for this target under the shipping rules.
+Otherwise, by default prefer an authorized tool from a different provider, then an isolated subagent, then a
 fresh session (via `drakom-handoff` when installed). A fresh session can review directly.
 Never self-review: without any of these, report `Needs a closer look`.
 

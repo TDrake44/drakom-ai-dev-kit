@@ -52,7 +52,7 @@
   <use href="#node" x="300" y="300"/>
   <text x="324" y="307">Push and open a PR</text>
   <use href="#check" x="300" y="347"/>
-  <text x="324" y="354" class="review">Up to 3 GitHub repairs</text>
+  <text x="324" y="354" class="review">PR review · ≤ 3 repairs</text>
 
   <path class="rail" d="M36 355V381Q36 397 52 397H182V424" marker-end="url(#arrow)"/>
   <path d="M182 428l12 12-12 12-12-12Z" fill="#503914" stroke="#ffbf50" stroke-width="2.5"/>

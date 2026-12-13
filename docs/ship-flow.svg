@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 770" width="660" height="847" role="img" aria-labelledby="title desc">
   <title id="title">Shipping a change through local and GitHub review</title>
-  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. GitHub repairs start at zero. Each attempt includes testing and fresh review. Only push a verified repair. If an important issue remains on local review three or after GitHub repair three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
+  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI. GitHub repairs start at zero. Each attempt includes testing and local review. Review the published PR again after every repair push. If an important issue remains on local review three or after GitHub repair three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
   <defs>
     <style>
       text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
@@ -55,7 +55,7 @@
 
   <!-- A repair is an attempt even if its verification prevents a push. -->
   <rect x="26" y="356" width="278" height="81" rx="7" fill="#103534" stroke="#49d9bf" stroke-width="2"/>
-  <text x="46" y="389" class="heading fresh">PR review and CI</text>
+  <text x="46" y="389" class="heading fresh">Review published PR</text>
   <text x="46" y="419">Up to 3 GitHub repairs</text>
   <path class="rail" d="M285 438V477Q285 491 299 491H554Q572 491 572 473V389Q572 371 554 371H309" marker-end="url(#arrow)"/>
   <text x="439" y="398" text-anchor="middle">Important issue and</text>

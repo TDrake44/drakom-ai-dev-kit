@@ -40,9 +40,10 @@ run `/drakom-review` on a branch with changes to get a review in chat.
 
 To delegate a change through a pull request, ask for `drakom-ship` explicitly.
 It can commit and push a branch, open a GitHub PR and fix problems.
-It allows up to three local reviews
-and then up to three GitHub repairs. If important issues remain at either
-limit, it stops so you can rethink the approach. You decide when to merge.
+It reviews the local change and the published PR in chat, even without CI or a reviewer bot.
+It allows up to three local reviews and then up to three GitHub repairs.
+If important issues remain at either limit, it stops so you can rethink the approach.
+You decide when to merge.
 
 [Follow one example from request to PR](docs/walkthrough.md) ·
 [Project rules and worktrees](docs/agent-workflows.md)
@@ -57,7 +58,7 @@ limit, it stops so you can rethink the approach. You decide when to merge.
 | `drakom-plan` | Decide what to build. Get a local plan and stop before code. Use `quick` to skip the interview. |
 | `drakom-dev` | Build from a request or plan, test first and check the change locally. |
 | `drakom-review` | Review the whole change. Use `continue` for a follow-up, `fix` for up to three rounds and `post` to publish one GitHub review. |
-| `drakom-ship` | Delegate one change through a reviewed PR and follow its checks. |
+| `drakom-ship` | Delegate one change, review it locally and on the published PR, and follow its checks. |
 | `drakom-pr` | Open a prepared branch as a GitHub PR. |
 | `drakom-handoff` | Get a short prompt to resume in a fresh session. |
 | `drakom-opinions` | Compare answers from several tools at any step. It asks approved tools directly and gives you prompts to relay for the rest. |
@@ -84,6 +85,11 @@ is not approval, and project rules can only restrict which tools are used.
 
 Without an approved tool, a review uses an isolated reviewer or a fresh session,
 never the session that wrote the change, and opinions gives you prompts to relay.
+
+You can name a reviewer for either part of shipping. For example,
+`/drakom-ship Fix the startup flag. Use Codex at high effort for PR reviews.`
+keeps local reviews with the agent's own isolated reviewers. Codex reviews the
+published PR in chat after it opens and after each repair push.
 
 The separate risk check looks at what could go wrong from the diff alone.
 To choose its model, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
