@@ -458,7 +458,20 @@ test('a second tool needs permission, isolation and evidence, with a local fallb
   ]) assert.match(skill, requirement);
 });
 
-test('review and ship prefer an authorized different provider, then an isolated local reviewer, then a fresh session, never self-review', async () => {
+test('review and ship scope reviewer choices and permission to the requested target', async () => {
+  const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '').split('## Who reviews')[1].split('## Findings')[0];
+  const ship = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8')).split('## Publish')[0];
+  for (const text of [review, ship]) {
+    assert.match(text, /user's choice of reviewer, model and effort[^.]*before defaults/i);
+    assert.match(text, /PR-only permission never covers local/i);
+    assert.match(text, /unavailable[^.]*report the gap without substituting[^.]*user allowed a fallback/i);
+  }
+  assert.match(review, /when shipping, keep the reviewer selected for this target/i);
+  assert.match(ship, /local reviews[^.]*unpushed repairs[^.]*prefer an isolated subagent/i);
+  assert.match(ship, /published PR, prefer an authorized tool from a different provider/i);
+});
+
+test('standalone review and published PRs prefer an authorized different provider, then an isolated local reviewer, then a fresh session, never self-review', async () => {
   const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
   const ship = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
   const who = review.match(/## Who reviews (.*?)(?= ## )/)?.[1] ?? '';

@@ -137,10 +137,11 @@ checks open automatically. The footer links both commits.
 | `drakom-review fix post` | Report on the code GitHub has. Later local rounds are reported separately. If your fix is still local, the finding stays open on GitHub. |
 | `drakom-pr` | Push a prepared branch and open a PR. If one is already open for it, return its link. |
 
-If you approve a second tool to read this project and use its quota, in your
-personal instructions or the request, the agent sends it a focused review brief
-through a supported interface. Otherwise an isolated reviewer in the same tool or
-a fresh session works, but never the session that wrote the change. Another model
+For standalone reviews, the agent prefers a second provider you approved to read
+this project and use its quota in your personal instructions or the request.
+It sends a focused review brief through a supported interface. Otherwise an isolated
+reviewer in the same tool or a fresh session works, but never the session that wrote
+the change. Another model
 of the same tool is not a different provider. The reviewer must have a fresh
 context and show which revision it read. The author checks its findings before acting.
 
@@ -174,6 +175,28 @@ and the agent marks it Active before building. Without one, it creates no plan. 
 builds, tests, gets a fresh review and follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 
+### Choose who reviews
+
+Shipping prefers an isolated subagent for local work and an approved tool from another
+provider for the published PR. You can name either reviewer or both.
+
+```text
+/drakom-ship Fix the startup flag. Use your own subagents locally and Codex at high effort for PR reviews.
+```
+
+“For PR reviews” applies only to the published change. Local reviewers check unpushed
+repairs too. If a named reviewer is unavailable, the agent reports the gap and uses
+only a fallback you allowed. The final report shows who checked each revision.
+
+### What appears on GitHub
+
+After repairs and checks, the shipping agent posts one final review on the verified
+PR commit, including on a draft. The reviewer stays read-only. Earlier rounds stay in
+chat. The GitHub review is a `COMMENT` with the recommendation, findings, fixes and checks.
+It grants no approval and leaves threads alone. Say “keep reviews in chat” to skip the post.
+On resume the agent links to a verified existing post. If the posting account changed
+or the earlier review is stale, it reports the gap and withholds a second post.
+
 ### Two separate limits
 
 The agent moves on as soon as the change is clear. A suggestion or an unrelated
@@ -182,7 +205,9 @@ bug never starts another round.
 1. **Up to three local reviews.** The first reviewer checks the whole change.
    After a fix, a fresh reviewer checks what changed, what it affects and any
    unresolved problems. An important finding on review three blocks the first push.
-2. **Up to three GitHub repairs.** The first push uses no attempts. If review or CI
+2. **Up to three GitHub repairs.** On opening or resuming a PR and after every repair
+   push, a fresh reviewer checks the published diff and description in chat, even
+   without CI or a bot. The first push and these reviews use no attempts. If review or CI
    catches a problem caused by this change, the agent fixes it, tests it and
    gets the fix reviewed before pushing to the same PR. That uses one attempt,
    even if verification catches a defect and the agent withholds the push.
@@ -201,13 +226,15 @@ the agent stops without trying a fourth fix.
 | Result | What it means for you |
 | --- | --- |
 | **Blocked** | Something prevents safe progress. For example, the local change is tested but there's no reviewer to clear it for the first push. |
-| **Needs inspection** | A PR exists, but it's a draft, a required check or approval is pending, or evidence is incomplete. |
+| **Needs inspection** | A PR exists, but it's a draft, a required review or post is missing, a check or approval is pending, or required evidence is incomplete. |
 | **Ready to merge** | The current PR meets the request and the project's checks, independent review and merge conditions. You still decide whether to merge. |
 
 To resume, invoke `drakom-ship` again with the existing PR or branch and the original
 task. Include the earlier summary if the agent can't see it. The agent checks ownership,
 prior failures and both counts before proceeding. It won't open a duplicate just because
 the previous session lost its connection.
+If no push is needed, a fresh review of the full published PR can establish coverage
+when the earlier local report is missing. Every push still requires local review.
 
 ## What changed
 
