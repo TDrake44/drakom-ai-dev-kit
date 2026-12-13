@@ -52,10 +52,10 @@ alone, the word count, the questions before pushing or the hands-off rule.
 6. **Open.** Recheck the target and clean tree before you push. If either changed, repeat
    the affected checks. Confirm the intended remote and commits, then push the branch and run `gh pr create`, ready for review unless
    `.drakom-ai/rules/pr.md` asks for a draft.
-7. **Plan.** If a plan in `.drakom-ai/plans/` is for this work, add `**Pull request:** <url>` as its
-   own paragraph after the header and any such line already there, and update the status line.
-   Keep the status word Active while work or review remains, and write no status word but
-   Active, Next, Later or Done.
+7. **Plan.** If a plan in `.drakom-ai/plans/` is for this work and passes the plan checks below,
+   add `**Pull request:** <url>` as its own paragraph after the header and any such line already
+   there, and update the status line. Keep the status word Active while work or review remains,
+   and write no status word but Active, Next, Later or Done. Never create a plan or an ignore file.
 
 ## Hands off
 
@@ -63,14 +63,12 @@ Never merge, reply on the pull request, resolve its threads, comment on it or ed
 Give the link in your reply, not only in tool output. Return control to the caller.
 Follow any separately authorized follow-up under its own permissions.
 
-## Setting up `.drakom-ai/`
+## Plan checks
 
-Before writing under `.drakom-ai/` at the repository root, create only what is missing and change
-nothing that exists: `.drakom-ai/.gitignore` holding the two lines `plans/` and `assets/`, and the
-folder the file goes in. Write nothing through a symlink at or below `.drakom-ai/`. In a Git
-repository, run from its root: `git check-ignore -q --no-index .drakom-ai/plans/` must succeed, or
-stop and tell the user and edit no ignore file; `git ls-files .drakom-ai/plans/ .drakom-ai/assets/`
-lists files Git already shares, so name them and edit one only on a yes. Run each Git check on its
-own, again on resume, and act only on its actual result; reading ignore patterns is no substitute.
-If one is denied, unavailable or fails, or its result is unclear, stop before any write that
-depends on it and say what is blocked.
+Write to a plan only when no part of its path below the root is a symlink. In a Git repository,
+run from its root: `git check-ignore -q --no-index <plan>` must succeed, and `git ls-files <plan>`
+must print nothing unless the user explicitly allows editing that tracked plan. This holds even for
+a status line or a pull request link. Run each check on its own, again on resume, and act only on
+its actual result; reading ignore patterns is no substitute, and that permission never excuses a
+check. If one is denied, unavailable or fails, or its result is unclear, leave the plan and every
+ignore file unchanged and say what is blocked.

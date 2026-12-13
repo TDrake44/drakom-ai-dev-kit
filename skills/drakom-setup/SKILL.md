@@ -121,8 +121,10 @@ Offer `git init` only as its own question, never inside another approval.
    Create each rule in `.drakom-ai/rules/` by the anatomy and route it where the repo already routes
    rules, else in the README's "Topic rules" list. Never move a route unasked; revise the routes an
    approved change makes stale. Check that every path exists, every command runs with the repo's
-   tooling and every route and link resolves, then run the repo's relevant checks. Report the files
-   written, those skipped and why, each check and its result, and the open decisions.
+   tooling and every route and link resolves, then run the repo's relevant checks. With the
+   assessment plan chosen, keep its status line and each entry's approval status and verification
+   true to what happened, as its template says, asking nothing more. Report the files written,
+   those skipped and why, each check and its result, and the open decisions.
 5. **Rules audit.** Run it on `audit`, with or without rules files; otherwise offer it at the end
    when `.drakom-ai/rules/` held rules files besides its README before this run. It follows
    `references/rules-audit.md`, reports in chat and writes nothing without a yes, each change
@@ -135,7 +137,11 @@ nothing that exists: `.drakom-ai/.gitignore` holding the two lines `plans/` and 
 folder the file goes in. Write nothing through a symlink at or below `.drakom-ai/`. In a Git
 repository, run from its root: `git check-ignore -q --no-index .drakom-ai/plans/` must succeed, or
 stop and tell the user and edit no ignore file; `git ls-files .drakom-ai/plans/ .drakom-ai/assets/`
-lists files Git already shares, so name them and edit one only on a yes. Run each Git check on its
-own, again on resume, and act only on its actual result; reading ignore patterns is no substitute.
+lists files Git already shares, so name them and edit one only on a yes. Then, before writing each
+file below `.drakom-ai/plans/` or `.drakom-ai/assets/`, `git check-ignore -q --no-index <file>` must
+also succeed for that exact path, or write nothing to it and edit no ignore file: a negation such as
+`!plans/shared.md` can share one file in an ignored folder, and a yes for a shared file never
+excuses this check. Run each Git check on its own, again on resume, and act only on its actual
+result; reading ignore patterns is no substitute.
 If one is denied, unavailable or fails, or its result is unclear, stop before any write that
 depends on it and say what is blocked.

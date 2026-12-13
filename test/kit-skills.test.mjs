@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, realpath, rm, symlink, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { mkdir, readFile, symlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
 
 import yaml from 'js-yaml';
+
+import { disposableGit } from './disposable-git.mjs';
 
 const repositoryRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -599,6 +600,7 @@ test('the plan skill stands alone: it names no other skill file and only repo fi
     [
       '.drakom-ai/',
       '.drakom-ai/.gitignore',
+      '.drakom-ai/assets/',
       '.drakom-ai/plans/',
       '.drakom-ai/rules/README.md',
       '.drakom-ai/rules/plan.md',
@@ -731,10 +733,10 @@ test('dev, ship and pr keep a plan Active while work or review remains and inven
   }
 });
 
-/** The plan-edit guard dev and ship share, on one line. */
+/** The plan-edit guard dev, ship and pr share, on one line. */
 async function planGuards() {
   return Promise.all(
-    ['dev', 'ship'].map(async (name) => {
+    ['dev', 'ship', 'pr'].map(async (name) => {
       const text = await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8');
       const [item] = itemsWith(text, /no part of its path below the root is a symlink/);
       assert.ok(item, `drakom-${name} has no plan-edit guard`);
@@ -743,10 +745,14 @@ async function planGuards() {
   );
 }
 
-test('dev and ship carry the same plan-edit guard: no symlink, no tracked plan without a yes, no ignore edit', async () => {
-  const [dev, ship] = await planGuards();
+test('dev, ship and pr carry the same plan-edit guard: no symlink, no tracked plan without a yes, no ignore edit', async () => {
+  const [dev, ship, pr] = await planGuards();
 
   assert.equal(ship, dev);
+  assert.equal(pr, dev);
+  const prSkill = (await prSkillFiles()).get('SKILL.md') ?? '';
+  assert.doesNotMatch(prSkill, SETUP_STEP, 'pr only edits an existing plan, so it sets up nothing');
+  assert.match(oneLine(prSkill), /[Nn]ever create a plan or an ignore file/);
   for (const part of [
     /`git check-ignore -q --no-index <plan>` must succeed/,
     /`git ls-files <plan>` must print nothing unless the user explicitly allows editing that tracked plan/,
@@ -780,6 +786,11 @@ test('the plan-edit guard passes an ignored plan, and catches a missing ignore a
   assert.equal(git(root, 'add', '--force', plan).status, 0);
   assert.equal(run(check).status, 0, 'check-ignore alone would pass a tracked plan');
   assert.equal(run(shared).stdout, `${plan}\n`, 'the guard misses a tracked plan');
+
+  // A negation shares one plan in an ignored folder; only the check on that plan sees it.
+  await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/shared.md\n');
+  assert.equal(git(root, 'check-ignore', '-q', '--no-index', '.drakom-ai/plans/').status, 0);
+  assert.equal(git(root, ...check.map((arg) => (arg === '<plan>' ? '.drakom-ai/plans/shared.md' : arg))).status, 1);
 });
 
 test('standalone skills finish without a menu and a fresh handoff preserves scope', async () => {
@@ -973,7 +984,7 @@ test('the opinions skill stands alone: it names no other skill file and only the
   );
   assert.deepEqual(
     [...named].sort(),
-    ['.drakom-ai/', '.drakom-ai/.gitignore', '.drakom-ai/assets/opinions/', '.drakom-ai/assets/opinions/<topic>/'],
+    ['.drakom-ai/', '.drakom-ai/.gitignore', '.drakom-ai/assets/', '.drakom-ai/assets/opinions/', '.drakom-ai/assets/opinions/<topic>/', '.drakom-ai/plans/'],
   );
 });
 
@@ -1371,8 +1382,6 @@ test('the pull request skill stands alone: it names no other skill file and only
   assert.deepEqual(
     [...named].sort(),
     [
-      '.drakom-ai/',
-      '.drakom-ai/.gitignore',
       '.drakom-ai/plans/',
       '.drakom-ai/rules/pr.md',
       '.drakom-ai/rules/review.md',
@@ -1567,10 +1576,7 @@ test('every kit skill that names .drakom-ai/.gitignore carries the same setup st
     else assert.doesNotMatch(text, /`\.drakom-ai\/\.gitignore`/, `${file} names .drakom-ai/.gitignore without the setup step`);
   }
 
-  assert.ok(copies.has(`${PLAN_DIR}/SKILL.md`), 'the plan skill has no "Setting up `.drakom-ai/`" section');
-  assert.ok(copies.has(`${PR_DIR}/SKILL.md`), 'the pull request skill has no "Setting up `.drakom-ai/`" section');
-  assert.ok(copies.has('skills/drakom-setup/SKILL.md'), 'the setup skill has no "Setting up `.drakom-ai/`" section');
-  assert.ok(copies.has(`${OPINIONS_DIR}/SKILL.md`), 'the opinions skill has no "Setting up `.drakom-ai/`" section');
+  assert.deepEqual([...copies.keys()].sort(), [`${OPINIONS_DIR}/SKILL.md`, `${PLAN_DIR}/SKILL.md`, 'skills/drakom-setup/SKILL.md']);
   const [first, ...rest] = [...copies.entries()];
   for (const [file, step] of rest) {
     assert.equal(step, first[1], `${file}'s setup step differs from ${first[0]}'s`);
@@ -1582,6 +1588,8 @@ test('every kit skill that names .drakom-ai/.gitignore carries the same setup st
   assert.match(step, /[Ww]rite nothing through a symlink at or below `\.drakom-ai\/`/, 'outside Git no check catches a symlink');
   assert.match(step, /stop and tell the user and edit no ignore file/);
   assert.match(step, /lists files Git already shares, so name them and edit one only on a yes/);
+  assert.match(step, /before writing each file below `\.drakom-ai\/plans\/` or `\.drakom-ai\/assets\/`[^.]*that exact path/);
+  assert.match(step, /a yes for a shared file never excuses/);
   assertChecksRunForReal(step, 'the setup step');
   assert.match(step, /stop before any write that depends on it and say what is blocked/);
 });
@@ -1608,29 +1616,12 @@ function setupStepCommands(skill) {
   const ignore = text.match(/`\.drakom-ai\/\.gitignore` holding the two lines `([^`]+)` and `([^`]+)`/);
   const check = text.match(/`git (check-ignore [^`]+)` must succeed/);
   const shared = text.match(/`git (ls-files [^`]+)` lists files Git already shares/);
+  const file = text.match(/`git (check-ignore [^`]+<file>)` must also succeed/);
   assert.ok(ignore, 'the setup step does not give the .gitignore contents');
   assert.ok(check, 'the setup step does not give the check-ignore command');
   assert.ok(shared, 'the setup step does not list the files Git already tracks under the ignored folders');
-  return { ignore: [ignore[1], ignore[2]], check: check[1].split(' '), shared: shared[1].split(' ') };
-}
-
-/**
- * A disposable folder for real Git runs, kept from the developer's Git settings and global ignores
- * and from any repository around the temporary folder.
- * @param {import('node:test').TestContext} t
- * @param {string} prefix
- */
-async function disposableGit(t, prefix) {
-  const root = await realpath(await mkdtemp(path.join(os.tmpdir(), prefix)));
-  t.after(() => rm(root, { recursive: true, force: true }));
-  const empty = path.join(root, 'empty-config');
-  await writeFile(empty, '');
-  /** @type {NodeJS.ProcessEnv} */
-  const env = { ...process.env, GIT_CONFIG_GLOBAL: empty, GIT_CONFIG_NOSYSTEM: '1', GIT_CEILING_DIRECTORIES: path.dirname(root) };
-  for (const name of ['GIT_DIR', 'GIT_WORK_TREE', 'GIT_INDEX_FILE']) delete env[name];
-  const git = (/** @type {string} */ cwd, /** @type {string[]} */ ...args) =>
-    spawnSync('git', ['-c', `core.excludesFile=${empty}`, '-c', 'init.defaultBranch=main', ...args], { cwd, encoding: 'utf8', env });
-  return { root, git };
+  assert.ok(file, 'the setup step does not check each file it writes');
+  return { ignore: [ignore[1], ignore[2]], check: check[1].split(' '), shared: shared[1].split(' '), file: file[1].split(' ') };
 }
 
 test('in a repository with no commits, the setup step\'s check catches a missing, partial or misplaced ignore and accepts CRLF', async (t) => {
@@ -1674,6 +1665,22 @@ test('a plan Git already tracks passes check-ignore, so the step also lists shar
   assert.equal(git(repo, ...shared).stdout, `${plan}\n`, 'the shared-files list misses a tracked plan');
   await writeFile(path.join(repo, plan), '# Old plan\n\nA private note\n');
   assert.match(git(repo, 'status', '--porcelain').stdout, /old-plan\.md/, 'an edit to the tracked plan would be committed');
+});
+
+test('a negation in a real ignore file passes the folder checks, so each plan or opinion file is checked too', async (t) => {
+  const { check, file } = setupStepCommands(await planSkill());
+  const { root, git } = await disposableGit(t, 'drakom-setup-negation-');
+  const repo = path.join(root, 'repo');
+  await mkdir(path.join(repo, '.drakom-ai'), { recursive: true });
+  assert.equal(git(repo, 'init', '-q').status, 0);
+  await writeFile(path.join(repo, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/shared.md\nassets/*\n!assets/opinions/\n');
+  const at = (/** @type {string} */ target) => git(repo, ...file.map((arg) => (arg === '<file>' ? target : arg))).status;
+
+  assert.equal(git(repo, ...check).status, 0, 'the plans folder check misses the negation');
+  assert.equal(git(repo, 'check-ignore', '-q', '--no-index', '.drakom-ai/assets/').status, 0, 'the assets folder check misses the negation');
+  assert.equal(at('.drakom-ai/plans/private.md'), 0);
+  assert.equal(at('.drakom-ai/plans/shared.md'), 1, 'a shared plan passes');
+  assert.equal(at('.drakom-ai/assets/opinions/topic/question.md'), 1, 'a shared opinion file passes');
 });
 
 test('a symlinked .drakom-ai/ fails the check in Git; outside Git only the step\'s symlink rule guards it', async (t) => {
@@ -1771,6 +1778,7 @@ test('setup applies only the chosen proposals and what they need, rechecks each 
     /add only missing lines, in the line endings the file already uses/,
     /each need their own yes/,
     /files written, those skipped and why/,
+    /assessment plan chosen, keep its status line and each entry's approval status and verification/,
   ]) {
     assert.match(apply, part);
   }
@@ -1866,6 +1874,7 @@ test('the setup skill stands alone: it names only its own references and the rep
       '.claude/skills/',
       '.drakom-ai/',
       '.drakom-ai/.gitignore',
+      '.drakom-ai/assets/',
       '.drakom-ai/assets/*',
       '.drakom-ai/plans/',
       '.drakom-ai/plans/*',
@@ -2107,6 +2116,9 @@ test('the setup references keep the four categories, the rule anatomy and no fix
   for (const heading of ['## Keep', '## Refine', '## Add', '## Omit', '## Approval Gate']) assert.match(assessment, new RegExp(`^${heading}$`, 'm'));
   assert.match(assessment, /Ownership \(project-owned, kit skill or unknown\)/);
   assert.match(assessment, /Omit never means delete/);
+  assert.match(assessment, /^\*\*Status:\*\* Next: /m, 'an assessment alone is not active work');
+  const upkeep = oneLine(assessment);
+  for (const part of [/approved, deferred, skipped or applied/, /Done only when/, /no further approval/]) assert.match(upkeep, part);
   for (const section of ['Scope', 'Required Patterns', 'Prohibited Patterns', 'Verification']) {
     assert.match(anatomy, new RegExp(`\\*\\*${section}\\*\\*`), section);
   }

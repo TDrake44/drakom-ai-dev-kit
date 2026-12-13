@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import os from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
+
+import { disposableGit } from './disposable-git.mjs';
 
 const source = new URL('../skills/drakom-ship/SKILL.md', import.meta.url);
 
@@ -111,10 +111,11 @@ test('the documented preflight detects staged, unstaged and untracked changes in
   const text = await readFile(source, 'utf8');
   const command = text.match(/`git status (--porcelain=v1 --untracked-files=all)`/);
   assert.ok(command);
-  const root = await mkdtemp(path.join(os.tmpdir(), 'ship-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
+  const sandbox = await disposableGit(t, 'ship-');
+  const root = path.join(sandbox.root, 'repo');
+  await mkdir(root);
   const git = (/** @type {string[]} */ ...args) => {
-    const result = spawnSync('git', args, { cwd: root, encoding: 'utf8' });
+    const result = sandbox.git(root, ...args);
     assert.equal(result.status, 0, result.stderr);
     return result.stdout;
   };
@@ -127,6 +128,25 @@ test('the documented preflight detects staged, unstaged and untracked changes in
   await writeFile(path.join(root, 'extra'), 'third');
   assert.match(changes(), /^AM tracked$/m);
   assert.match(changes(), /^\?\? extra$/m);
+});
+
+test('the Git sandbox ignores a caller repo and config passed down through Git variables', async (t) => {
+  const outer = await disposableGit(t, 'ship-caller-');
+  const caller = path.join(outer.root, 'caller');
+  await mkdir(caller);
+  assert.equal(outer.git(caller, 'init', '-q').status, 0);
+  const dir = path.join(caller, '.git');
+  const { root, git } = await disposableGit(t, 'ship-isolated-', {
+    ...process.env, GIT_DIR: dir, GIT_WORK_TREE: caller, GIT_INDEX_FILE: path.join(dir, 'index'),
+    GIT_CONFIG_COUNT: '1', GIT_CONFIG_KEY_0: 'status.showUntrackedFiles', GIT_CONFIG_VALUE_0: 'no',
+  });
+  const repo = path.join(root, 'repo');
+  await mkdir(repo);
+  await writeFile(path.join(repo, 'extra'), 'new');
+
+  assert.equal(git(repo, 'init', '-q').status, 0);
+  assert.equal(git(repo, 'status', '--porcelain').stdout, '?? extra\n', 'injected config hid an untracked file');
+  assert.equal(outer.git(caller, 'status', '--porcelain').stdout, '', 'the caller repo changed');
 });
 
 test('ship distinguishes withheld publication, a moving base and missing evidence on a PR', async () => {
