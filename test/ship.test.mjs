@@ -114,6 +114,8 @@ test('the selected PR reviewer must cover the published description even when on
     for (const rule of [
       /repository and PR number/, /published diff and description/, /unpublished work/,
       /reviewer.*confirm.*description snapshot/, /missing evidence.*incomplete/i,
+      /withhold the expected digest/i, /compute.*digest.*body.*read/i,
+      /claim.*checked.*even when clear/i, /empty description/i,
     ]) assert.match(brief ?? '', rule);
   }
   assert.match(ship.replace(/\s+/g, ' '), /description changes.*same commits.*fresh review/i);
