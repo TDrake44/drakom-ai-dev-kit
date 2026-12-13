@@ -127,7 +127,9 @@ bug never starts another round.
 
 **Stop and rethink** if an important problem remains at either limit. The agent
 reports what still breaks and waits for your decision. A repeated failure of
-the same check stops the run sooner.
+the same check stops the run sooner. If a repair raises the risk or makes the
+PR's risk description inaccurate, the agent pauses before pushing and asks you
+how to proceed.
 
 For example, suppose the startup change passes on the third local review.
 GitHub then catches a problem on a different platform. All three GitHub
@@ -160,12 +162,3 @@ the previous session lost its connection.
 is required. Use `drakom-setup` for project rules and `drakom-cleanup` to inspect
 local plans and older opinion folders. A ship run follows checks during that
 session. It does not keep watching after the session ends.
-
-**What we tried.** In a disposable JavaScript project, an agent used the shipping
-skill to add this option, test it and commit locally. It stopped with **Blocked**
-when independent review and a remote were unavailable. A separate reviewer found
-a missing lowercase conversion in another Git example and respected an explicit
-exclusion. We simulated PR and CI decisions, including a moving base, a repeated
-failure and a draft after interruption. These examples do not establish that
-every client behaves identically. Live pushes, PR creation, CI repairs and thread
-resolution were outside the trial.

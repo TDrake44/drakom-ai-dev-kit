@@ -1525,6 +1525,10 @@ test('setup owns template installation and declining writes no preference', asyn
     assert.match(oneLine(files.get('SKILL.md') ?? ''), /`pull_request_template\.md` \(any case, or `\.txt`\) in `\.github\/`, the root or `docs\/`/);
   }
   assert.match(oneLine(setup.get('SKILL.md') ?? ''), /declin.*write nothing.*preference/i);
+  for (const file of ['SKILL.md', 'references/rules-README.md']) {
+    const text = setup.get(file) ?? '';
+    for (const answer of ['yes', 'no']) assert.ok(text.includes(`PR template offer: ${answer}`), file);
+  }
   assert.doesNotMatch(pr.get('SKILL.md') ?? '', /PR template offer|commit what you wrote/);
 });
 

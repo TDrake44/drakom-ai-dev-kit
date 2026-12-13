@@ -20,9 +20,6 @@ Omit `-g` for a project installation.
 npx skills add TDrake44/drakom-ai-dev-kit -g
 ```
 
-**Trying this branch before it merges?** From this checkout use `npx skills add ./ -g`
-instead. The GitHub command installs the default branch.
-
 Open your project and run the setup skill in your agent.
 
 ```text
@@ -126,8 +123,8 @@ pnpm typecheck
 pnpm test
 ```
 
-To try a skill change before it merges, install it from the checkout with
-`npx skills add ./ -g --skill drakom-review` (for review).
+To try unmerged changes, run `npx skills add ./ -g` from your checkout.
+To try just the review skill, run `npx skills add ./ -g --skill drakom-review`.
 
 ## License
 

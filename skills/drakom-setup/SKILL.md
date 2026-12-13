@@ -41,8 +41,9 @@ a yes; without it, say so and clean up nothing.
      Code to copy the ignored plans and assets into new worktrees; to an existing file, add only the
      missing lines.
    - **Template:** look for `pull_request_template.md` (any case, or `.txt`) in `.github/`, the
-     root or `docs/`. Unless `.drakom-ai/rules/pr.md` already records an answer: with no template,
-     offer once to add the starter as `pull_request_template.md` in `.github/`; with a template
+     root or `docs/`. Skip this offer if `.drakom-ai/rules/pr.md` contains a line reading
+     `PR template offer: yes` or `PR template offer: no`. With no template, offer to add
+     the starter as `pull_request_template.md` in `.github/`. With a template
      that has no visible heading or box for the risk, offer once to add only the starter's risk
      section to that file: its comment from "Risk labels" on, at the top of the file's opening
      comment or as a new opening comment, unless that comment already lists labels, and the

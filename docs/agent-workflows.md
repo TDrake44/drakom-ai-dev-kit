@@ -6,7 +6,7 @@ Paths below refer to your project. The kit's skills are installed with
 `npx skills add TDrake44/drakom-ai-dev-kit`, at user level (`-g`) or project
 level, where the `skills` CLI keeps its copies and a `skills-lock.json` in your
 repository. The context below is optional. The examples in the walkthrough work without setup.
-For unmerged skills use the local checkout as described in the [quick start](../README.md#quick-start).
+To try unmerged changes, [install from your checkout](../README.md#development).
 
 ## The `.drakom-ai/` layout
 
@@ -41,6 +41,10 @@ CLAUDE.md               # left as it is when it already links to AGENTS.md
 Setup does not create generic `coding.md` or `testing.md` rules. It proposes a
 rule only when repository evidence supports it, and writes it only after you
 approve.
+
+Declining the PR template leaves your files alone. To skip future offers, you
+can put `PR template offer: no` in `.drakom-ai/rules/pr.md`. Setup also honors
+an existing `PR template offer: yes` and leaves either answer intact.
 
 ## Rules and extension files
 
