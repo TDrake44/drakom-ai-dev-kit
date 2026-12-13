@@ -6,7 +6,7 @@ Imagine your app plays an animation at startup. You want callers to be able to s
 Everyone who does nothing should see exactly what they see today.
 
 You can work through this change yourself or delegate it. The examples use `/` as in
-Claude Code, Antigravity and GitHub Copilot. In the OpenAI Codex CLI, use `$` instead.
+Claude Code, Antigravity and GitHub Copilot. In Codex, use `$` instead.
 
 ![Choose individual skills or delegate a change through a reviewed PR](skills-flow.svg)
 

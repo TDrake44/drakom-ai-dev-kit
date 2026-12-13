@@ -1,6 +1,6 @@
 # AI Agents Context Hub
 
-**For: Claude Code, VS Code Copilot, GitHub Copilot CLI, Antigravity CLI, and OpenAI Codex CLI.**
+**For: Claude Code, VS Code Copilot, GitHub Copilot CLI, Antigravity CLI, and Codex.**
 
 This file serves as the **Primary Context Hub** for this repository.
 The authoritative standards and rules live in the **.drakom-ai/** directory.
@@ -34,7 +34,7 @@ Prefer invoking the standardized skills over ad-hoc prompting. Each skill explai
 | `/drakom-opinions` | Ask several AI tools the same question, research topic, plan or change, with the user relaying each prompt, then synthesize their answers with its own recommendation; no tool runs another and no API keys. Installed at user level with `npx skills add` |
 | `/drakom-cleanup` | Report where the local plans stand and what to clean up: stale statuses, broken links, finished plans in one list with their opinion folders, and other opinion folders over 7 days old; changes, moves or deletes nothing without a yes, which can cover a list. Installed at user level with `npx skills add` |
 
-*Note: In Claude Code, Copilot, and Antigravity, invoke with `/`. In OpenAI Codex CLI, invoke with `$`.*
+*Note: In Claude Code, Copilot, and Antigravity, invoke with `/`. In Codex, invoke with `$`.*
 
 Keep this table and the Standards Index synchronized with the files that exist.
 

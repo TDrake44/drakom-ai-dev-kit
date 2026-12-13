@@ -3,11 +3,13 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/TDrake44/drakom-ai-dev-kit/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/TDrake44/drakom-ai-dev-kit/actions)
 [![license](https://img.shields.io/github/license/TDrake44/drakom-ai-dev-kit?style=flat-square)](LICENSE)
 
-Use a coding agent to plan a change, build it, get a second opinion or take it
-through a reviewed GitHub pull request. You choose where to start and when to merge.
+I built this for my own hobby projects. I wanted to spend less time steering
+agents through the same workflow and maintaining the same project rules in
+several tools.
 
-Drakom is a collection of Markdown skills. Your agent runs the work using your
-project's tools. You can start with a single skill and no project setup.
+Drakom keeps those rules in one place. Its Markdown skills help you plan,
+build, review and open pull requests with Claude Code, Codex, Antigravity
+or GitHub Copilot.
 
 ## Quick start
 
@@ -21,16 +23,25 @@ npx skills add TDrake44/drakom-ai-dev-kit -g
 **Trying this branch before it merges?** From this checkout use `npx skills add ./ -g`
 instead. The GitHub command installs the default branch.
 
-Try a review on a branch with changes. Use `/` in Claude Code, Antigravity
-or GitHub Copilot. In the OpenAI Codex CLI, use `$` instead.
+Open your project and run the setup skill in your agent.
 
 ```text
-/drakom-review Check this branch for regressions.
+/drakom-setup    # Claude Code, Antigravity, GitHub Copilot
+$drakom-setup    # Codex
 ```
 
-The report stays in chat. To delegate a change including publication,
-ask for `drakom-ship` explicitly. It can commit and push a work branch,
-open a GitHub PR and fix problems. It allows up to three local reviews
+Setup creates the `.drakom-ai/` folders and reads your project to suggest
+rules, like which commands to run before committing. You choose which rules
+to save.
+
+## Working on a change
+
+You can use any skill on its own, even if you skipped setup. For example,
+run `/drakom-review` on a branch with changes to get a review in chat.
+
+To delegate a change through a pull request, ask for `drakom-ship` explicitly.
+It can commit and push a branch, open a GitHub PR and fix problems.
+It allows up to three local reviews
 and then up to three GitHub repairs. If important issues remain at either
 limit, it stops so you can rethink the approach. You decide when to merge.
 
@@ -43,12 +54,12 @@ limit, it stops so you can rethink the approach. You decide when to merge.
 
 | Skill | When to use it |
 | --- | --- |
+| `drakom-setup` | Create project context or use `audit` to inspect the rules. |
 | `drakom-plan` | Decide what to build. Get a local plan and stop before code. Use `quick` to skip the interview. |
 | `drakom-dev` | Build from a request or plan, test first and check the change locally. |
 | `drakom-review` | Review the whole change. Use `continue` for a follow-up, `fix` for up to three rounds and `post` to publish one GitHub review. |
 | `drakom-ship` | Delegate one change through a reviewed PR and follow its checks. |
 | `drakom-pr` | Open a prepared branch as a GitHub PR. |
-| `drakom-setup` | Create project context or use `audit` to inspect the rules. |
 | `drakom-handoff` | Get a short prompt to resume in a fresh session. |
 | `drakom-opinions` | Compare answers from several tools at any step. You relay the prompts. |
 | `drakom-cleanup` | Inspect local plans and opinion folders over 7 days old. Approve cleanup before anything changes. |
