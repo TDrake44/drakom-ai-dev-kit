@@ -22,7 +22,8 @@ scope, or reporting each check as it ran.
 ## Steps
 
 1. Start from the plan in `.drakom-ai/plans/` for this work, when there is one, and build only its
-   next pull request. Otherwise state the acceptance criteria you take from the request.
+   next pull request. Identify requirements and exclusions from the plan or request.
+   Pass both to any reviewer, including when there is no plan.
 2. When the work outgrows one pull request's purpose, stop and propose a split.
 3. For a behavior change, write one test, run it alone and see it fail for the right reason, then
    write the least code that passes it. Repeat.
@@ -34,7 +35,5 @@ scope, or reporting each check as it ran.
    person's look.
 
 Don't commit or push unless the user or the repo's rules say to. When the checks pass, update the
-plan's status line, if there is a plan; never create a plan. Then offer a review with
-`drakom-review`, here or in a fresh session started from a `drakom-handoff` prompt, each when
-installed, and recommend one in a few words. Without them, offer a review by someone who did not
-write the change. Start nothing without a yes; a no keeps you on this step.
+plan's status line, if there is a plan. Never create a plan. Stop after the build unless
+the user already authorized further work. Respect the limits of that authorization.

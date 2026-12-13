@@ -31,8 +31,7 @@ and cannot switch one off.
 - `dev.md`: steps a repo adds to building a change, such as branch and commit conventions. Read by
   drakom-dev. Without it, the conventions in `AGENTS.md` or `CLAUDE.md`, else the recent `git log`.
 - `pr.md`: pull request habits, such as opening drafts, branch, title and commit conventions, and a
-  review required before opening. It also records the answer to the template offer, as
-  `PR template offer: yes` or `PR template offer: no`. Read by drakom-pr. Without it, the
+  review required before opening. Setup honors an existing template preference. Read by drakom-pr. Without it, the
   conventions in `AGENTS.md` or `CLAUDE.md`, else the recent `git log`, and ready for review.
 - `handoff.md`: what a handoff prompt for a fresh session adds. Read by drakom-handoff. Without it,
   the skill's own steps.

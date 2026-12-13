@@ -47,8 +47,8 @@ a yes; without it, say so and clean up nothing.
      section to that file: its comment from "Risk labels" on, at the top of the file's opening
      comment or as a new opening comment, unless that comment already lists labels, and the
      `## Risk` block at the top, after any opening comment. The starter is
-     `references/pull_request_template.md`. Say first that either answer writes one line in
-     `.drakom-ai/rules/pr.md`: `PR template offer: yes` or `PR template offer: no`.
+     `references/pull_request_template.md`. If declined, write nothing for this offer,
+     including no preference. Leave any existing answer intact.
    - **Facts kept elsewhere,** such as in `CONTRIBUTING.md`: offer to move or point to the
      verification commands and review rules. Propose lines for `.drakom-ai/rules/pr.md` only for
      a draft habit, or pull request and commit conventions outside `AGENTS.md` and `CLAUDE.md`.

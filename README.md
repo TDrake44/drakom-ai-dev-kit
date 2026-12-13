@@ -54,7 +54,7 @@ without `-g`.
 | `drakom-plan` | Turn a request into a plan file before any code: an interview on the open decisions, each with a recommended answer (`quick` skips it), and an offer to split it into smaller plans when the work outgrows one pull request. The interview is adapted from Matt Pocock's [`grilling`](https://github.com/mattpocock/skills) skill (MIT). |
 | `drakom-dev` | Build one pull request's worth of work from a plan or a request, test first, then run the repo's checks, re-read the diff and report. |
 | `drakom-review` | Review the whole change in chat. Use `continue` with an earlier review to check fixes, `fix` for up to three rounds and `post` for one GitHub review. |
-| `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter it offers once to add), and the link recorded in the plan; never merges, replies or resolves threads. |
+| `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter used in memory), and the link recorded in the plan; never merges, replies or resolves threads. |
 | `drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. |
 | `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another, so it needs no API keys and doesn't rely on a provider allowing one agent to drive another's CLI, which Anthropic's and OpenAI's terms don't clearly allow. Antigravity's [terms](https://antigravity.google/terms) now allow calling its CLI from another agent. |
 | `drakom-cleanup` | See where your local plans stand and clean up after merges: stale statuses, broken links, finished plans offered in one list with the opinion folders only they link to, and other opinion folders over 7 days old. It reports first and changes, moves or deletes nothing without your yes, which can cover a whole list. |
@@ -63,15 +63,9 @@ without `-g`.
 
 ![Swimlane flowchart of the Drakom AI Dev Kit skills across fresh contexts, the main session, your approvals and GitHub](docs/skills-flow.svg)
 
-`drakom-plan` and `drakom-dev` each finish by offering the next
-step — in the same session or in a fresh one through `drakom-handoff` — and
-wait for your yes; `drakom-pr` does so when the repo's rules say what follows
-an opened pull request. Every skill also runs on its own (for example,
-`drakom-dev` straight from a request without a plan, or `drakom-review` on an
-existing branch or pull request). `drakom-opinions` fits at any step, research
-before a plan included, whenever you want several AI tools' views. When
-`drakom-opinions` is installed, `drakom-plan` offers it before building when a
-plan splits or you say you are unsure of a decision, unless you asked for `quick`.
+Each skill runs on its own. Start with a request or an existing branch. A plan stops
+before code, a build stops before publication, and a review stays in chat unless you
+ask for more. Use `drakom-handoff` to change sessions. `drakom-opinions` fits at any step.
 
 ## Project layout
 

@@ -10,6 +10,9 @@ gives the goal, the next step and how to tell it is done, what is decided and wh
 what is done and should not be redone. If the user says what the next session is for, write it for
 that.
 
+- Aim for 50–100 words. Preserve the requirements, exclusions and limits on permissions.
+  For an independent review, omit earlier opinions and link only neutral sources. For a
+  follow-up, name the prior review and outstanding problems. Never infer new permissions.
 - Point to plans, specs, issues, commits and diffs by path or URL; don't copy them.
 - Name the skill the next session should run, when that skill is installed.
 - Don't write a belief as a fact: say what was checked and what was only assumed.

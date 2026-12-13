@@ -442,10 +442,8 @@ test('the dev skill keeps the kit steps, which a repo\'s rules add to but cannot
     /[Dd]on't commit or push unless/,
     /status line/,
     /[Nn]ever create a plan/,
-    /without a yes/,
-    /`drakom-review`/,
-    /`drakom-handoff`/,
-    /fresh session/,
+    /requirements.*exclusions/i,
+    /already authorized/i,
   ]) {
     assert.match(text, part);
   }
@@ -535,33 +533,20 @@ test('the plan skill keeps the kit steps, which a repo\'s rules add to but canno
     /[Ll]ook through `\.drakom-ai\/plans\/` for a plan on this work/,
     /edit none of it/,
     /[Ff]acts are yours to find/,
-    /subagents/,
-    /cheaper model/,
     /decisions are the user's/,
     /unless the user asked for `quick`/,
     /[Ee]ach round/,
     /recommended answer/,
-    /worded so a yes accepts it/,
-    /hang on another still open/,
-    /[Rr]ecord the answers in the plan file, creating it after the first round/,
-    /no decision is open or silently assumed/,
+    /[Rr]ecord the answers/,
     /sized to the change/,
     /acceptance criteria/,
     /how it will be tested/,
     /outgrows one pull request/,
-    /as soon as you see it/,
     /merge order/,
     /one purpose/,
-    /overview/,
-    /before and after it/,
-    /when its turn comes/,
     /[Aa] new plan is Next/,
     /not approval to build/,
-    /`drakom-dev`/,
-    /`drakom-handoff`/,
-    /fresh session/,
-    /set the status to Active/,
-    /[Ss]tart nothing without a yes/,
+    /stop for approval/,
   ]) {
     assert.match(text, part);
   }
@@ -589,29 +574,15 @@ test('the plan skill writes the header cleanup reads', async () => {
   }
 });
 
-test('the plan skill marks close calls and offers drakom-opinions once, before building, on a split or a close call', async () => {
-  const skill = await planSkill();
-
-  const interview = skill.match(/^4\. \*\*Interview\*\*([\s\S]*?)(?=\n5\. )/m);
-  assert.ok(interview, 'no interview step');
-  assert.match(oneLine(interview[1]), /[Mm]ark an answer as a close call when the user says they are unsure of it\./);
-  const next = skill.match(/^## Next step\n([\s\S]*?)(?=\n## |(?![\s\S]))/m);
-  assert.ok(next, 'no "Next step" section');
-  const text = oneLine(next[1]);
-  const offer = text.split(/(?<=\.)\s+/).find((sentence) => sentence.includes('`drakom-opinions`'));
-  assert.ok(offer, 'the "Next step" section does not offer drakom-opinions');
-  for (const part of [
-    /plan was split or an answer was a close call/,
-    /did not ask for `quick`/,
-    /offer once/,
-    /when installed/,
-    /before building/,
-    /bring its synthesis back as one more round and record the answers/,
-  ]) {
-    assert.match(offer, part);
+test('standalone skills finish without a menu and a fresh handoff preserves scope', async () => {
+  for (const name of ['plan', 'dev', 'review', 'pr']) {
+    const text = oneLine(await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8'));
+    assert.doesNotMatch(text, /here or in a fresh session started|Start nothing without a yes/);
   }
-  assert.ok(text.indexOf('`drakom-opinions`') < text.indexOf('`drakom-dev`'), 'the opinions offer comes after the build offer');
-  assert.match(text, /A yes is the approval to build: set the status to Active first/);
+  const handoff = oneLine(await handoffSkill());
+  assert.match(handoff, /requirements.*exclusions.*prior review/i);
+  assert.match(handoff, /earlier opinions/i);
+  assert.match(handoff, /permissions/i);
 });
 
 const CLEANUP_DIR = 'skills/drakom-cleanup';
@@ -1118,16 +1089,15 @@ test('the pull request skill keeps the kit steps, which a repo\'s rules add to b
     /[Ii]f a pull request is open for this branch, give its link in your reply and stop/,
     /[Oo]n the default branch or with uncommitted changes, say what is needed/,
     /do it on a yes/,
-    /record the answer in `\.drakom-ai\/rules\/pr\.md` as one line/,
+    /use.*starter.*in memory/i,
+    /never.*change.*template/i,
     /[Tt]he risk result, at the top, after any opening comment, when the template has no place for it/,
-    /commit what you wrote, on its own, before the risk check/,
-    /[Ww]ith no template and a no, the description still follows the starter/,
-    /risk result for the current head, use it and the model and effort that ran it/,
-    /[Oo]therwise, once step 2's commit is made and before writing anything else, classify/,
-    /[Tt]he diff is the whole change from the base to the head, step 2's commit included\./,
+    /blind.*same base and head.*clean/i,
+    /independent.*every change.*outstanding/i,
+    /recheck.*before.*push/i,
     /[Ww]ithout subagents, classify it yourself first and say it was not blind/,
     /\*\*Before pushing,\*\* ask/,
-    /the repo needs a review and none is known for the current head/,
+    /the repo needs a review/,
     /an acceptance criterion of the plan or request is not met and nothing records why/,
     /about 1,000 changed lines with no reason given/,
     /`Not done: …, because …`/,
@@ -1138,7 +1108,6 @@ test('the pull request skill keeps the kit steps, which a repo\'s rules add to b
     /update the status line/,
     /[Nn]ever merge, reply on the pull request, resolve its threads, comment on it or edit it once open/,
     /[Gg]ive the link in your reply, not only in tool output\./,
-    /[Ss]tart nothing without a yes/,
   ]) {
     assert.match(text, part);
   }
@@ -1199,7 +1168,6 @@ test('the starter template gives the skills\' default labels and levels, a word 
   }
 });
 
-/** How every loop skill offers its next step, word for word. */
 test('review separates optional suggestions from fixes and ignores editorial churn', async () => {
   const files = await reviewSkillFiles();
   const skill = oneLine(files.get('SKILL.md') ?? '');
@@ -1531,27 +1499,15 @@ test('the setup skill names its audit reference only for the audit, which writes
   }
 });
 
-/** The template offer that `drakom-pr` and setup share word for word. */
-const SHARED_TEMPLATE_OFFER =
-  'Unless `.drakom-ai/rules/pr.md` already records an answer: with no template, offer once to add the starter as `pull_request_template.md` in `.github/`; with a template that has no visible heading or box for the risk, offer once to add only the starter\'s risk section to that file: its comment from "Risk labels" on, at the top of the file\'s opening comment or as a new opening comment, unless that comment already lists labels, and the `## Risk` block at the top, after any opening comment.';
-const TEMPLATE_LOOKUP = '`pull_request_template.md` (any case, or `.txt`) in `.github/`, the root or `docs/`';
-const TEMPLATE_ANSWER = '`PR template offer: yes` or `PR template offer: no`';
-
-test('setup and drakom-pr make the same template offer, from the same starter, and record the answer alike', async () => {
+test('setup owns template installation and declining writes no preference', async () => {
   const setup = await setupSkillFiles();
   const pr = await prSkillFiles();
-
-  assert.equal(setup.get('references/pull_request_template.md'), pr.get('references/pull_request_template.md'), 'the starters differ');
-  for (const [name, skill] of [
-    ['drakom-setup', setup.get('SKILL.md') ?? ''],
-    ['drakom-pr', pr.get('SKILL.md') ?? ''],
-  ]) {
-    const text = oneLine(skill);
-    assert.ok(text.includes(SHARED_TEMPLATE_OFFER), `${name} lacks the shared template offer`);
-    assert.ok(text.includes(TEMPLATE_LOOKUP), `${name} lacks the shared template lookup`);
-    assert.ok(text.includes(TEMPLATE_ANSWER), `${name} lacks the shared answer line`);
+  assert.equal(setup.get('references/pull_request_template.md'), pr.get('references/pull_request_template.md'));
+  for (const files of [setup, pr]) {
+    assert.match(oneLine(files.get('SKILL.md') ?? ''), /`pull_request_template\.md` \(any case, or `\.txt`\) in `\.github\/`, the root or `docs\/`/);
   }
-  assert.match(oneLine(setup.get('SKILL.md') ?? ''), /[Ss]ay first that either answer writes one line in `\.drakom-ai\/rules\/pr\.md`/);
+  assert.match(oneLine(setup.get('SKILL.md') ?? ''), /declin.*write nothing.*preference/i);
+  assert.doesNotMatch(pr.get('SKILL.md') ?? '', /PR template offer|commit what you wrote/);
 });
 
 /** The extension files in `.drakom-ai/rules/` that the kit skills find by name. */
