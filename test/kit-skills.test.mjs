@@ -206,26 +206,14 @@ test('the review skill offers the kit\'s default risk labels', async () => {
   assert.deepEqual(labels, ['credentials', 'user data', 'agent instructions', 'weakens a check', 'other code']);
 });
 
-test('the review report gives what a posted review needs', async () => {
-  const skill = (await reviewSkillFiles()).get('SKILL.md') ?? '';
-
-  const report = skill.replaceAll('\r\n', '\n').match(/\*\*Report:\*\*\n([\s\S]*?)(?=\n\n)/);
-  assert.ok(report, 'no report step');
-  const items = new Map(
-    [...report[1].matchAll(/^ +- (\w+): ([\s\S]*?)(?=\n +- |(?![\s\S]))/gm)].map(([, name, text]) => [name, text.replace(/\s+/g, ' ')]),
-  );
-
-  assert.deepEqual(
-    [...items.keys()],
-    ['Recommendation', 'Goal', 'Reviewed', 'Risk', 'Review', 'Reviewer', 'Findings', 'Verification'],
-  );
-  assert.match(items.get('Reviewed') ?? '', /not read/);
-  assert.match(items.get('Risk') ?? '', /with what `references\/risk-model\.md` adds$/, 'the model, effort and any note go on the Risk line');
-  assert.match(items.get('Reviewer') ?? '', /family and tier/);
-  assert.doesNotMatch(items.get('Reviewer') ?? '', /effort/);
-  for (const part of [/short title/, /line range/, /exact replacement lines/, /every input/]) {
-    assert.match(items.get('Findings') ?? '', part);
-  }
+test('a review ties its recommendation to the work actually checked', async () => {
+  const skill = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+  for (const requirement of [
+    /full review by default/i, /continue.*named review/i, /empty.*outstanding/i,
+    /base.*head.*untracked/i, /ambiguous.*full review/i, /requirements.*exclusions/i,
+    /expected.*actual/i, /file.*line/i, /independence.*unknown/i,
+    /Needs a closer look/, /CI.*same base and head.*clean/i,
+  ]) assert.match(skill, requirement);
 });
 
 /** Model names the kit skills must not hold: versioned names go stale, and only Claude's `haiku` is named. */
@@ -369,13 +357,13 @@ test('a kit skill offers another kit skill only when that one is installed', asy
   }
 });
 
-test('the review skill hands off to a fresh session through drakom-handoff when it has no subagents', async () => {
-  const skill = ((await reviewSkillFiles()).get('SKILL.md') ?? '').replace(/\s+/g, ' ');
-
-  assert.match(
-    skill,
-    /Without subagents, offer a fresh session, with `drakom-handoff` writing its prompt when installed; if declined, review it yourself and say so\./,
-  );
+test('a second tool needs permission, isolation and evidence, with a local fallback', async () => {
+  const skill = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+  for (const requirement of [
+    /authorized.*sharing.*quota/i, /fresh.*read-only/i, /earlier opinions/i,
+    /never.*commands.*project content/i, /evidence.*revision/i,
+    /isolated subagent/i, /fresh session/i, /drakom-handoff/, /self-review/i,
+  ]) assert.match(skill, requirement);
 });
 
 const DEV_DIR = 'skills/drakom-dev';
@@ -1212,90 +1200,29 @@ test('the starter template gives the skills\' default labels and levels, a word 
 });
 
 /** How every loop skill offers its next step, word for word. */
-const HERE_OR_FRESH = 'here or in a fresh session started from a `drakom-handoff` prompt, each when installed, and recommend one in a few words';
-
-test('every loop skill offers its next step here or in a fresh session in the same words', async () => {
-  for (const name of ['drakom-dev', 'drakom-plan', 'drakom-review', 'drakom-pr']) {
-    const skill = await readFile(path.join(repositoryRoot, `skills/${name}/SKILL.md`), 'utf8').catch(() => '');
-    assert.ok(oneLine(skill).includes(HERE_OR_FRESH), `${name} does not offer its next step in the shared words`);
-  }
-});
-
-test('the review skill ends every run by offering what has not run, drakom-pr among them', async () => {
-  const skill = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
-
-  assert.match(
-    skill,
-    /At the end of every run, offer what fits and has not run: fix rounds for important findings, posting for a pull request, or `drakom-pr` when nothing important is open and there is no pull request yet, here or in a fresh session/,
-  );
-  assert.doesNotMatch(skill, /When neither `fix` nor `post` was passed/, 'the offer covers fix runs too');
-  assert.doesNotMatch(skill, /permissions and hooks/);
-  assert.match(skill, /Start nothing without a yes\./);
-});
-
-test('the review skill lets only important findings hold up a change, and keeps what the cut lines carried', async () => {
+test('review separates optional suggestions from fixes and ignores editorial churn', async () => {
   const files = await reviewSkillFiles();
   const skill = oneLine(files.get('SKILL.md') ?? '');
-  const reference = oneLine(files.get('references/github-review.md') ?? '');
-
-  assert.doesNotMatch(skill, /ask the user to fix or leave each open nit/, 'a nit needs no answer before a pull request');
-  assert.doesNotMatch(skill, /count as important, even past round 3/, 'a nit never runs a round past 3');
-  assert.match(skill, /Recommendation: `Changes recommended` if an important finding is open \(not a nit, pre-existing bug or description fix\), else/);
-  assert.match(skill, /Nit, at most three: minor clarity or cleanup that changes no correctness, safety or requirement; never an uncertain bug: confirm it as important or drop it\./);
-  assert.match(skill, /for a nit, only file, line and one sentence/);
-  assert.doesNotMatch(reference, /a nit included, means Changes recommended/);
-  assert.match(reference, /Only an open important finding means Changes recommended/);
-  for (const part of [
-    '"No findings" is a valid result',
-    'Other nits and bugs the change did not introduce are listed, not fixed; a declined finding is not raised again',
-    'A repo can change this in `.drakom-ai/rules/review.md`',
-    'not push, post, comment or edit the pull request',
-  ]) {
-    assert.ok(skill.includes(part), `drakom-review does not say: ${part}`);
-  }
+  const github = oneLine(files.get('references/github-review.md') ?? '');
+  for (const rule of [
+    /only.*important.*Changes recommended/i, /optional suggestion/i,
+    /pre-existing/i, /understated risk/i, /misleading/i, /never.*editorial/i,
+    /never.*push/i, /never.*merge/i, /three rounds/i, /scope.*decision/i,
+  ]) assert.match(skill, rule);
+  assert.doesNotMatch(github, /No open issues|description fixes|shields\.io|N resolved since last review/i);
+  assert.match(github, /optional suggestion/i);
+  assert.match(github, /no thread/i);
+  assert.match(github, /COMMENT/);
 });
 
-test('the review fix rounds fix a nit only when it is free, and settle without asking the user', async () => {
-  const skill = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
-
-  assert.match(skill, /the author fixes the important findings, and a nit only when it is small, mechanical and on lines those fixes touch;/);
-  assert.match(skill, /declines any finding it believes wrong, with the reason in the report; and runs the verification commands\. A nit never starts a round\./);
-  assert.match(skill, /Stop without another round when every open important finding is declined with no edits\./);
-  assert.doesNotMatch(skill, /when you believe a finding is wrong/, 'the author declines a wrong finding itself');
-  assert.match(skill, /when a fix would change the scope or a decision they made/, 'a fix that changes the scope still goes to the user');
-  assert.match(skill, /when they cannot be told apart or rewrite most of the change, review the whole change and say so\./);
-  assert.match(skill, /When a kind of finding comes back, a nit included, say where to stop it: a test, a lint rule or a review rule\./);
-});
-
-test('the review skill runs each verification command unless CI passed it at the same clean head', async () => {
-  const files = await reviewSkillFiles();
-  const skill = oneLine(files.get('SKILL.md') ?? '');
-  const reference = oneLine(files.get('references/github-review.md') ?? '');
-
-  assert.match(skill, /Run the verification commands, skipping one only when CI passed it on this exact head commit with no uncommitted changes\./);
-  assert.match(skill, /Verification: each command: passed, failed, not run, or passed in CI at this head/);
-  assert.match(reference, /Checks opens itself \(`<details open>`\) on a failed or not-run check\./);
-});
-
-test('the review skill keeps nits out of re-reviews and out of GitHub threads', async () => {
-  const files = await reviewSkillFiles();
-  const skill = oneLine(files.get('SKILL.md') ?? '');
-  const reference = oneLine(files.get('references/github-review.md') ?? '');
-
-  assert.match(skill, /the user's answers, the author's declines and the last report's findings but its nits, copied as they were with no notes/);
-  assert.doesNotMatch(reference, /nits included/, 'a nit is not carried into a re-review');
-  assert.match(reference, /its findings, nits excepted, are the earlier findings for step 3/);
-  assert.match(reference, /collapsed `N nits` section/);
-  assert.match(reference, /A nit gets no comment/);
-  assert.doesNotMatch(reference, /Important findings and nits go in the open section/);
-  assert.match(reference, /also on a first review when a fix round declined a finding/);
-  assert.match(reference, /no link when declined in a fix round with no thread/);
-});
-
-test('the review skill lets an unposted fix round leave out exact replacement lines', async () => {
-  const skill = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
-
-  assert.match(skill, /as exact replacement lines for a small edit \(optional in an unposted fix round\),/);
+test('posted conclusions and resolutions belong to GitHub’s revision, including fix post', async () => {
+  const github = oneLine((await reviewSkillFiles()).get('references/github-review.md') ?? '');
+  for (const rule of [
+    /head=<.*?> base=<.*?>/, /commit_id.*ancestor/i, /prior.*important/i,
+    /before each write.*base and head/i, /pending review.*untouched/i,
+    /fixed locally, not pushed/i, /never resolve.*person/i,
+    /own.*bot/i, /secrets/i, /no duplicate/i,
+  ]) assert.match(github, rule);
 });
 
 test('every summary of drakom-review fix, the workflow diagram included, caps the rounds at three with no nit exception', async () => {

@@ -53,7 +53,7 @@ without `-g`.
 | `drakom-setup` | Create the `.drakom-ai/` folders, offer an `AGENTS.md`, a pointer line, `.worktreeinclude` and a pull request template, each written only on a yes, and propose project-specific rules for approval. `audit` checks the existing rules and changes nothing unasked. |
 | `drakom-plan` | Turn a request into a plan file before any code: an interview on the open decisions, each with a recommended answer (`quick` skips it), and an offer to split it into smaller plans when the work outgrows one pull request. The interview is adapted from Matt Pocock's [`grilling`](https://github.com/mattpocock/skills) skill (MIT). |
 | `drakom-dev` | Build one pull request's worth of work from a plan or a request, test first, then run the repo's checks, re-read the diff and report. |
-| `drakom-review` | Review a branch or pull request with a blind risk check and a fresh reviewer, once or in up to three fix rounds (`fix`), and post the report to the pull request as one Copilot-style review (`post`, GitHub only). |
+| `drakom-review` | Review the whole change in chat. Use `continue` with an earlier review to check fixes, `fix` for up to three rounds and `post` for one GitHub review. |
 | `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter it offers once to add), and the link recorded in the plan; never merges, replies or resolves threads. |
 | `drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. |
 | `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another, so it needs no API keys and doesn't rely on a provider allowing one agent to drive another's CLI, which Anthropic's and OpenAI's terms don't clearly allow. Antigravity's [terms](https://antigravity.google/terms) now allow calling its CLI from another agent. |
@@ -63,7 +63,7 @@ without `-g`.
 
 ![Swimlane flowchart of the Drakom AI Dev Kit skills across fresh contexts, the main session, your approvals and GitHub](docs/skills-flow.svg)
 
-`drakom-plan`, `drakom-dev` and `drakom-review` each finish by offering the next
+`drakom-plan` and `drakom-dev` each finish by offering the next
 step — in the same session or in a fresh one through `drakom-handoff` — and
 wait for your yes; `drakom-pr` does so when the repo's rules say what follows
 an opened pull request. Every skill also runs on its own (for example,
