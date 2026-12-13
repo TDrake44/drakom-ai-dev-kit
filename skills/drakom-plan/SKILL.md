@@ -38,9 +38,10 @@ paragraph; the word is Active, Next, Later or Done. A new plan is Next, waiting 
 
 Before writing under `.drakom-ai/` at the repository root, create only what is missing and change
 nothing that exists: `.drakom-ai/.gitignore` holding the two lines `plans/` and `assets/`, and the
-folder the file goes in. In a Git repository, `git check-ignore -q --no-index .drakom-ai/plans/`
-must then succeed, run from the repository root; if it fails, stop and tell the user, and edit no
-ignore file.
+folder the file goes in. Write nothing through a symlink at or below `.drakom-ai/`. In a Git
+repository, run from its root: `git check-ignore -q --no-index .drakom-ai/plans/` must succeed, or
+stop and tell the user and edit no ignore file; `git ls-files .drakom-ai/plans/ .drakom-ai/assets/`
+lists files Git already shares, so name them and edit one only on a yes.
 
 ## Finish
 

@@ -27,9 +27,11 @@ Open your project and run the setup skill in your agent.
 $drakom-setup    # Codex
 ```
 
-Setup creates the `.drakom-ai/` folders and reads your project to suggest
-rules, like which commands to run before committing. You choose which rules
-to save.
+Setup reads your project first, then shows a preview: what it found, each
+file it would add or change and why, and what it left out. Nothing is
+written until you apply all of it, pick items or customize them. You can
+also decline everything. In an empty folder it can start with just a place
+for plans; run it again once you choose a stack.
 
 ## Working on a change
 
