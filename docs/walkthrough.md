@@ -188,6 +188,14 @@ provider for the published PR. You can name either reviewer or both.
 repairs too. If a named reviewer is unavailable, the agent reports the gap and uses
 only a fallback you allowed. The final report shows who checked each revision.
 
+### What appears on GitHub
+
+After repairs and checks, the shipping agent posts one final review on the verified
+PR commit, including on a draft. The reviewer stays read-only. Earlier rounds stay in
+chat. The GitHub review is a `COMMENT` with the recommendation, findings, fixes and checks.
+It grants no approval and leaves threads alone. Say “keep reviews in chat” to skip the post.
+On resume the agent checks for an existing post and returns its link to avoid duplicates.
+
 ### Two separate limits
 
 The agent moves on as soon as the change is clear. A suggestion or an unrelated
@@ -217,7 +225,7 @@ the agent stops without trying a fourth fix.
 | Result | What it means for you |
 | --- | --- |
 | **Blocked** | Something prevents safe progress. For example, the local change is tested but there's no reviewer to clear it for the first push. |
-| **Needs inspection** | A PR exists, but it's a draft, the published review is missing, a required check or approval is pending, or required evidence is incomplete. |
+| **Needs inspection** | A PR exists, but it's a draft, a required review or post is missing, a check or approval is pending, or required evidence is incomplete. |
 | **Ready to merge** | The current PR meets the request and the project's checks, independent review and merge conditions. You still decide whether to merge. |
 
 To resume, invoke `drakom-ship` again with the existing PR or branch and the original

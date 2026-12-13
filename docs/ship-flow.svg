@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 770" width="660" height="847" role="img" aria-labelledby="title desc">
   <title id="title">Shipping a change through local and GitHub review</title>
-  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI. GitHub repairs start at zero. Each attempt includes testing and local review. Review the published PR again after every repair push. If an important issue remains on local review three or after GitHub repair three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
+  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI. GitHub repairs start at zero. Each attempt includes testing and local review. Review the published PR again after every repair push. Post only the final verified review. If an important issue remains on local review three or after GitHub repair three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
   <defs>
     <style>
       text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
@@ -29,7 +29,7 @@
     <path d="M30 30V42M48 30Q48 39 30 39"/>
   </g>
   <text x="64" y="43" class="skill">drakom-ship</text>
-  <text x="574" y="42" text-anchor="end">One change · One PR</text>
+  <text x="574" y="42" text-anchor="end">Post only the final review</text>
 
   <!-- The left path advances only on a clear result. -->
   <circle cx="44" cy="102" r="7" fill="#282e60" stroke="#a6afff" stroke-width="3"/>

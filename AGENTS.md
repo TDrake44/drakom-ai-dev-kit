@@ -28,7 +28,7 @@ Prefer invoking the standardized skills over ad-hoc prompting. Each skill explai
 | `/drakom-plan` | Interview on the open decisions, with a recommended answer for each, then write a plan file in `.drakom-ai/plans/` and stop for approval before any code; `quick` skips the interview. Installed at user level with `npx skills add` |
 | `/drakom-dev` | Build one pull request's worth of work from a plan, test first, then verify, re-read the diff and report. Installed at user level with `npx skills add` |
 | `/drakom-review` | Review the whole change in chat. Use `continue` with an earlier review to check fixes, `fix` for up to three rounds and `post` for one GitHub review. |
-| `/drakom-ship` | Review one change locally and on the published PR. Allow up to three local reviews, then up to three GitHub repairs. Stop and rethink if important problems remain at either limit. Never merge. |
+| `/drakom-ship` | Delegate one change through a PR and post only the final review. Allow up to three local reviews, then up to three GitHub repairs. Stop and rethink if important problems remain at either limit. Never merge. |
 | `/drakom-pr` | Open the pull request: a blind risk check, a description from the template within its word budget, and the link in the plan; never merges or replies. Installed at user level with `npx skills add` |
 | `/drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. Installed at user level with `npx skills add` |
 | `/drakom-opinions` | Ask several AI tools the same question, research topic, plan or change, directly in fresh read-only sessions for tools the user approved, else through prompts the user relays, then synthesize their answers with its own recommendation. Installed at user level with `npx skills add` |
@@ -77,9 +77,10 @@ To run one test file: `node --test <file>`.
   Standalone `drakom-pr` stops after returning the link.
   Follow up only when explicitly authorized, including through `drakom-ship`.
   * During shipping, review the published diff and description in chat on open, resume and every repair push, even without CI or a bot.
+  * An explicit `drakom-ship` request authorizes one final `COMMENT` review unless the user opts out. Keep earlier rounds private. Never approve, reply or resolve threads during shipping.
   * Follow [the shipping rules](skills/drakom-ship/SKILL.md#publish-and-follow-through) within that permission. Allow up to three GitHub repair attempts. Count each when the repair starts, even if verification prevents a push. Test and get a fresh review before each repair push.
   * If important problems remain after attempt three, stop and list them for reconsideration. Stop sooner for a repeated check failure, increased risk, a disputed finding or a change to scope or a user decision. Explain why. Report unrelated bugs separately.
-  * For a draft, pending check or missing approval, report `Needs inspection` unless blocked. Only report `Ready to merge` when all merge requirements are met. Never merge or reply on a PR. Only `drakom-review post` may resolve confirmed fixes in its own or bot threads.
+  * For a draft, pending check or missing approval, report `Needs inspection` unless blocked. Only report `Ready to merge` when all merge requirements are met. Never merge or reply on a PR. Only standalone `drakom-review post` may resolve confirmed fixes in its own or bot threads.
 * **Runtime**: Use Node.js >= 24 (declared in `.nvmrc`) for development and CI.
 * **Kit skills**: The `drakom-*` skills and their references live in `skills/`, the only copy, which `npx skills add TDrake44/drakom-ai-dev-kit` installs from. Keep no copies under `.agents/skills/` or `.claude/skills/`. To try a change before it merges, install it from this checkout with `npx skills add ./ -g --skill <name>`.
 
