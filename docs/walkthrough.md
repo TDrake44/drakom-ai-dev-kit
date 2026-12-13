@@ -86,14 +86,15 @@ A recommendation never supplies a required GitHub approval.
 | `drakom-review fix post` | Report on the code GitHub has. If your fix is still local, the finding stays open on GitHub. |
 | `drakom-pr` | Push a prepared branch and open a PR. If one is already open for it, return its link. |
 
-If you authorize a second tool to read this project and use its quota, the agent
-can send a focused review brief through a supported interface. An isolated reviewer
-in the same tool or a fresh session also works. A new model name alone proves
-nothing about independence. The reviewer must have a fresh context and show which
-revision it read. The author checks its findings before acting.
+If you approve a second tool to read this project and use its quota, in your
+personal instructions or the request, the agent sends it a focused review brief
+through a supported interface. Otherwise an isolated reviewer in the same tool or
+a fresh session works, but never the session that wrote the change. Another model
+of the same tool is not a different provider. The reviewer must have a fresh
+context and show which revision it read. The author checks its findings before acting.
 
-For a design question, `drakom-opinions` still lets you relay prompts to different
-tools yourself and compare their answers.
+For a design question, `/drakom-opinions` asks your approved tools the same question
+directly and compares their answers. Add `manual` to relay the prompts yourself.
 
 ## Delegate the change in one request
 
@@ -157,6 +158,7 @@ the previous session lost its connection.
 | Opening a PR could create a preference file even after declining a template. | Opening uses a fallback in memory. Install templates through setup. Declining that offer writes no preference. |
 | Reusing a risk result could depend on the last commit alone. | Check both sides of the change and the working tree. A local fix cannot resolve a remote finding. |
 | The kit's own project rules prohibited calling a second tool for review. | An authorized, supported reviewer can work from a fresh brief. The separate blind risk check stays in the current tool here. |
+| `drakom-opinions` needed you to relay every prompt. | It asks the tools you approve directly and gives you prompts to relay for the rest. |
 
 **What stays optional.** No new service, provider registry or background process
 is required. Use `drakom-setup` for project rules and `drakom-cleanup` to inspect

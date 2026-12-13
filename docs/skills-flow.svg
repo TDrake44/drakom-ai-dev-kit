@@ -62,7 +62,7 @@
   <text x="26" y="552" class="skill">drakom-handoff</text>
   <text x="270" y="552">Resume in a fresh session</text>
   <text x="26" y="586" class="skill">drakom-opinions</text>
-  <text x="270" y="586">Relay prompts between tools</text>
+  <text x="270" y="586">Ask tools, compare answers</text>
   <text x="26" y="620" class="skill">drakom-cleanup</text>
   <text x="270" y="620">Inspect plans and opinions</text>
 </svg>

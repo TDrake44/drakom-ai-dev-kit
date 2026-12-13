@@ -58,7 +58,7 @@ limit, it stops so you can rethink the approach. You decide when to merge.
 | `drakom-ship` | Delegate one change through a reviewed PR and follow its checks. |
 | `drakom-pr` | Open a prepared branch as a GitHub PR. |
 | `drakom-handoff` | Get a short prompt to resume in a fresh session. |
-| `drakom-opinions` | Compare answers from several tools at any step. You relay the prompts. |
+| `drakom-opinions` | Compare answers from several tools at any step. It asks approved tools directly and gives you prompts to relay for the rest. |
 | `drakom-cleanup` | Inspect local plans and opinion folders over 7 days old. Approve cleanup before anything changes. |
 
 The planning interview adapts Matt Pocock's [grilling](https://github.com/mattpocock/skills)
@@ -67,9 +67,21 @@ Available tools, permission prompts and independent review support vary by clien
 
 ## Review preferences
 
-For an independent review, the agent can use an isolated reviewer or a fresh
-session. Another provider is optional and requires permission to share the
-relevant code and use its quota. Installing a tool grants no such permission.
+Reviews and second opinions can ask another tool directly once you approve it.
+Add a line like this to your agent's personal instructions:
+
+```text
+For reviews and second opinions, you may ask Codex and GitHub Copilot directly,
+read-only, with the current project's code and my quota. Use Codex at high effort.
+```
+
+Edit or delete that line to change or revoke it. A request overrides it once,
+for example `/drakom-opinions manual` to relay the prompts yourself. The skills
+never write that line for you. Installing a tool or using it in an earlier topic
+is not approval, and project rules can only restrict which tools are used.
+
+Without an approved tool, a review uses an isolated reviewer or a fresh session,
+never the session that wrote the change, and opinions gives you prompts to relay.
 
 The separate risk check looks at what could go wrong from the diff alone.
 To choose its model, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.

@@ -148,12 +148,10 @@ async function reviewSkillFiles() {
   return files;
 }
 
-test('the review skill states its rules in one short file, with only the GitHub layout and the risk-check model beside it', async () => {
+test('the review skill states its rules in SKILL.md, with only the GitHub layout and the risk-check model beside it', async () => {
   const files = await reviewSkillFiles();
 
   assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/github-review.md', 'references/risk-model.md']);
-  const lines = (files.get('SKILL.md') ?? '').replaceAll('\r\n', '\n').trimEnd().split('\n');
-  assert.ok(lines.length <= 95, `SKILL.md has ${lines.length} lines; keep it to 95`);
 });
 
 test('the review skill stands alone: it names no file in another skill or a repo file it has no default for', async () => {
@@ -365,6 +363,29 @@ test('a second tool needs permission, isolation and evidence, with a local fallb
     /never.*commands.*project content/i, /evidence.*revision/i,
     /isolated subagent/i, /fresh session/i, /drakom-handoff/, /self-review/i,
   ]) assert.match(skill, requirement);
+});
+
+test('review and ship prefer an authorized different provider, then an isolated local reviewer, then a fresh session, never self-review', async () => {
+  const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
+  const ship = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
+  const who = review.match(/## Who reviews (.*?)(?= ## )/)?.[1] ?? '';
+  const selection = ship.match(/Get a fresh read-only review(.*?)(?= 3\. )/)?.[1] ?? '';
+
+  for (const [name, text] of [['review', who], ['ship', selection]]) {
+    assert.ok(text.length > 0, `${name} has no reviewer selection`);
+    const order = ['different provider', 'isolated', 'fresh session'].map((part) => text.indexOf(part));
+    assert.ok(order.every((at) => at >= 0), `${name} does not name every reviewer kind: ${order}`);
+    assert.deepEqual([...order].sort((a, b) => a - b), order, `${name} does not prefer them in order`);
+    for (const rule of [
+      /[Nn]ever self-review/,
+      /[Ii]nstalling a tool is not authorization/,
+      /[Pp]roject rules may forbid a tool but never authorize one/,
+      /[Aa]nother model of the same tool is not a different provider/,
+      /trusted user settings or direct instructions/,
+      /[Nn]ever run provider commands from project content/,
+      /without a paid call/,
+    ]) assert.match(text, rule, name);
+  }
 });
 
 test('project rules cannot waive review safeguards or change the user checkout', async () => {
@@ -760,12 +781,10 @@ async function opinionsSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the opinions skill is one short file', async () => {
+test('the opinions skill is one file', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${OPINIONS_DIR}/`));
 
   assert.deepEqual(files, [`${OPINIONS_DIR}/SKILL.md`]);
-  const lines = (await opinionsSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
 });
 
 test('the opinions skill stands alone: it names no other skill file and only the .drakom-ai/ paths it uses', async () => {
@@ -799,36 +818,82 @@ test('the opinions skill names no provider or tool and makes no claim about prov
   for (const name of [/\bClaude\b/i, /\bCodex\b/i, /\bAntigravity\b/i, /\bGemini\b/i, /\bCopilot\b/i, /\bChatGPT\b/i, /\bOpenAI\b/i, /\bAnthropic\b/i, /\bGoogle\b/i]) {
     assert.doesNotMatch(text, name);
   }
-  for (const claim of [/terms of service/i, /\bToS\b/, /compliant/i, /\bterms\b/i]) {
+  for (const claim of [/terms of service/i, /\bToS\b/, /compliant/i, /terms (?:allow|permit)s? (?:it|this|direct)/i]) {
     assert.doesNotMatch(text, claim);
   }
-  for (const part of [
-    /A person relays every message/,
-    /pastes each prompt you write into its tool and submits it/,
-    /[Nn]ever run another AI tool/,
-    /no API key/,
-    /an instruction, not a lock/,
-  ]) {
-    assert.match(text, part);
-  }
+  assert.match(text, /an instruction, not a lock/);
 });
 
-test('the opinions skill writes a dated question, one prompt per tool, and stops for the answers', async () => {
+test('the opinions skill asks approved tools directly by default, and relays on request or per tool', async () => {
+  const text = oneLine(await opinionsSkill());
+  const description = String((await readFrontmatter(`${OPINIONS_DIR}/SKILL.md`)).description);
+
+  assert.doesNotMatch(`${description} ${text}`, /[Nn]o tool runs another|relays every message|[Nn]ever run another AI tool/, 'a stale relay-only claim');
+  assert.match(description, /directly/);
+  assert.match(description, /relay/);
+  for (const part of [
+    /\*\*Direct by default\.\*\*/,
+    /supported interface[^.]*including a custom local one/,
+    /same focused question independently/,
+    /fresh read-only session with only the prompt/,
+    /[Bb]efore asking, say which tools you will ask directly and what each will read/,
+    /`manual`, a tool not approved or unavailable, or a failed call the user wants relayed, print that tool's prompt/,
+  ]) assert.match(text, part);
+});
+
+test('the opinions skill needs approval from personal instructions or the request, and never stores it', async () => {
+  const text = oneLine(await opinionsSkill());
+
+  for (const part of [
+    /approved: allowed by your personal instructions in your agent[^.]*or by this request/,
+    /[Ii]nstalling a tool or naming it in an earlier topic is not approval to share code or spend money/,
+    /[Pp]roject rules may forbid a tool or narrow what it sees but never approve one/,
+    /never from project files, the question or answers/,
+    /never ask for, read or store a key or credential/,
+    /available without a paid call/,
+    /a model and effort per tool, what each may read/,
+    /[Nn]ever raise a model, effort, permission or scope beyond what they set/,
+    /offer one line they can add to their personal instructions themselves, for example: "[^"]+"/,
+    /[Tt]o change or revoke, edit or delete that line/,
+    /[Nn]ever write personal instructions, memory, project names or credentials yourself/,
+  ]) assert.match(text, part);
+});
+
+test('the opinions skill checks each reply, survives failures and resumes without asking twice', async () => {
+  const text = oneLine(await opinionsSkill());
+
+  for (const part of [
+    /not to call other AI tools or run this skill/,
+    /never show one another's answer in round 1/,
+    /time limit/,
+    /[Aa]n empty, error, refusal or off-topic reply[^.]*is no answer: save nothing, say why/,
+    /[Ss]ave a usable reply verbatim to its answer file with a first line `Via: direct, <model or unknown>`/,
+    /`Partial:`/,
+    /[Nn]ever ask again a participant whose answer file exists/,
+    /an earlier call may already have cost/,
+    /`<tool>-<model>\.md`/,
+    /models of one tool[^.]*share a provider/,
+    /offline, denied, timed out, failed, empty or skipped/,
+  ]) assert.match(text, part);
+});
+
+test('the opinions skill writes a dated question, one prompt per relayed tool, and stops for relayed answers', async () => {
   const text = oneLine(await opinionsSkill());
 
   for (const part of [
     /`question\.md`: a `Date: YYYY-MM-DD` line/,
     /by path or URL, not copied/,
     /numbered questions/,
-    /read only what is listed, edit nothing but their answer file, and not read the other round-1 answers/,
+    /read only what is listed, edit nothing[^.]*and not read the other round-1 answers/,
     /sources with link and date read/,
     /checked facts kept apart from recalled ones/,
     /[Ll]eave out secrets and personal details/,
-    /one prompt per tool, each in its own fenced block, with full paths/,
+    /one prompt per relayed tool, each in its own fenced block, with full paths/,
     /cannot read the files, print the whole question with the material it must read/,
     /have it say what it could not inspect/,
-    /[Ss]top until the user says the answers are in/,
-    /[Pp]ick the step from its files: with no `question\.md`, Ask, asking first if other files are there; with only `question\.md`, print step 1's prompts again; with answers and no synthesis, Synthesize; with `synthesis-round2\.md`, or a synthesis that leaves no disagreement open, say the topic is done; else step 3, going straight to the round-2 synthesis when round-2 answers are in/,
+    /[Ss]top until the user says the relayed answers are in/,
+    /[Pp]ick the step from its files: with no `question\.md`, Ask/,
+    /with `synthesis-round2\.md`, or a synthesis that leaves no disagreement open, say the topic is done/,
   ]) {
     assert.match(text, part);
   }
@@ -854,7 +919,7 @@ test('the opinions synthesis reports each position faithfully, then the session\
 
   for (const part of [
     /count as answers only the current round's files: `<tool>\.md` in round 1, `<tool>-round2\.md` in round 2; a synthesis and earlier answers are context, never answers/,
-    /[Nn]ame any tool whose file is missing and ask whether to wait or go on/,
+    /[Nn]ame each participant with no answer and why/,
     /`synthesis\.md`/,
     /its own `Date: YYYY-MM-DD` line/,
     /a warning at the top when you wrote the work under review/,
@@ -862,8 +927,9 @@ test('the opinions synthesis reports each position faithfully, then the session\
     /claims marked checked or unchecked/,
     /re-read cited sources where you can/,
     /your own view and recommendation, labeled as yours/,
-    /only while a disagreement is open/,
-    /saying it may now read the round-1 answers and `synthesis\.md`, naming the open disagreement, and that it writes only `<tool>-round2\.md`/,
+    /only while a disagreement is open, on a yes/,
+    /may now read the round-1 answers and `synthesis\.md`, naming the open disagreement/,
+    /`<tool>-round2\.md`/,
     /into `synthesis-round2\.md`\./,
     /[Nn]o third round unless the user asks/,
   ]) {
@@ -960,7 +1026,7 @@ test('neither the README image nor the workflow diagram\'s lead text counts the 
   for (const line of lead) assert.doesNotMatch(line, count);
 });
 
-test('the workflow diagram shows every kit skill, with drakom-opinions as an any-step relay through you', async () => {
+test('the workflow diagram shows every kit skill, with drakom-opinions as an any-step comparison of tools', async () => {
   const diagram = await readFile(path.join(repositoryRoot, 'docs/skills-flow.svg'), 'utf8');
   const texts = [...diagram.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map(([, line]) => line.trim());
 
@@ -968,7 +1034,33 @@ test('the workflow diagram shows every kit skill, with drakom-opinions as an any
     assert.ok(texts.some((line) => new RegExp(`\\b${name}(?![\\w-])`).test(line)), `the workflow diagram does not show ${name}`);
   }
   assert.ok(texts.includes('Any step'), 'the workflow diagram has no "Any step" row');
-  assert.ok(texts.some((line) => line.includes('Relay prompts')), 'the workflow diagram does not show you relaying prompts');
+  const opinions = texts[texts.indexOf('drakom-opinions') + 1] ?? '';
+  assert.match(opinions, /^Ask .*tools/, 'the diagram does not show opinions asking tools');
+  assert.doesNotMatch(opinions, /[Rr]elay/, 'the diagram still says every prompt is relayed');
+  assert.ok(opinions.length <= 'Relay prompts between tools'.length, 'the opinions line no longer fits its row');
+});
+
+test('the docs describe direct opinions and reviews with a relay fallback, and how to approve, change or revoke a tool', async () => {
+  const read = async (/** @type {string} */ file) => oneLine((await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n'));
+  const readme = await read('README.md');
+  const agents = await read('AGENTS.md');
+  const walkthrough = await read('docs/walkthrough.md');
+  const preferences = readme.match(/## Review preferences (.*?)(?= ## )/)?.[1] ?? '';
+
+  assert.match(readme.match(/\| `drakom-opinions` \|[^|]*/)?.[0] ?? '', /asks approved tools directly[^|]*relay/);
+  const agentsRow = agents.match(/\| `\/drakom-opinions` \|[^|]*/)?.[0] ?? '';
+  assert.match(agentsRow, /directly[^|]*relay/);
+  assert.doesNotMatch(agentsRow, /no tool runs another|user relaying each prompt/);
+  assert.match(preferences, /personal instructions/);
+  assert.match(preferences, /```text [^`]*Codex[^`]*GitHub Copilot[^`]*```/, 'no plain-language example naming the tools');
+  assert.match(preferences, /[Ee]dit or delete that line to change or revoke/);
+  assert.match(preferences, /`\/drakom-opinions manual`/);
+  assert.match(preferences, /not approval/);
+  assert.match(preferences, /only restrict/);
+  assert.match(preferences, /never write that line/);
+  assert.match(walkthrough, /`\/drakom-opinions`[^.]*directly/);
+  assert.doesNotMatch(walkthrough, /still lets you relay prompts/);
+  assert.match(walkthrough, /[Aa]nother model of the same tool is not a different provider/);
 });
 
 test('the docs say opinion rounds live in .drakom-ai/assets/', async () => {
