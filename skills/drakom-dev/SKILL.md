@@ -25,13 +25,16 @@ scope, or reporting each check as it ran.
    next pull request. Identify requirements and exclusions from the plan or request.
    Pass both to any reviewer, including when there is no plan.
 2. When the work outgrows one pull request's purpose, stop and propose a split.
-3. For a behavior change, write one test, run it alone and see it fail for the right reason, then
+3. The user's request to build from a plan approves it. Before changing code, set its status line
+   to `**Status:** Active: <the piece in progress>` unless it already says Active, and change
+   nothing else in it. Ask before reopening a Done plan.
+4. For a behavior change, write one test, run it alone and see it fail for the right reason, then
    write the least code that passes it. Repeat.
-4. Change only what the scope needs. Leave unrelated changes, and other people's, alone.
-5. Run the verification commands. Never report a failing or skipped run as passing.
-6. Re-read the whole diff against the criteria and the review rules, fix what you find, and add
+5. Change only what the scope needs. Leave unrelated changes, and other people's, alone.
+6. Run the verification commands. Never report a failing or skipped run as passing.
+7. Re-read the whole diff against the criteria and the review rules, fix what you find, and add
    what the repo requires of a change.
-7. Report the changed files, each check and its result, what is left, and the part most worth a
+8. Report the changed files, each check and its result, what is left, and the part most worth a
    person's look.
 
 Don't commit or push unless the user or the repo's rules say to. When the checks pass, update the

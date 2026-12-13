@@ -80,6 +80,8 @@ risk and any mismatch. Put gaps up front. Skip the inventory and recap.
 - Important means broken behavior, lost data, a broken build, a false claim in shipped work,
   a missing requirement or understated risk. Give file and line, a concrete input, expected
   and actual behavior, and a fix. Group repeated examples. Omit guesses and style advice.
+- If a confirmed important finding recurs after a fix, suggest once a test, lint rule or project
+  rule that would catch it. It starts no round and is added only on a yes.
 - Mention a misleading PR description once with the correction. Never count editorial changes
   as fixes. Skip cosmetic template issues. List pre-existing bugs separately.
 - Under Optional suggestions give at most three concrete nits, one sentence each. Omit

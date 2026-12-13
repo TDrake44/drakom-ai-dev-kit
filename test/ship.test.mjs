@@ -7,6 +7,44 @@ import test from 'node:test';
 
 const source = new URL('../skills/drakom-ship/SKILL.md', import.meta.url);
 
+/**
+ * The paragraphs and list items of a text that match a pattern, each on one line.
+ * @param {string} text
+ * @param {RegExp} pattern
+ */
+function itemsWith(text, pattern) {
+  return text
+    .replaceAll('\r\n', '\n')
+    .split(/\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)/)
+    .map((item) => item.replace(/\s+/g, ' ').trim())
+    .filter((item) => pattern.test(item));
+}
+
+test('standalone ship marks the approved plan Active after preflight and before the first edit', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const start = text.split('## Start or resume')[1]?.split('## Build')[0] ?? '';
+  const activate = start.search(/`\*\*Status:\*\* Active: <[^>]+>`/);
+
+  assert.ok(activate >= 0, 'ship never marks the plan Active');
+  assert.ok(start.indexOf('git status') < activate, 'the plan turns Active before the preflight can stop the run');
+  const [item] = itemsWith(start, /Status:\*\* Active/);
+  for (const part of [/approves it/, /before the first edit/, /unless it already says Active/, /nothing else/, /reopening a Done plan/, /[Nn]ever create a plan/]) {
+    assert.match(item, part);
+  }
+  assert.doesNotMatch(item, /drakom-/, 'ship sets the status itself, with or without sibling skills');
+});
+
+test('ship suggests one guard for a recurring important finding, without a round or an unasked edit', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const items = itemsWith(text, /recur/i);
+
+  assert.equal(items.length, 1, 'state the recurrence rule once');
+  for (const part of [/confirmed important finding/, /round or GitHub attempt/, /test, lint rule or project rule/, /once/, /starts no round/, /only on a yes/]) {
+    assert.match(items[0], part);
+  }
+  assert.ok(text.indexOf(items[0].slice(0, 20)) < text.indexOf('## Publish'), 'the rule sits with build and review');
+});
+
 test('ship limits authority to one explicit request, with no dependency on sibling installs', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   for (const rule of [
@@ -59,8 +97,9 @@ test('local review and GitHub repairs have independent limits that survive resum
 });
 
 test('the kit requires separate authorization for PR follow-up and treats drafts as pending', async () => {
-  const agents = await readFile(new URL('../AGENTS.md', import.meta.url), 'utf8');
-  const policy = agents.split('**After Opening a Pull Request**')[1]?.split('* **Runtime**')[0] ?? '';
+  const agents = (await readFile(new URL('../AGENTS.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+  const policy = agents.split(/\*\*After Opening a Pull Request\*\*/)[1]?.split(/\* \*\*Runtime\*\*/)[0] ?? '';
+  assert.ok(policy.length > 0, 'AGENTS.md has no "After Opening a Pull Request" policy');
   assert.match(policy, /drakom-pr.*stops.*link/i);
   assert.match(policy, /explicitly authorized/i);
   assert.match(policy, /three.*attempts.*when.*starts/i);
@@ -118,6 +157,17 @@ test('the walkthrough links accessible diagrams and uses the skill outcomes', as
       for (const surface of [guide, diagram, instructions]) assert.ok(surface.includes(decision), decision);
     }
   }
+});
+
+test('the walkthrough approves a plan by name, shows it turning Active and a guard for a repeated finding', async () => {
+  const guide = (await readFile(new URL('../docs/walkthrough.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+  const build = guide.match(/```text\n(\/drakom-dev [^\n]*)\n```/g)?.find((block) => block.includes('.drakom-ai/plans/'));
+
+  assert.ok(build, 'no /drakom-dev example that names a plan');
+  assert.ok(itemsWith(guide, /\bNext\b/).some((item) => /approve/.test(item)));
+  assert.ok(itemsWith(guide, /\bActive\b/).some((item) => /before it changes any code/.test(item)));
+  const [guard] = itemsWith(guide, /same kind of problem/);
+  for (const part of [/test, lint rule or project rule/, /unless you agree/, /review round/]) assert.match(guard ?? '', part);
 });
 
 test('the shipping diagram and walkthrough show both limits and the stop condition', async () => {

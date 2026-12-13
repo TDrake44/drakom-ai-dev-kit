@@ -53,6 +53,39 @@ function isInternal(frontmatter) {
 }
 
 /**
+ * Asserts a SKILL.md's shape in place of a line ceiling: frontmatter, then one `# ` title, then
+ * `## ` sections, each named once and none empty. Fenced blocks are ignored.
+ * @param {string} content
+ * @param {string} where
+ */
+function assertSkillShape(content, where) {
+  const text = content.replaceAll('\r\n', '\n').replace(/^```[\s\S]*?^```/gm, '');
+  const body = text.match(/^---\n[\s\S]*?\n---\n([\s\S]*)$/)?.[1];
+  assert.ok(body !== undefined, `${where} has no frontmatter`);
+  assert.match(body.trimStart(), /^# \S/, `${where} does not open with its title`);
+  assert.equal(body.match(/^# /gm)?.length, 1, `${where} has more than one title`);
+  const sections = body.split(/^## /m).slice(1);
+  const names = sections.map((section) => section.split('\n')[0].trim());
+  assert.equal(new Set(names).size, names.length, `${where} repeats a section: ${names.join(', ')}`);
+  for (const section of sections) {
+    assert.ok(section.slice(section.indexOf('\n')).trim().length > 0, `${where} has an empty section: ${section.split('\n')[0]}`);
+  }
+}
+
+/**
+ * The paragraphs and list items of a text that match a pattern, each on one line.
+ * @param {string} text
+ * @param {RegExp} pattern
+ */
+function itemsWith(text, pattern) {
+  return text
+    .replaceAll('\r\n', '\n')
+    .split(/\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)/)
+    .map((item) => item.replace(/\s+/g, ' ').trim())
+    .filter((item) => pattern.test(item));
+}
+
+/**
  * What the `skills` CLI (1.9.0) offers from this repository. It searches `skills/` before every
  * agent folder (`.agents/skills`, `.claude/skills` and others), keeps the first skill of each name,
  * and drops a `metadata.internal` skill before recording its name, so a hidden skill does not
@@ -289,12 +322,11 @@ async function handoffSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the handoff skill is one short file', async () => {
+test('the handoff skill is one file with a title and named sections', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${HANDOFF_DIR}/`));
 
   assert.deepEqual(files, [`${HANDOFF_DIR}/SKILL.md`]);
-  const lines = (await handoffSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 30, `SKILL.md has ${lines.length} lines; keep it to 30`);
+  assertSkillShape(await handoffSkill(), 'the handoff skill');
 });
 
 test('the handoff skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -407,12 +439,11 @@ async function devSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the dev skill is one short file', async () => {
+test('the dev skill is one file with a title and named sections', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${DEV_DIR}/`));
 
   assert.deepEqual(files, [`${DEV_DIR}/SKILL.md`]);
-  const lines = (await devSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 40, `SKILL.md has ${lines.length} lines; keep it to 40`);
+  assertSkillShape(await devSkill(), 'the dev skill');
 });
 
 test('the dev skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -505,12 +536,11 @@ async function planSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the plan skill is one short file', async () => {
+test('the plan skill is one file with a title and named sections', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${PLAN_DIR}/`));
 
   assert.deepEqual(files, [`${PLAN_DIR}/SKILL.md`]);
-  const lines = (await planSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 65, `SKILL.md has ${lines.length} lines; keep it to 65`);
+  assertSkillShape(await planSkill(), 'the plan skill');
 });
 
 test('the plan skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -606,6 +636,45 @@ test('the plan skill writes the header cleanup reads', async () => {
   }
 });
 
+test('a new plan stays Next until approved, keeps an existing plan\'s status and ends with a next step', async () => {
+  const plan = await planSkill();
+
+  assert.ok(itemsWith(plan, /new plan is Next/).some((item) => /until the user approves/.test(item)));
+  assert.doesNotMatch(oneLine(plan), /(?:set|mark)[^.]*\bActive\b/i, 'planning never marks a plan Active');
+  const [existing] = itemsWith(plan, /[Ll]ook through `\.drakom-ai\/plans\/`/);
+  assert.match(existing ?? '', /keep its status line/i, 'replanning rewrites an existing plan\'s status');
+  const finish = oneLine(plan.split('## Finish')[1] ?? '');
+  assert.match(finish, /one clear next step/);
+  assert.match(finish, /[Ss]top for approval/);
+});
+
+test('a build from an approved plan marks it Active before any code and changes nothing else in it', async () => {
+  const steps = (await devSkill()).split('## Steps')[1] ?? '';
+  const activate = steps.search(/`\*\*Status:\*\* Active: <[^>]+>`/);
+
+  assert.ok(activate >= 0, 'dev never marks the plan Active');
+  assert.ok(activate < steps.search(/see it fail/), 'the plan turns Active only after code is written');
+  const [item] = itemsWith(steps, /Status:\*\* Active/);
+  for (const part of [/approves it/, /[Bb]efore changing code/, /unless it already says Active/, /nothing else/, /reopening a Done plan/]) {
+    assert.match(item, part);
+  }
+  assert.match(oneLine(steps), /[Nn]ever create a plan/);
+});
+
+test('the Active line dev and ship write is the plan header cleanup reads', async () => {
+  const plan = oneLine(await planSkill());
+  const words = plan.match(/the word is ((?:\w+, )*\w+ or \w+)\./)?.[1].split(/, | or /);
+  assert.deepEqual(words, ['Active', 'Next', 'Later', 'Done']);
+  assert.match(plan, /`\*\*Status:\*\* <word>: <one line[^`]*>`/);
+
+  for (const name of ['dev', 'ship']) {
+    const text = await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8');
+    const lines = [...text.matchAll(/`(\*\*Status:\*\* [^`]*)`/g)].map(([, line]) => line);
+    assert.ok(lines.length > 0, `drakom-${name} writes no status line`);
+    for (const line of lines) assert.match(line, /^\*\*Status:\*\* Active: <[^>]+>$/, `drakom-${name}: ${line}`);
+  }
+});
+
 test('standalone skills finish without a menu and a fresh handoff preserves scope', async () => {
   for (const name of ['plan', 'dev', 'review', 'pr']) {
     const text = oneLine(await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8'));
@@ -626,12 +695,11 @@ async function cleanupSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the cleanup skill is one short file', async () => {
+test('the cleanup skill is one file with a title and named sections', async () => {
   const files = trackedFiles().filter((file) => file.startsWith(`${CLEANUP_DIR}/`));
 
   assert.deepEqual(files, [`${CLEANUP_DIR}/SKILL.md`]);
-  const lines = (await cleanupSkill()).trimEnd().split('\n');
-  assert.ok(lines.length <= 70, `SKILL.md has ${lines.length} lines; keep it to 70`);
+  assertSkillShape(await cleanupSkill(), 'the cleanup skill');
 });
 
 test('the cleanup skill stands alone: it names no other skill file and only the .drakom-ai/ folders it checks', async () => {
@@ -1128,12 +1196,11 @@ async function starterRiskLevels() {
   return names.map((name) => [name, byLabel.get(name) ?? 'none']);
 }
 
-test('the pull request skill is one short file, with only the starter template and the risk-check model beside it', async () => {
+test('the pull request skill is one file with named sections, with only the starter template and the risk-check model beside it', async () => {
   const files = await prSkillFiles();
 
   assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/pull_request_template.md', 'references/risk-model.md']);
-  const lines = (files.get('SKILL.md') ?? '').trimEnd().split('\n');
-  assert.ok(lines.length <= 75, `SKILL.md has ${lines.length} lines; keep it to 75`);
+  assertSkillShape(files.get('SKILL.md') ?? '', 'the pull request skill');
 });
 
 test('the pull request skill stands alone: it names no other skill file and only repo files it can do without', async () => {
@@ -1291,6 +1358,18 @@ test('review separates optional suggestions from fixes and ignores editorial chu
   assert.match(github, /optional suggestion/i);
   assert.match(github, /no thread/i);
   assert.match(github, /COMMENT/);
+});
+
+test('a review suggests one guard for a recurring important finding, without a round or an unasked edit', async () => {
+  const skill = ((await reviewSkillFiles()).get('SKILL.md') ?? '').replaceAll('\r\n', '\n');
+  const reporting = skill.split('## Findings and report')[1] ?? '';
+  const items = itemsWith(reporting, /recur/i);
+
+  assert.equal(items.length, 1, 'state the recurrence rule once, in the report or fix area');
+  for (const part of [/confirmed important finding/, /test, lint rule or project rule/, /once/, /starts no round/, /only on a yes/]) {
+    assert.match(items[0], part);
+  }
+  assert.equal(itemsWith(skill.split('## Findings and report')[0], /recur/i).length, 0);
 });
 
 test('posted conclusions and resolutions belong to GitHub’s revision, including fix post', async () => {

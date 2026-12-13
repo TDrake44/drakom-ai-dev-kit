@@ -21,7 +21,15 @@ Claude Code, Antigravity and GitHub Copilot. In Codex, use `$` instead.
 The agent checks the project and recommends answers to the decisions it needs from you.
 For example, should the choice last across launches? Suppose you decide on a per-launch
 option. A settings screen and saved preferences can wait. The agent writes the plan locally
-and stops. Use `quick` if you'd prefer a draft with stated assumptions.
+and stops with the next step. Use `quick` if you'd prefer a draft with stated assumptions.
+
+The plan stays Next until you approve it. To approve it, name it in your build request.
+
+```text
+/drakom-dev Build the first piece of .drakom-ai/plans/skip-startup.md.
+```
+
+The agent marks the plan Active before it changes any code. It leaves your other plans alone.
 
 **If you already know the answer**, start here instead.
 
@@ -72,6 +80,11 @@ A typical summary after the fix might read like this.
 >
 > **Optional suggestion** · `startup.test.js:6` could name the input in the test title.
 
+Suppose the follow-up finds the same kind of problem again, with `"0"` now skipping the
+animation. The report then suggests one test, lint rule or project rule to catch it, such as
+a test that tries several non-Boolean values. Nothing is added unless you agree, and the
+suggestion never adds a review round.
+
 The full report includes which version was checked, by whom, the risk and the checks.
 **Needs a closer look** means there's a gap, such as a test that couldn't run.
 A recommendation never supplies a required GitHub approval.
@@ -109,9 +122,9 @@ Leave settings and persistence alone.
 ![Shipping verifies a work branch, follows checks and brings the merge decision back to you](ship-flow.svg)
 
 The agent can use a plan you've approved or work directly from the request. It
-checks for an existing branch and PR, builds, tests, gets a fresh review and
-follows the published change. It respects draft requirements and stops for
-material decisions. Tool permissions and branch protections still apply.
+marks the plan Active before building. It checks for an existing branch and PR,
+builds, tests, gets a fresh review and follows the published change. It respects
+draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 
 ### Two separate limits
 
