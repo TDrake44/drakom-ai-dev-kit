@@ -19,6 +19,12 @@ description: Build one pull request's worth of work from a plan or a request, te
 Lines in `.drakom-ai/rules/dev.md` add to these steps and cannot remove the failing test first, the
 scope, or reporting each check as it ran.
 
+Write to a plan only when no part of its path below the root is a symlink. In a Git repository,
+run from its root: `git check-ignore -q --no-index <plan>` must succeed, and `git ls-files <plan>`
+must print nothing unless the user explicitly allows editing that tracked plan. This holds even for
+a status line or a pull request link. When a check fails, leave the plan and every ignore file
+unchanged and say why.
+
 ## Steps
 
 1. Start from the plan in `.drakom-ai/plans/` for this work, when there is one, and build only its
@@ -38,5 +44,6 @@ scope, or reporting each check as it ran.
    person's look.
 
 Don't commit or push unless the user or the repo's rules say to. When the checks pass, update the
-plan's status line, if there is a plan. Never create a plan. Stop after the build unless
-the user already authorized further work. Respect the limits of that authorization.
+plan's status line, if there is a plan. Keep the status word Active while work or review remains,
+and write no status word but Active, Next, Later or Done. Never create a plan. Stop after the build
+unless the user already authorized further work. Respect the limits of that authorization.

@@ -21,7 +21,9 @@ it, when installed, on a yes; without it, say so and clean up nothing.
   `.drakom-ai/plans/` and `.drakom-ai/specs/` by folder, since search tools skip ignored files.
 - **Topic rules:** those that `.drakom-ai/rules/README.md`, `AGENTS.md` or `CLAUDE.md` route to.
   The six extension files in `references/rules-README.md` need no route. With none, there are none.
-- **The repo's own skills:** `.agents/skills/` and `.claude/skills/`; with neither, none.
+- **The repo's own skills:** each `SKILL.md` below the root, in whatever folder an agent reads, such
+  as `.agents/skills/` or `.claude/skills/`. Search ignored folders too, but not dependency folders.
+  With none, there are none.
 - **Root:** what `git rev-parse --show-toplevel` prints from the folder the user opened; outside Git,
   that folder. A repository nested below the root is a separate project: leave it out.
 
@@ -32,6 +34,9 @@ Name the state in the preview and propose only what it supports.
 - **Empty folder without Git:** a planning workspace, just `.drakom-ai/.gitignore`, so plans can be
   written before a stack is chosen. Say that outside Git the ignore file hides nothing: plans and
   assets are plain files that backups, shared folders and copies include until Git starts here.
+  Keep its preview to a few plain lines. Say the folder is empty and propose that one optional path
+  with its reason. Say rules, entry points and a template wait until there is code. Then give the
+  Git warning and ask to apply or decline.
 - **Inside an enclosing repository,** when the root is above the opened folder: show both paths and
   write nothing until the user confirms the root is this project; else offer `git init` in the
   opened folder, or stop.
@@ -105,7 +110,8 @@ Offer `git init` only as its own question, never inside another approval.
      both, rename theirs or remove theirs for the user to settle; rules that disagree; and anything
      the checks in "Setting up `.drakom-ai/`" would stop on. Change none.
    - End by asking the user to apply all, apply chosen numbers, customize any, or decline all. Ask
-     only what the repository cannot answer.
+     only what the repository cannot answer. Leave out any part or opt-in with nothing in it.
+     Offer nothing the user already declined in this session.
 4. **Apply and verify** only the chosen proposals and the needs the preview named for them; show a
    customized proposal again before applying it. Declining all writes nothing and records no
    preference. Before each write, read its target again: if it changed since the preview, skip it,

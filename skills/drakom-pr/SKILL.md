@@ -54,6 +54,8 @@ alone, the word count, the questions before pushing or the hands-off rule.
    `.drakom-ai/rules/pr.md` asks for a draft.
 7. **Plan.** If a plan in `.drakom-ai/plans/` is for this work, add `**Pull request:** <url>` as its
    own paragraph after the header and any such line already there, and update the status line.
+   Keep the status word Active while work or review remains, and write no status word but
+   Active, Next, Later or Done.
 
 ## Hands off
 

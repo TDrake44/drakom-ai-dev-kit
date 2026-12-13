@@ -9,8 +9,8 @@ description: Turn a request, ticket or issue into a plan file before any code is
 
 - **Topic rules:** those that `.drakom-ai/rules/README.md`, `AGENTS.md` or `CLAUDE.md` route to for
   the paths the work touches. With none, plan from the code and its tests.
-- **Where plans go:** one file per piece of work in `.drakom-ai/plans/`, which Git ignores; in
-  `.drakom-ai/specs/`, which Git tracks, only when the user asks.
+- **Where plans go:** one file per piece of work in `.drakom-ai/plans/`, which Git ignores in a
+  repository; in `.drakom-ai/specs/`, which Git tracks, only when the user asks.
 
 Lines in `.drakom-ai/rules/plan.md` add to these steps and cannot remove the recommended answers,
 the header or the stop for approval.

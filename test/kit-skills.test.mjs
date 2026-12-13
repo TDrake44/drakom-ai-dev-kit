@@ -636,6 +636,13 @@ test('the plan skill writes the header cleanup reads', async () => {
   }
 });
 
+test('the plan skill says Git ignores plans only in a repository', async () => {
+  const plan = oneLine(await planSkill());
+
+  assert.match(plan, /`\.drakom-ai\/plans\/`, which Git ignores in a repository;/);
+  assert.doesNotMatch(plan, /which Git ignores;/);
+});
+
 test('a new plan stays Next until approved, keeps an existing plan\'s status and ends with a next step', async () => {
   const plan = await planSkill();
 
@@ -673,6 +680,62 @@ test('the Active line dev and ship write is the plan header cleanup reads', asyn
     assert.ok(lines.length > 0, `drakom-${name} writes no status line`);
     for (const line of lines) assert.match(line, /^\*\*Status:\*\* Active: <[^>]+>$/, `drakom-${name}: ${line}`);
   }
+});
+
+test('dev, ship and pr keep a plan Active while work or review remains and invent no status word', async () => {
+  for (const name of ['dev', 'ship', 'pr']) {
+    const text = oneLine(await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8'));
+    assert.match(text, /Keep the status word Active while work or review remains, and write no status word but Active, Next, Later or Done\./, `drakom-${name}`);
+  }
+});
+
+/** The plan-edit guard dev and ship share, on one line. */
+async function planGuards() {
+  return Promise.all(
+    ['dev', 'ship'].map(async (name) => {
+      const text = await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8');
+      const [item] = itemsWith(text, /no part of its path below the root is a symlink/);
+      assert.ok(item, `drakom-${name} has no plan-edit guard`);
+      return item.replace(/^- /, '');
+    }),
+  );
+}
+
+test('dev and ship carry the same plan-edit guard: no symlink, no tracked plan without a yes, no ignore edit', async () => {
+  const [dev, ship] = await planGuards();
+
+  assert.equal(ship, dev);
+  for (const part of [
+    /`git check-ignore -q --no-index <plan>` must succeed/,
+    /`git ls-files <plan>` must print nothing unless the user explicitly allows editing that tracked plan/,
+    /even for a status line or a pull request link/,
+    /leave the plan and every ignore file unchanged and say why/,
+  ]) {
+    assert.match(dev, part);
+  }
+  const shipSkill = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
+  assert.doesNotMatch(shipSkill, /safe to edit/, 'ship names a vague safety test instead of the guard');
+});
+
+test('the plan-edit guard passes an ignored plan, and catches a missing ignore and a tracked plan', async (t) => {
+  const [guard] = await planGuards();
+  const command = (/** @type {RegExp} */ pattern) => (guard.match(pattern)?.[1] ?? '').split(' ');
+  const check = command(/`git (check-ignore [^`]+)`/);
+  const shared = command(/`git (ls-files [^`]+)`/);
+  const { root, git } = await disposableGit(t, 'drakom-plan-guard-');
+  const plan = '.drakom-ai/plans/work.md';
+  const run = (/** @type {string[]} */ args) => git(root, ...args.map((arg) => (arg === '<plan>' ? plan : arg)));
+  await mkdir(path.join(root, '.drakom-ai', 'plans'), { recursive: true });
+  await writeFile(path.join(root, plan), '# Work\n');
+  assert.equal(git(root, 'init', '-q').status, 0);
+
+  assert.notEqual(run(check).status, 0, 'the check passes with no ignore file');
+  await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/\nassets/\n');
+  assert.equal(run(check).status, 0, 'the check fails on an ignored plan');
+  assert.equal(run(shared).stdout, '', 'an untracked plan looks shared');
+  assert.equal(git(root, 'add', '--force', plan).status, 0);
+  assert.equal(run(check).status, 0, 'check-ignore alone would pass a tracked plan');
+  assert.equal(run(shared).stdout, `${plan}\n`, 'the guard misses a tracked plan');
 });
 
 test('standalone skills finish without a menu and a fresh handoff preserves scope', async () => {
@@ -1584,6 +1647,7 @@ test('setup previews before any write, the ignore file, a plan and a scaffold in
   assert.match(preview, /each with its exact path, whether it creates the file or adds lines, and why/);
   assert.match(preview, /already in place is no proposal/);
   assert.match(preview, /apply all, apply chosen numbers, customize any, or decline all/);
+  assert.match(preview, /Leave out any part or opt-in with nothing in it\. Offer nothing the user already declined in this session\./);
 });
 
 test('setup applies only the chosen proposals and what they need, rechecks each target, and declining writes nothing', async () => {
@@ -1617,6 +1681,7 @@ test('setup names the project state and proposes only what it supports', async (
   for (const part of [
     /a planning workspace, just `\.drakom-ai\/\.gitignore`, so plans can be written before a stack is chosen/,
     /outside Git the ignore file hides nothing/,
+    /Keep its preview to a few plain lines\. Say the folder is empty and propose that one optional path with its reason\. Say rules, entry points and a template wait until there is code\./,
     /show both paths and write nothing until the user confirms the root is this project/,
     /not from history/,
     /running setup again once the stack/,
@@ -1712,6 +1777,11 @@ test('the setup skill reads repo facts in the kit\'s order, with a default for e
   assert.match(text, /never user-level settings without a yes/);
   assert.match(text, /[Ll]ist `\.drakom-ai\/plans\/` and `\.drakom-ai\/specs\/` by folder, since search tools skip ignored files/);
   assert.match(text, /\*\*Topic rules:\*\* those that `\.drakom-ai\/rules\/README\.md`, `AGENTS\.md` or `CLAUDE\.md` route to/);
+  assert.match(
+    text,
+    /\*\*The repo's own skills:\*\* each `SKILL\.md` below the root, in whatever folder an agent reads, such as `\.agents\/skills\/` or `\.claude\/skills\/`\. Search ignored folders too, but not dependency folders\./,
+    'setup finds project skills for any agent, not only two fixed folders',
+  );
   assert.match(text, /[Ww]ith none, there are none/);
 });
 
