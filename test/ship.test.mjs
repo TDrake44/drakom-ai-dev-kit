@@ -95,7 +95,11 @@ test('every published review round is posted once, before fixing, and retries ne
     /reuse a matching marked reply only from the signed-in account/i, /never resolve threads/i, /link/i,
   ]) assert.match(post, rule);
   const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
-  assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('Fix valid'), 'posting comes before fixing');
+  assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('fix valid'), 'posting comes before fixing');
+  assert.ok(rounds.indexOf('reply in its thread') < rounds.indexOf('push to the same PR'), 'replies go out before a push changes the head');
+  assert.match(rounds.replace(/\s+/g, ' '), /reply in its thread with evidence while the PR still matches the reviewed head/);
+  assert.match(post, /including the first and even on a draft/);
+  assert.match(post, /add `Round <n>` to the visible footer/i);
   assert.match(text.split('## Report once')[1], /Needs inspection.*missing required post/i);
   assert.doesNotMatch(text, /final verified published review|post only the final|one final/i);
 });

@@ -52,8 +52,8 @@ or thread. Never push.
 
 ## Only with `post`
 
-When shipping, the coordinator posts each verified published review with the template and
-inline comments below, before any fix. Replies to rejected findings follow the shipping rules.
+When shipping, the coordinator, or the named PR reviewer when the user asks it to, posts each
+verified published review with the template and inline comments below, before any fix. Replies to rejected findings follow the shipping rules.
 Never resolve threads while shipping. The resolution instructions below apply to standalone posts only.
 
 Post one `COMMENT` review after any fix rounds. Never use `APPROVE` or `REQUEST_CHANGES`.
