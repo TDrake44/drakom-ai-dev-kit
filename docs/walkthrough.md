@@ -5,8 +5,8 @@
 Imagine your app plays an animation at startup. You want callers to be able to skip it.
 Everyone who does nothing should see exactly what they see today.
 
-You can work through this change yourself or delegate it. The examples use Codex's `$`
-prefix. In a client with slash commands, use `/` instead.
+You can work through this change yourself or delegate it. The examples use `/` as in
+Claude Code, Antigravity and GitHub Copilot. In the OpenAI Codex CLI, use `$` instead.
 
 ![Choose individual skills or delegate a change through a reviewed PR](skills-flow.svg)
 
@@ -15,7 +15,7 @@ prefix. In a client with slash commands, use `/` instead.
 **If the decision is still open**, start with a plan.
 
 ```text
-$drakom-plan Should the startup animation be optional? Keep existing behavior by default.
+/drakom-plan Should the startup animation be optional? Keep existing behavior by default.
 ```
 
 The agent checks the project and recommends answers to the decisions it needs from you.
@@ -26,7 +26,7 @@ and stops. Use `quick` if you'd prefer a draft with stated assumptions.
 **If you already know the answer**, start here instead.
 
 ```text
-$drakom-dev Let callers skip the animation with skipStartup: true.
+/drakom-dev Let callers skip the animation with skipStartup: true.
 Keep the current default. Leave settings and persistence alone.
 ```
 
@@ -37,7 +37,7 @@ Use `drakom-handoff` to carry the decisions and remaining work to a fresh sessio
 ## Get a review you can act on
 
 ```text
-$drakom-review Check this branch. Only an explicit true should skip the animation.
+/drakom-review Check this branch. Only an explicit true should skip the animation.
 ```
 
 The reviewer checks the whole change in chat, even if another tool already reviewed
@@ -56,7 +56,7 @@ Suppose the change accepts any truthy value. Here's an example of the part you'd
 After fixing it, ask for a follow-up.
 
 ```text
-$drakom-review continue from your previous review in this chat.
+/drakom-review continue from your previous review in this chat.
 ```
 
 You can also supply a link to a specific posted Drakom review. The reviewer checks
@@ -101,7 +101,7 @@ Use this **instead of** walking through the steps above when you're comfortable
 authorizing commits, pushes and a GitHub PR for this change.
 
 ```text
-$drakom-ship Add skipStartup: true as a per-launch option. Preserve the default.
+/drakom-ship Add skipStartup: true as a per-launch option. Preserve the default.
 Leave settings and persistence alone.
 ```
 

@@ -21,11 +21,10 @@ npx skills add TDrake44/drakom-ai-dev-kit -g
 **Trying this branch before it merges?** From this checkout use `npx skills add ./ -g`
 instead. The GitHub command installs the default branch.
 
-Try a review on a branch with changes. In Codex use the first prompt. In clients
-with slash commands such as Claude Code, use the second.
+Try a review on a branch with changes. Use `/` in Claude Code, Antigravity
+or GitHub Copilot. In the OpenAI Codex CLI, use `$` instead.
 
 ```text
-$drakom-review Check this branch for regressions.
 /drakom-review Check this branch for regressions.
 ```
 
