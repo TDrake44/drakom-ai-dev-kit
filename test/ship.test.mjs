@@ -92,7 +92,7 @@ test('every published review round is posted once, before fixing, and retries ne
     /later round on unchanged commits has a new round number and gets its own post/i,
     /stale.*do not repost/i, /never trust a marker alone/i,
     /reply once in each rejected finding's thread with the evidence/i, /reply round=<n>/,
-    /reuse a matching marked reply/i, /never resolve threads/i, /link/i,
+    /reuse a matching marked reply only from the signed-in account/i, /never resolve threads/i, /link/i,
   ]) assert.match(post, rule);
   const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
   assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('Fix valid'), 'posting comes before fixing');
@@ -159,7 +159,7 @@ test('ship requires a published review on open, resume and every repair push, wi
   assert.match(report, /resume without a push.*full published review.*missing local review record/i);
   assert.match(report, /missing local review record.*alone does not block readiness/i);
   assert.match(report, /Needs inspection.*other missing required evidence/i);
-  assert.match(report, /never.*replace.*local review before a push/i);
+  assert.match(report, /never.*replace.*local review before the first push/i);
 });
 
 test('the selected PR reviewer must cover the published description even when only the body changes', async () => {
@@ -174,7 +174,7 @@ test('the selected PR reviewer must cover the published description even when on
       /claim.*checked.*even when clear/i, /empty description/i,
     ]) assert.match(brief ?? '', rule);
   }
-  assert.match(ship.replace(/\s+/g, ' '), /description changes.*same commits.*fresh review/i);
+  assert.match(ship.replace(/\s+/g, ' '), /description changes at the same commits, the next round reviews the updated PR/i);
 });
 
 test('each phase allows three review rounds, round three allows no fix, and counts survive resuming', async () => {
@@ -208,6 +208,8 @@ test('the kit requires separate authorization for PR follow-up and treats drafts
   assert.match(policy, /three published review rounds/i);
   assert.match(policy, /no local reviewer once the PR exists/i);
   assert.match(policy, /after round three/i);
+  assert.match(policy, /rejected finding the next reviewer upholds/i);
+  assert.doesNotMatch(policy, /a disputed finding/i);
   assert.doesNotMatch(policy, /one final|keep earlier rounds private|repair attempts|never approve, reply/i);
   assert.match(policy, /draft.*Needs inspection/i);
 });
@@ -282,7 +284,9 @@ test('the Git sandbox ignores a caller repo and config passed down through Git v
 
 test('ship distinguishes withheld publication, a moving base and missing evidence on a PR', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  assert.match(text, /base moves.*full review.*counts no round/i);
+  assert.match(text, /base moves.*full review.*counts a round like any other/i);
+  assert.doesNotMatch(text, /counts no round|[Ss]top for disputes/);
+  assert.match(text, /reject.*evidence.*[Ss]top when it upholds a rejected finding/);
   assert.match(text, /Blocked.{0,280}cannot publish/i);
   assert.match(text, /Needs inspection.{0,120}published/i);
   assert.match(text, /initial failure.*counts/i);
