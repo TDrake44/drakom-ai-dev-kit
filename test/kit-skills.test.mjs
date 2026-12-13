@@ -1593,10 +1593,34 @@ test('review separates optional suggestions from fixes and ignores editorial chu
   ]) assert.match(skill, rule);
   assert.match(skill, /clean review.*two lines/i);
   assert.match(skill, /evidence.*once/i);
-  assert.doesNotMatch(github, /No open issues|description fixes|shields\.io|N resolved since last review/i);
+  assert.doesNotMatch(github, /No open issues|description fixes|N resolved since last review/i);
   assert.match(github, /optional suggestion/i);
   assert.match(github, /no thread/i);
   assert.match(github, /COMMENT/);
+});
+
+test('GitHub reviews keep the visual hierarchy even when the chat report is short', async () => {
+  const files = await reviewSkillFiles();
+  const skill = oneLine(files.get('SKILL.md') ?? '');
+  const github = (files.get('references/github-review.md') ?? '').replaceAll('\r\n', '\n');
+  const template = github.split('```markdown\n')[1]?.split('\n```')[0] ?? '';
+
+  assert.match(skill, /clean review in chat.*two lines/i);
+  assert.doesNotMatch(github, /same short report as in chat/i);
+  assert.match(template, /^### 🟡 Changes recommended\n/);
+  assert.match(github, /🟢 Approval recommended/);
+  assert.match(github, /🔵 Needs a closer look/);
+  const sections = [...template.matchAll(/<details( open)?>\n<summary>(.+)<\/summary>\n\n([\s\S]*?)\n\n<\/details>/g)];
+  assert.deepEqual(sections.map(([, open]) => Boolean(open)), [true, false, false, false, false]);
+  assert.match(sections[0][2], /important/i);
+  assert.match(sections[0][3], /!\[Important\]\(https:\/\/img\.shields\.io\/badge\/Important-orange/);
+  assert.match(sections[1][2], /optional suggestion/i);
+  assert.match(sections[1][3], /!\[Nit\]\(https:\/\/img\.shields\.io\/badge\/Nit-blue/);
+  assert.match(sections[2][2], /important.*resolved/i);
+  assert.match(sections[3][2], /What changed/);
+  assert.match(sections[4][2], /Checks/);
+  assert.match(oneLine(github), /open.*Checks.*failed or missing/i);
+  assert.match(template, /\n---\n<sub>.*drakom-review.*\[.*\]\(.*\).*\[.*\]\(.*\).*<\/sub>\n<!-- drakom-review head=<head> base=<base> -->$/);
 });
 
 test('a review suggests one guard for a recurring important finding, without a round or an unasked edit', async () => {

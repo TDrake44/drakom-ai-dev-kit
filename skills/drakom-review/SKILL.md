@@ -76,7 +76,8 @@ Lead with one recommendation and why. Only a confirmed important problem introdu
 change warrants `Changes recommended`. Use `Needs a closer look` for missing checks, uncertain
 coverage or independence, or a human decision. Otherwise use `Approval recommended`.
 A recommendation never grants approval. Give evidence once. Name checks and results, coverage, reviewer,
-risk and any mismatch. Put gaps up front. Skip the inventory and recap.
+risk and any mismatch. Put gaps up front. In chat, skip the inventory and recap.
+For every `post`, use the GitHub template in `references/github-review.md`, even on a clean review.
 
 - Important means broken behavior, lost data, a broken build, a false claim in shipped work,
   a missing requirement or understated risk. Give file and line, a concrete input, expected
@@ -87,7 +88,7 @@ risk and any mismatch. Put gaps up front. Skip the inventory and recap.
   as fixes. Skip cosmetic template issues. List pre-existing bugs separately.
 - Under Optional suggestions give at most three concrete nits, one sentence each. Omit
   speculative inputs and empty sections.
-- For a clean review, use two lines with actual evidence.
+- For a clean review in chat, use two lines with actual evidence.
   **Approval recommended.** Trimming preserves internal spaces. Tests passed.
   Full or follow-up · base…head · local edits · reviewer and independence · risk labels, level and assessor
 

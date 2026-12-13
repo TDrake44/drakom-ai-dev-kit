@@ -122,6 +122,11 @@ The full report includes which version was checked, by whom, the risk and the ch
 **Needs a closer look** means there's a gap, such as a test that couldn't run.
 A recommendation never supplies a required GitHub approval.
 
+On GitHub, the [review template](../skills/drakom-review/references/github-review.md#github-review-template)
+keeps important findings open and groups optional suggestions and resolved findings
+separately. Expand **What changed** or **Checks** for the evidence. Failed or missing
+checks open automatically. The footer links both commits.
+
 ### Choose what the agent can do
 
 | Request | What happens |

@@ -60,14 +60,6 @@ unverifiable content, stop writing, leave any pending review untouched and repor
 happened. Recheck the new target before drawing conclusions. On uncertain responses check for
 a successful write first so there is no duplicate. Never overwrite another draft.
 
-Use the same short report as in chat. Keep failed or missing checks visible. Put details in a
-collapsed block if long. Remove secrets from all output. End with the reviewed commits and
-this hidden marker, substituting full SHAs.
-
-```html
-<!-- drakom-review head=<head> base=<base> -->
-```
-
 - Give each new important finding on the diff one inline comment with the failure, reproduction
   and fix. Include a suggestion only for a checked replacement of exactly those lines.
   Link existing threads instead of duplicating them. A finding outside the diff goes in the
@@ -76,6 +68,83 @@ this hidden marker, substituting full SHAs.
   Verify the first comment belongs to the signed-in account and its `pull_request_review_id`
   matches a marked review, or that the author type is `Bot`. Never resolve a person's thread.
   Leave ambiguous ownership alone. Mention human threads that look fixed for their authors.
+
+### GitHub review template
+
+Use this layout for every post. Start with one heading, 🟡 Changes recommended,
+🔵 Needs a closer look or 🟢 Approval recommended, following the skill's decision rules.
+Give the reason and any gaps immediately below it. Remove secrets from all output.
+
+```markdown
+### 🟡 Changes recommended
+
+Passing the string `"false"` still skips the startup animation.
+
+<details open>
+<summary><b>1 important finding</b></summary>
+
+- <sub><sub>![Important](https://img.shields.io/badge/Important-orange?style=flat)</sub></sub> [Only the Boolean true should skip startup](THREAD_URL) · `startup.js:2`
+
+</details>
+
+<details>
+<summary><b>1 optional suggestion</b></summary>
+
+- <sub><sub>![Nit](https://img.shields.io/badge/Nit-blue?style=flat)</sub></sub> `startup.test.js:6` · Name the input in the test title.
+
+</details>
+
+<details>
+<summary><b>1 important finding resolved</b></summary>
+
+- <sub><sub>![Important](https://img.shields.io/badge/Important-orange?style=flat)</sub></sub> [Preserve the default animation](PRIOR_THREAD_URL) · fixed in [`SHORT_SHA`](FIX_URL)
+
+</details>
+
+<details>
+<summary><b>What changed</b> · 2 files</summary>
+
+| File | Change |
+| --- | --- |
+| `startup.js` | Adds an option to skip the animation. |
+| `startup.test.js` | Checks the default and explicit Boolean values. |
+
+</details>
+
+<details>
+<summary><b>Checks</b> · 2/2 passed</summary>
+
+- ✅ `pnpm lint` · passed
+- ✅ `pnpm test` · 8 passed
+
+**Coverage** · Both files reviewed on GitHub. No local edits included.
+
+**Risk** · Medium · other code · matches the PR · assessed blind by ASSESSOR.
+
+**Reviewer** · Independent session with no author history.
+
+</details>
+
+---
+<sub>`/drakom-review` · Follow-up · REVIEWER · [`SHORT_BASE`](BASE_URL)…[`SHORT_HEAD`](HEAD_URL)</sub>
+<!-- drakom-review head=<head> base=<base> -->
+```
+
+- Replace all examples with verified facts. Keep the badges and blank lines inside the
+  blocks. Use the Important badge on inline findings too. Omit empty finding sections.
+  Count only confirmed important findings as open or resolved. Link real threads and
+  verified fixes where available. Without a thread, give the finding in the summary.
+- Keep optional suggestions separate. Put pre-existing bugs and explicit declines with
+  reasons in separate collapsed sections when present. Give a material description
+  correction once, outside the counts. An understated risk remains an important finding.
+- Keep **What changed** short. Group related paths for large diffs. For a follow-up,
+  describe only the delta and say when the revision is unchanged.
+- Open **Checks** with `<details open>` for failed or missing checks. Use ❌ for failures
+  and ⚠️ for gaps. Include actual coverage, risk labels, level, assessor, any mismatch,
+  reviewer independence, inherited context and fallback. Mark unknowns explicitly.
+- Even a clean post keeps the heading, reason, change summary, checks and footer.
+  Give Full or Follow-up and reviewer model and effort in the footer. Link both short
+  SHAs to the reviewed commits. End with the hidden marker using full head and base SHAs.
 
 ## Commands
 
