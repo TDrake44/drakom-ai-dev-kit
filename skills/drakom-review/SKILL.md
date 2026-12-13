@@ -75,8 +75,8 @@ A recommendation never grants approval. Keep the rest short.
   and actual behavior, and a fix. Group repeated examples. Omit guesses and style advice.
 - Mention a misleading PR description once with the correction. Never count editorial changes
   as fixes. Skip cosmetic template issues. List pre-existing bugs separately.
-- Keep at most three useful nits under Optional suggestions, one sentence each. Skip empty
-  sections. When clean, the recommendation and evidence suffice.
+- Under Optional suggestions give at most three concrete nits, one sentence each. Omit
+  speculative inputs and empty sections. When clean, give just the recommendation and evidence.
 - Include the goal, full or follow-up scope, base/head, local edits, omissions, reviewer and
   independence, risk level and labels versus stated risk, blind assessment details from
   `references/risk-model.md` and each check's result. Put gaps where a reader will see them.

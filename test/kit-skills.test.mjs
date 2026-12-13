@@ -20,6 +20,7 @@ const OFFERED_SKILLS = [
   'drakom-pr',
   'drakom-review',
   'drakom-setup',
+  'drakom-ship',
 ];
 
 /** Files Git tracks, which is what an install from GitHub sees. */
@@ -338,7 +339,7 @@ test('the handoff skill prints a prompt to copy, points to what is written down 
 });
 
 /** Every kit skill the workflow plans, including those not yet shipped. Longest names first. */
-const KIT_SKILL_NAME = /\bdrakom-(?:opinions|cleanup|handoff|review|setup|plan|dev|pr)(?![\w-])/g;
+const KIT_SKILL_NAME = /\bdrakom-(?:opinions|cleanup|handoff|review|setup|ship|plan|dev|pr)(?![\w-])/g;
 
 /** Consumer docs that setup copies into a repo. They describe the kit skills; they offer none. */
 const CONSUMER_DOCS = ['skills/drakom-setup/references/rules-README.md', 'skills/drakom-setup/references/specs-README.md'];
@@ -952,7 +953,7 @@ test('the workflow diagram shows every kit skill, with drakom-opinions as an any
     assert.ok(texts.some((line) => new RegExp(`\\b${name}(?![\\w-])`).test(line)), `the workflow diagram does not show ${name}`);
   }
   assert.ok(texts.includes('Any step'), 'the workflow diagram has no "Any step" row');
-  assert.ok(texts.includes('Relay prompts'), 'the workflow diagram does not show you relaying prompts');
+  assert.ok(texts.some((line) => line.includes('Relay prompts')), 'the workflow diagram does not show you relaying prompts');
 });
 
 test('the docs say opinion rounds live in .drakom-ai/assets/', async () => {
@@ -1174,7 +1175,7 @@ test('review separates optional suggestions from fixes and ignores editorial chu
   const github = oneLine(files.get('references/github-review.md') ?? '');
   for (const rule of [
     /only.*important.*Changes recommended/i, /optional suggestion/i,
-    /pre-existing/i, /understated risk/i, /misleading/i, /never.*editorial/i,
+    /pre-existing/i, /speculative/i, /understated risk/i, /misleading/i, /never.*editorial/i,
     /never.*push/i, /never.*merge/i, /three rounds/i, /scope.*decision/i,
   ]) assert.match(skill, rule);
   assert.doesNotMatch(github, /No open issues|description fixes|shields\.io|N resolved since last review/i);
