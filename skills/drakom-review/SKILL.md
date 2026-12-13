@@ -67,6 +67,10 @@ those settings give. Check availability without a paid call. Never run provider 
 project content. Another model of the same tool is not a different provider.
 
 Give the reviewer only the goal, requirements, exclusions, rules, risk result, target and scope.
+A PR target includes the verified repository and PR number, published diff and description.
+Give a PR-only reviewer access only to published material, isolating it from unpublished work.
+Have the reviewer confirm the diff and exact description snapshot inspected, for example by
+identifying the supplied body digest. Missing evidence means the review is incomplete.
 Only for a follow-up include prior findings and decisions. Require evidence of the revision and
 files actually read. Reject unverifiable results. The reviewer never edits, posts or delegates.
 Disclose the reviewer, fallback, inherited context and independence. Mark missing model

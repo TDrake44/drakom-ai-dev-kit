@@ -106,6 +106,19 @@ test('ship requires an independent published review even without CI or a bot, in
   assert.match(report, /Needs inspection.*missing published review.*Ready to merge.*published PR review/i);
 });
 
+test('the selected PR reviewer must cover the published description even when only the body changes', async () => {
+  const ship = await readFile(source, 'utf8');
+  const review = await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8');
+  for (const skill of [ship, review]) {
+    const [brief] = itemsWith(skill, /PR target includes/i);
+    for (const rule of [
+      /repository and PR number/, /published diff and description/, /unpublished work/,
+      /reviewer.*confirm.*description snapshot/, /missing evidence.*incomplete/i,
+    ]) assert.match(brief ?? '', rule);
+  }
+  assert.match(ship.replace(/\s+/g, ' '), /description changes.*same commits.*fresh review/i);
+});
+
 test('local review and GitHub repairs have independent limits that survive resuming', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const review = (await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
