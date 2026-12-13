@@ -30,46 +30,45 @@ alone, the word count, the questions before pushing or the hands-off rule.
    is the default branch unless the user names one. If a pull request is open for this branch, give
    its link in your reply and stop. On the default branch or with uncommitted changes, say what is
    needed, a branch or a commit named by the conventions, and do it on a yes.
-2. **Template.** Unless `.drakom-ai/rules/pr.md` already records an answer: with no template, offer
-   once to add the starter as `pull_request_template.md` in `.github/`; with a template that has no
-   visible heading or box for the risk, offer once to add only the starter's risk section to that
-   file: its comment from "Risk labels" on, at the top of the file's opening comment or as a new
-   opening comment, unless that comment already lists labels, and the `## Risk` block at the top,
-   after any opening comment. On a yes, write it; either way record the answer in
-   `.drakom-ai/rules/pr.md` as one line, `PR template offer: yes` or `PR template offer: no`, and
-   commit what you wrote, on its own, before the risk check. With no template and a no, the
-   description still follows the starter.
-3. **Risk, from the diff alone.** When this conversation, or the prompt that started it, holds a
-   risk result for the current head, use it and the model and effort that ran it. Otherwise, once
-   step 2's commit is made and before writing anything else, classify the diff on the model
-   `references/risk-model.md` picks, at the effort it gives. Give it the labels, the diff command
-   and the untracked paths; it reads nothing else and uses only those labels. The diff is the whole
-   change from the base to the head, step 2's commit included. One `path:line` per label; when
-   unsure, the higher level. Without subagents, classify it yourself first and say it was not blind.
-4. **Before pushing,** ask when the repo needs a review and none is known for the current head;
-   when an acceptance criterion of the plan or request is not met and nothing records why; and when
-   the diff passes about 1,000 changed lines with no reason given for not splitting it.
+2. **Template.** Use the existing template or the starter in memory. Never install or change
+   a template or record a preference while opening a PR.
+3. **Risk, from the diff alone.** Reuse a blind risk result and its model and effort only for
+   the same base and head with a clean tree at both checks. Otherwise, before drafting,
+   classify the diff on the model `references/risk-model.md` picks, at the effort it gives.
+   Give it the labels, the diff command and the untracked paths; it reads nothing else and
+   uses only those labels. Assess the whole diff. One `path:line` per label; when unsure, the
+   higher level. Without subagents, classify it yourself first and say it was not blind.
+4. **Before pushing,** ask when the repo needs a review and independent coverage is missing
+   for this base and head. Require a full review of a clean tree or a full review followed
+   by fresh reviewers checking every change and outstanding finding on the same base.
+   A risk result or self-review cannot establish coverage. Honor stricter policies.
+   Also ask when an acceptance criterion of the plan or request is not met and nothing records
+   why, or the diff passes about 1,000 changed lines with no reason given for not splitting it.
 5. **Description.** Follow the template, with the risk result, at the top, after any opening
    comment, when the template has no place for it; a `Not done: …, because …` line in Reviewer
    focus for each criterion left out; and the manual checks. Count its words outside comments
    against the budget its opening comment sets, else about 200, and cut to fit; a large change may
    run over, with Reviewer focus kept short. The title follows the commit conventions.
-6. **Open.** Push the branch and run `gh pr create`, ready for review unless
+6. **Open.** Recheck the target and clean tree before you push. If either changed, repeat
+   the affected checks. Confirm the intended remote and commits, then push the branch and run `gh pr create`, ready for review unless
    `.drakom-ai/rules/pr.md` asks for a draft.
-7. **Plan.** If a plan in `.drakom-ai/plans/` is for this work, add `**Pull request:** <url>` as its
-   own paragraph after the header and any such line already there, and update the status line.
+7. **Plan.** If a plan in `.drakom-ai/plans/` is for this work and passes the plan checks below,
+   add `**Pull request:** <url>` as its own paragraph after the header and any such line already
+   there, and update the status line. Keep the status word Active while work or review remains,
+   and write no status word but Active, Next, Later or Done. Never create a plan or an ignore file.
 
 ## Hands off
 
 Never merge, reply on the pull request, resolve its threads, comment on it or edit it once open.
-Give the link in your reply, not only in tool output. When the repo's rules say what follows an
-opened pull request, offer it, here or in a fresh session started from a `drakom-handoff` prompt,
-each when installed, and recommend one in a few words. Start nothing without a yes.
+Give the link in your reply, not only in tool output. Return control to the caller.
+Follow any separately authorized follow-up under its own permissions.
 
-## Setting up `.drakom-ai/`
+## Plan checks
 
-Before writing under `.drakom-ai/` at the repository root, create only what is missing and change
-nothing that exists: `.drakom-ai/.gitignore` holding the two lines `plans/` and `assets/`, and the
-folder the file goes in. In a Git repository, `git check-ignore -q --no-index .drakom-ai/plans/`
-must then succeed, run from the repository root; if it fails, stop and tell the user, and edit no
-ignore file.
+Write to a plan only when no part of its path below the root is a symlink. In a Git repository,
+run from its root: `git check-ignore -q --no-index <plan>` must succeed, and `git ls-files <plan>`
+must print nothing unless the user explicitly allows editing that tracked plan. This holds even for
+a status line or a pull request link. Run each check on its own, again on resume, and act only on
+its actual result; reading ignore patterns is no substitute, and that permission never excuses a
+check. If one is denied, unavailable or fails, or its result is unclear, leave the plan and every
+ignore file unchanged and say what is blocked.

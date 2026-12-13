@@ -1,6 +1,6 @@
 # AI Agents Context Hub
 
-**For: Claude Code, VS Code Copilot, GitHub Copilot CLI, Antigravity CLI, and OpenAI Codex CLI.**
+**For: Claude Code, GitHub Copilot, Antigravity CLI, and Codex.**
 
 This file serves as the **Primary Context Hub** for this repository.
 The authoritative standards and rules live in the **.drakom-ai/** directory.
@@ -20,20 +20,21 @@ Load only the rule files relevant to the active task, not all of them at session
 
 ## 2. Skill Suite
 
-Prefer invoking the standardized skills over ad-hoc prompting. Skills guarantee the appropriate rules and workflows are loaded:
+Prefer invoking the standardized skills over ad-hoc prompting. Each skill explains where to look for relevant rules.
 
 | Skill | Purpose |
 | :--- | :--- |
-| `/drakom-setup` | Set up, audit or revise the repo's `.drakom-ai/` context: `audit` reports on the existing rules; otherwise it creates the folders and offers what lives outside them. Installed at user level with `npx skills add` |
+| `/drakom-setup` | Set up, audit or revise the repo's `.drakom-ai/` context: `audit` reports on the existing rules; otherwise it previews what it found and each proposed path with its reason, and writes only the items you pick. Installed at user level with `npx skills add` |
 | `/drakom-plan` | Interview on the open decisions, with a recommended answer for each, then write a plan file in `.drakom-ai/plans/` and stop for approval before any code; `quick` skips the interview. Installed at user level with `npx skills add` |
 | `/drakom-dev` | Build one pull request's worth of work from a plan, test first, then verify, re-read the diff and report. Installed at user level with `npx skills add` |
-| `/drakom-review` | Review the branch diff against repo rules before opening a PR; `fix` runs up to three review and fix rounds, and `post` posts the report to the pull request as one review. Installed at user level with `npx skills add` |
+| `/drakom-review` | Review the whole change in chat. Use `continue` with an earlier review to check fixes, `fix` for up to three rounds and `post` for one GitHub review. |
+| `/drakom-ship` | Delegate one change through a reviewed PR. Allow up to three local reviews, then up to three GitHub repairs. Stop and rethink if important problems remain at either limit. Never merge. |
 | `/drakom-pr` | Open the pull request: a blind risk check, a description from the template within its word budget, and the link in the plan; never merges or replies. Installed at user level with `npx skills add` |
 | `/drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. Installed at user level with `npx skills add` |
-| `/drakom-opinions` | Ask several AI tools the same question, research topic, plan or change, with the user relaying each prompt, then synthesize their answers with its own recommendation; no tool runs another and no API keys. Installed at user level with `npx skills add` |
+| `/drakom-opinions` | Ask several AI tools the same question, research topic, plan or change, directly in fresh read-only sessions for tools the user approved, else through prompts the user relays, then synthesize their answers with its own recommendation. Installed at user level with `npx skills add` |
 | `/drakom-cleanup` | Report where the local plans stand and what to clean up: stale statuses, broken links, finished plans in one list with their opinion folders, and other opinion folders over 7 days old; changes, moves or deletes nothing without a yes, which can cover a list. Installed at user level with `npx skills add` |
 
-*Note: In Claude Code, Copilot, and Antigravity, invoke with `/`. In OpenAI Codex CLI, invoke with `$`.*
+*Note: In Claude Code, GitHub Copilot, and Antigravity, invoke with `/`. In Codex, invoke with `$`.*
 
 Keep this table and the Standards Index synchronized with the files that exist.
 
@@ -72,7 +73,12 @@ To run one test file: `node --test <file>`.
 * **Human Gates**: Agents may create a plan and keep its status, progress notes and handoff current. Changing an approved plan's scope, decisions or acceptance criteria, deleting a plan, creating new architecture, and posting PR comments require explicit human approval.
 * **Releases**: The kit is not published to npm. A release is a Git tag with GitHub Release notes, made with `gh release create vX.Y.Z --generate-notes`; add a short summary above the generated notes for a big release. Pull requests need no changeset or changelog entry.
 * **Pull Requests**: Write the description from `.github/pull_request_template.md`, including when a tool does not load it for you, aim for the word budget its opening comment sets, and for a large change follow its exception, counting the words before opening. Detail belongs in commits or the plan. Give each pull request one purpose that a reviewer can follow and that can merge on its own, and decide the split while planning. Over about 1,000 changed lines, split it or say why not under "Reviewer focus". Before opening one, run the `drakom-review` skill on the branch, fix its important findings, and note the review under "Evidence".
-* **After Opening a Pull Request**: Stay on it until it is ready for the user or a limit below is reached. Fix CI failures and the important findings of the automatic review on GitHub, then push; one review, fix and push is a round. Stop and tell the user, without pushing again, when a third round still has important findings (say the approach may need rethinking and list them), when a fix would change the scope or a decision the user made, when you believe a finding is wrong (give the reason), when the risk level rises to High, or when the same CI failure happens twice. Do not fix bugs the change did not introduce; list them for the user. Never reply on the pull request, resolve its threads or merge it; the one exception is `drakom-review post` resolving its own and review bots' threads once it confirms the fix. When the checks are green and no important finding is open, tell the user it is ready.
+* **After Opening a Pull Request**
+  Standalone `drakom-pr` stops after returning the link.
+  Follow up only when explicitly authorized, including through `drakom-ship`.
+  * Follow [the shipping rules](skills/drakom-ship/SKILL.md#publish-and-follow-through) within that permission. Allow up to three GitHub repair attempts. Count each when the repair starts, even if verification prevents a push. Test and get a fresh review before each repair push.
+  * If important problems remain after attempt three, stop and list them for reconsideration. Stop sooner for a repeated check failure, increased risk, a disputed finding or a change to scope or a user decision. Explain why. Report unrelated bugs separately.
+  * For a draft, pending check or missing approval, report `Needs inspection` unless blocked. Only report `Ready to merge` when all merge requirements are met. Never merge or reply on a PR. Only `drakom-review post` may resolve confirmed fixes in its own or bot threads.
 * **Runtime**: Use Node.js >= 24 (declared in `.nvmrc`) for development and CI.
 * **Kit skills**: The `drakom-*` skills and their references live in `skills/`, the only copy, which `npx skills add TDrake44/drakom-ai-dev-kit` installs from. Keep no copies under `.agents/skills/` or `.claude/skills/`. To try a change before it merges, install it from this checkout with `npx skills add ./ -g --skill <name>`.
 

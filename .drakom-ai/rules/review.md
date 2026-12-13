@@ -3,8 +3,11 @@
 The review rules themselves are in `AGENTS.md` § Code Review Rules. This file adds what
 `drakom-review` needs that is specific to this machine's tools.
 
-## Other tools
+## Cross-tool reviews
 
-Never call another tool's CLI to run a review or a risk check: Anthropic's and OpenAI's terms don't
-clearly allow one agent to drive another's CLI. Antigravity's terms now allow calling `agy` from
-another agent (<https://antigravity.google/terms>), but the rule applies to every tool alike.
+You may delegate a review to another tool when its terms allow it and the user has authorized
+sharing the project with that provider and using its quota. For example, [Antigravity's
+terms](https://antigravity.google/terms/) allow agents to call the unmodified `agy` CLI.
+
+Start a fresh session with the review brief. The reviewer reads the change and reports findings
+without editing files or posting to GitHub. Keep the separate blind risk check in the current tool.

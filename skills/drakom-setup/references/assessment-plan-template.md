@@ -1,6 +1,6 @@
 # Project Context Adoption Plan
 
-**Status:** Active: assessment drafted, waiting for approval.
+**Status:** Next: assessment drafted, nothing applied yet.
 
 **Synopsis:** What project context this repository should keep, refine, add or omit, and why.
 
@@ -54,3 +54,5 @@ List every relevant source, or a bounded group of related sources, under Keep, R
 ## Approval Gate
 
 No project-owned rule or instruction file changes until the user explicitly approves the exact items above.
+
+Keep the status line and each entry's approval status and verification current as entries are approved, deferred, skipped or applied; recording that needs no further approval. The status stays Next while any entry awaits a decision, is deferred, or is approved but not yet applied and verified. It turns Done only when every entry is applied and verified or skipped with its reason.
