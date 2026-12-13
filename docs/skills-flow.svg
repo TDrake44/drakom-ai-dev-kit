@@ -1,68 +1,69 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 858" width="1040" height="858" role="img" aria-labelledby="title desc">
-<title id="title">How much do you want to hand off?</title>
-<desc id="desc">Plan, build, review and open a PR separately, or explicitly invoke drakom-ship. You decide whether to merge. Setup, handoff, opinions and cleanup are optional.</desc>
-<defs>
-<style>
-text { font-family: "Segoe UI", Arial, sans-serif; }
-.title { font-size: 34px; font-weight: 700; letter-spacing: -1px; }
-.lead { font-size: 19px; }
-.label { font-size: 15px; font-weight: 700; letter-spacing: 1.6px; }
-.name { font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; }
-.head { font-size: 22px; font-weight: 700; }
-.body { font-size: 18px; }
-.small { font-size: 15px; font-weight: 600; }
-</style>
-<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#086257"/></marker>
-</defs>
-<rect x="0" y="0" width="1040" height="858" rx="20" fill="#f6f8f6" stroke="#f6f8f6"/>
-<text x="40" y="43" class="label" fill="#086257" text-anchor="start">DRAKOM    /    01     WORKFLOW</text>
-<text x="40" y="90" class="title" fill="#152c3a" text-anchor="start">How much do you want to hand off?</text>
-<text x="40" y="125" class="lead" fill="#466171" text-anchor="start">Pick a single task or delegate a change through a reviewed pull request.</text>
-<rect x="40" y="159" width="505" height="422" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="66" y="198" class="label" fill="#086257" text-anchor="start">PICK A TASK</text>
-<text x="66" y="239" class="name" fill="#152c3a" text-anchor="start">drakom-plan</text>
-<text x="66" y="268" class="body" fill="#466171" text-anchor="start">Agree on scope before writing code.</text>
-<path d="M66 295H516" fill="none" stroke="#ccd9d8" stroke-width="2" stroke-linejoin="round"/>
-<text x="66" y="326" class="name" fill="#152c3a" text-anchor="start">drakom-dev</text>
-<text x="66" y="355" class="body" fill="#466171" text-anchor="start">Build and test a change locally.</text>
-<path d="M66 382H516" fill="none" stroke="#ccd9d8" stroke-width="2" stroke-linejoin="round"/>
-<text x="66" y="413" class="name" fill="#152c3a" text-anchor="start">drakom-review</text>
-<text x="66" y="442" class="body" fill="#466171" text-anchor="start">Get a fresh review in chat.</text>
-<path d="M66 482H516" fill="none" stroke="#ccd9d8" stroke-width="2" stroke-linejoin="round"/>
-<text x="66" y="513" class="name" fill="#152c3a" text-anchor="start">drakom-pr</text>
-<text x="66" y="542" class="body" fill="#466171" text-anchor="start">Open a PR from a prepared branch.</text>
-<text x="66" y="466" class="small" fill="#086257" text-anchor="start">Use fix for up to 3 rounds.</text>
-<rect x="565" y="159" width="435" height="422" rx="14" fill="#152c3a" stroke="#152c3a"/>
-<text x="596" y="198" class="label" fill="#9ae9cc" text-anchor="start">DELEGATE ONE CHANGE</text>
-<text x="596" y="248" class="name" fill="#ffffff" text-anchor="start">drakom-ship</text>
-<text x="596" y="277" class="body" fill="#d7e3ea" text-anchor="start">Start with a request or a plan.</text>
-<path d="M611 324V460" fill="none" stroke="#85cab5" stroke-width="2" stroke-linejoin="round"/>
-<circle cx="611" cy="320" r="16" fill="#086257"/>
-<text x="611" y="325" class="small" fill="#ffffff" text-anchor="middle">1</text>
-<text x="642" y="326" class="body" fill="#ffffff" text-anchor="start">Build and test on a branch</text>
-<circle cx="611" cy="365" r="16" fill="#086257"/>
-<text x="611" y="370" class="small" fill="#ffffff" text-anchor="middle">2</text>
-<text x="642" y="371" class="body" fill="#ffffff" text-anchor="start">Up to 3 local reviews</text>
-<circle cx="611" cy="410" r="16" fill="#086257"/>
-<text x="611" y="415" class="small" fill="#ffffff" text-anchor="middle">3</text>
-<text x="642" y="416" class="body" fill="#ffffff" text-anchor="start">Open or resume one PR</text>
-<circle cx="611" cy="455" r="16" fill="#086257"/>
-<text x="611" y="460" class="small" fill="#ffffff" text-anchor="middle">4</text>
-<text x="642" y="461" class="body" fill="#ffffff" text-anchor="start">Up to 3 GitHub repairs</text>
-<rect x="592" y="499" width="380" height="58" rx="10" fill="#dbf5ea" stroke="#dbf5ea"/>
-<text x="782" y="535" class="body" fill="#086257" text-anchor="middle">You decide whether to merge.</text>
-<text x="40" y="628" class="head" fill="#152c3a" text-anchor="start">Any step</text>
-<text x="160" y="628" class="body" fill="#466171" text-anchor="start">Optional tools for the work around a change</text>
-<rect x="40" y="650" width="470" height="86" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="60" y="683" class="name" fill="#152c3a" text-anchor="start">drakom-setup</text>
-<text x="60" y="712" class="body" fill="#466171" text-anchor="start">Set up or audit project rules.</text>
-<rect x="530" y="650" width="470" height="86" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="550" y="683" class="name" fill="#152c3a" text-anchor="start">drakom-handoff</text>
-<text x="550" y="712" class="body" fill="#466171" text-anchor="start">Move work to a fresh session.</text>
-<rect x="40" y="748" width="470" height="86" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="60" y="781" class="name" fill="#152c3a" text-anchor="start">drakom-opinions</text>
-<text x="60" y="810" class="body" fill="#466171" text-anchor="start">Relay prompts for a second opinion.</text>
-<rect x="530" y="748" width="470" height="86" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="550" y="781" class="name" fill="#152c3a" text-anchor="start">drakom-cleanup</text>
-<text x="550" y="810" class="body" fill="#466171" text-anchor="start">Find opinion folders over 7 days old.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 650" width="660" height="715" role="img" aria-labelledby="title desc">
+  <title id="title">Individual skills and delegated work</title>
+  <desc id="desc">Setup is optional. Pick any skill or explicitly delegate a change with drakom-ship. If important problems remain at either review limit, stop and rethink. You decide whether to merge. Cleanup checks local plans and opinion folders over 7 days old.</desc>
+  <defs>
+    <style>
+      text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
+      .lead, .heading { font-size: 23px; font-weight: 700; fill: #f1f5ff; }
+      .skill { font: bold 21px ui-monospace, Consolas, monospace; fill: #c1c7ff; }
+      .review { fill: #62e6ce; }
+      .you { font-size: 22px; font-weight: 600; fill: #ffca70; }
+      .rail { fill: none; stroke: #949fff; stroke-width: 2.5; }
+    </style>
+    <g id="node" fill="#282e60" stroke="#a6afff" stroke-width="3">
+      <circle r="7"/>
+    </g>
+    <g id="check" fill="#0e3b3b" stroke="#4bdac3" stroke-width="2.5">
+      <circle r="10"/>
+      <path d="m-5 0 3.5 3.5 6.5-7" fill="none"/>
+    </g>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#949fff"/>
+    </marker>
+  </defs>
+  <rect width="600" height="650" rx="12" fill="#0d111c"/>
+  <path d="M24 67H576M24 479H576" stroke="#303b51" stroke-width="2"/>
+
+  <circle cx="36" cy="35" r="10" fill="none" stroke="#a6afff" stroke-width="2.5" stroke-dasharray="4 3"/>
+  <text x="60" y="42" class="skill">drakom-setup</text>
+  <text x="572" y="42" text-anchor="end">Set project rules (optional)</text>
+
+  <!-- Dashed links show a possible order. Each skill can run alone. -->
+  <text x="26" y="110" class="lead">Pick any step</text>
+  <path class="rail" stroke-dasharray="5 6" d="M36 150V347"/>
+  <use href="#node" x="36" y="150"/>
+  <text x="59" y="157" class="skill">drakom-plan</text>
+  <use href="#node" x="36" y="204"/>
+  <text x="59" y="211" class="skill">drakom-dev</text>
+  <use href="#check" x="36" y="258"/>
+  <text x="59" y="265" class="skill review">drakom-review</text>
+  <text x="59" y="294">fix · up to 3 rounds</text>
+  <use href="#node" x="36" y="347"/>
+  <text x="59" y="354" class="skill">drakom-pr</text>
+
+  <!-- The solid path starts only with an explicit ship request. -->
+  <text x="289" y="110" class="heading">Delegate a change</text>
+  <path class="rail" d="M300 150V381Q300 397 284 397H182"/>
+  <use href="#node" x="300" y="150"/>
+  <text x="324" y="157" class="skill">drakom-ship</text>
+  <use href="#node" x="300" y="204"/>
+  <text x="324" y="211">Build and test</text>
+  <use href="#check" x="300" y="252"/>
+  <text x="324" y="259" class="review">Up to 3 local reviews</text>
+  <use href="#node" x="300" y="300"/>
+  <text x="324" y="307">Push and open a PR</text>
+  <use href="#check" x="300" y="347"/>
+  <text x="324" y="354" class="review">Up to 3 GitHub repairs</text>
+
+  <path class="rail" d="M36 355V381Q36 397 52 397H182V424" marker-end="url(#arrow)"/>
+  <path d="M182 428l12 12-12 12-12-12Z" fill="#503914" stroke="#ffbf50" stroke-width="2.5"/>
+  <text x="208" y="447" class="you">You decide whether to merge</text>
+
+  <text x="26" y="517" class="heading">Any step</text>
+  <text x="26" y="552" class="skill">drakom-handoff</text>
+  <text x="270" y="552">Resume in a fresh session</text>
+  <text x="26" y="586" class="skill">drakom-opinions</text>
+  <text x="270" y="586">Relay prompts between tools</text>
+  <text x="26" y="620" class="skill">drakom-cleanup</text>
+  <text x="270" y="620">Inspect plans and opinions</text>
 </svg>

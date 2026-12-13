@@ -1,64 +1,61 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 884" width="1040" height="884" role="img" aria-labelledby="title desc">
-<title id="title">A fresh look or a follow-up?</title>
-<desc id="desc">A full review considers the whole change before earlier opinions. Continue checks changes and outstanding problems. Only important problems drive fixes. A local fix leaves the GitHub finding open.</desc>
-<defs>
-<style>
-text { font-family: "Segoe UI", Arial, sans-serif; }
-.title { font-size: 34px; font-weight: 700; letter-spacing: -1px; }
-.lead { font-size: 19px; }
-.label { font-size: 15px; font-weight: 700; letter-spacing: 1.6px; }
-.name { font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; }
-.head { font-size: 22px; font-weight: 700; }
-.body { font-size: 18px; }
-.small { font-size: 15px; font-weight: 600; }
-</style>
-<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#086257"/></marker>
-</defs>
-<rect x="0" y="0" width="1040" height="884" rx="20" fill="#f6f8f6" stroke="#f6f8f6"/>
-<text x="40" y="43" class="label" fill="#086257" text-anchor="start">DRAKOM    /    02     REVIEW</text>
-<text x="40" y="90" class="title" fill="#152c3a" text-anchor="start">A fresh look or a follow-up?</text>
-<text x="40" y="125" class="lead" fill="#466171" text-anchor="start">Start in chat. Posting to GitHub takes an explicit request.</text>
-<rect x="40" y="160" width="464" height="160" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="63" y="192" class="label" fill="#086257" text-anchor="start">DEFAULT</text>
-<text x="63" y="229" class="name" fill="#152c3a" text-anchor="start">drakom-review</text>
-<text x="63" y="267" class="body" fill="#152c3a" text-anchor="start">Read the whole change first.</text>
-<text x="63" y="294" class="body" fill="#152c3a" text-anchor="start">Then revisit earlier problems.</text>
-<rect x="536" y="160" width="464" height="160" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="559" y="192" class="label" fill="#086257" text-anchor="start">NAME A PRIOR REVIEW</text>
-<text x="559" y="229" class="name" fill="#152c3a" text-anchor="start">drakom-review continue</text>
-<text x="559" y="267" class="body" fill="#152c3a" text-anchor="start">Check edits and outstanding problems.</text>
-<text x="559" y="294" class="body" fill="#152c3a" text-anchor="start">If the history is unclear, start fresh.</text>
-<path d="M272 320V352" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M768 320V352" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="40" y="356" width="960" height="126" rx="14" fill="#152c3a" stroke="#152c3a"/>
-<text x="66" y="396" class="head" fill="#ffffff" text-anchor="start">Verify the actual change</text>
-<text x="66" y="431" class="body" fill="#ffffff" text-anchor="start">A fresh reviewer checks the request, code and tests. Share code only with permission.</text>
-<text x="66" y="458" class="body" fill="#b8d8d8" text-anchor="start">Recheck the base and head. If either moved, the old conclusion no longer applies.</text>
-<path d="M192 482V519" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M520 482V519" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M848 482V519" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<rect x="40" y="522" width="304" height="126" rx="14" fill="#ffeddd" stroke="#ffeddd"/>
-<text x="56" y="557" class="body" fill="#9b431d" text-anchor="start">Changes recommended</text>
-<path d="M56 573h27" fill="none" stroke="#9b431d" stroke-width="2" stroke-linejoin="round"/>
-<text x="56" y="603" class="body" fill="#152c3a" text-anchor="start">An important issue</text>
-<text x="56" y="628" class="body" fill="#152c3a" text-anchor="start">needs a fix.</text>
-<rect x="368" y="522" width="304" height="126" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="384" y="557" class="body" fill="#152c3a" text-anchor="start">Needs a closer look</text>
-<path d="M384 573h27" fill="none" stroke="#152c3a" stroke-width="2" stroke-linejoin="round"/>
-<text x="384" y="603" class="body" fill="#152c3a" text-anchor="start">Evidence is missing or</text>
-<text x="384" y="628" class="body" fill="#152c3a" text-anchor="start">a decision is needed.</text>
-<rect x="696" y="522" width="304" height="126" rx="14" fill="#dbf5ea" stroke="#dbf5ea"/>
-<text x="712" y="557" class="body" fill="#086257" text-anchor="start">Approval recommended</text>
-<path d="M712 573h27" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
-<text x="712" y="603" class="body" fill="#152c3a" text-anchor="start">Nothing important remains.</text>
-<text x="712" y="628" class="body" fill="#152c3a" text-anchor="start">Suggestions are optional.</text>
-<text x="40" y="699" class="head" fill="#152c3a" text-anchor="start">Extra actions only when requested</text>
-<rect x="40" y="722" width="464" height="132" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="62" y="760" class="name" fill="#086257" text-anchor="start">fix</text>
-<text x="62" y="798" class="body" fill="#152c3a" text-anchor="start">Up to 3 local reviews. No push.</text>
-<text x="62" y="825" class="body" fill="#152c3a" text-anchor="start">Still important issues? Stop and rethink.</text>
-<rect x="536" y="722" width="464" height="132" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
-<text x="558" y="760" class="name" fill="#086257" text-anchor="start">post</text>
-<text x="558" y="798" class="body" fill="#152c3a" text-anchor="start">One review of the published version.</text>
-<text x="558" y="825" class="body" fill="#152c3a" text-anchor="start">Local fixes leave GitHub findings open.</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600" width="660" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">A full review, a follow-up and the local fix loop</title>
+  <desc id="desc">Start with the whole change or name a prior review to continue. A fresh reviewer checks the work. Only an important finding with fix requested starts a local repair. Review at most three times. Report in chat unless asked to post.</desc>
+  <defs>
+    <style>
+      text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
+      .skill { font: bold 23px ui-monospace, Consolas, monospace; fill: #c1c7ff; }
+      .heading { font-size: 22px; font-weight: 700; fill: #f1f5ff; }
+      .fresh { fill: #62e6ce; }
+      .stop { fill: #ff9d92; }
+      .you { fill: #ffca70; }
+      .rail { fill: none; stroke: #949fff; stroke-width: 2.5; stroke-linejoin: round; }
+    </style>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#949fff"/>
+    </marker>
+  </defs>
+  <rect width="600" height="600" rx="12" fill="#0d111c"/>
+  <path d="M24 67H576M24 468H576" stroke="#303b51" stroke-width="2"/>
+  <g stroke="#a6afff" stroke-width="2.5" fill="none">
+    <circle cx="36" cy="33" r="10"/>
+    <path d="M43 40l9 9"/>
+  </g>
+  <text x="64" y="43" class="skill">drakom-review</text>
+  <text x="574" y="42" text-anchor="end">In chat by default</text>
+
+  <!-- Both entry points lead to an independent check. -->
+  <g text-anchor="middle">
+    <text x="150" y="110" class="heading">Full review</text>
+    <text x="150" y="140">Check the whole change</text>
+    <text x="445" y="110" class="skill">continue</text>
+    <text x="445" y="140">Recheck fixes and issues</text>
+  </g>
+  <path class="rail" d="M150 156V166Q150 178 162 178H433Q445 178 445 166V156"/>
+  <path class="rail" d="M197 178V204" marker-end="url(#arrow)"/>
+  <rect x="26" y="207" width="342" height="55" rx="7" fill="#103534" stroke="#49d9bf" stroke-width="2" stroke-dasharray="7 5"/>
+  <text x="197" y="242" text-anchor="middle" class="heading fresh">Fresh reviewer</text>
+
+  <!-- Only a confirmed important issue can enter the optional repair loop. -->
+  <path class="rail" d="M46 262V412Q46 426 60 426H75M46 319Q46 333 60 333H75M46 366Q46 380 60 380H75"/>
+  <g stroke-width="2.5" fill="none">
+    <path d="M79 326l14 14m0-14-14 14" stroke="#ff9d92"/>
+    <circle cx="86" cy="380" r="9" stroke="#ffca70"/>
+    <path d="M86 374v7m0 2v3" stroke="#ffca70"/>
+    <path d="M77 426l7 7 12-15" stroke="#62e6ce"/>
+  </g>
+  <text x="108" y="340" class="stop">Changes recommended</text>
+  <text x="108" y="387" class="you">Needs a closer look</text>
+  <text x="108" y="433" class="fresh">Approval recommended</text>
+  <path class="rail" d="M360 333H554Q571 333 571 316V252Q571 235 554 235H374" marker-end="url(#arrow)"/>
+  <text x="469" y="264" text-anchor="middle" class="skill">With fix</text>
+  <text x="469" y="292" text-anchor="middle">Repair locally</text>
+  <text x="469" y="318" text-anchor="middle">Up to 3 reviews</text>
+
+  <path d="M28 498l7-7h10l7 7v10l-7 7H35l-7-7Z" fill="#482326" stroke="#ff9d92" stroke-width="2"/>
+  <path d="M34 503h12" stroke="#ff9d92" stroke-width="3"/>
+  <text x="68" y="510" class="heading stop">Important issue on review 3?</text>
+  <text x="68" y="538">Stop and rethink. Keep fixes local.</text>
+  <text x="26" y="578" class="skill">post</text>
+  <text x="104" y="578">Send a review to GitHub on request.</text>
 </svg>
