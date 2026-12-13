@@ -61,10 +61,14 @@ test('ship loads each installed skill at its step and owns the review loop', asy
   const start = text.split('## Build')[0];
   assert.match(start, /check which.*installed/i);
   assert.match(start, /only for a missing skill/i);
+  assert.match(start, /shipping rules below always apply/i);
+  assert.match(start, /shipping owns.*reviewer selection.*both counts/i);
   assert.match(start, /one review at a time.*without `fix` or `post`/i);
   const [build, publish] = text.split('## Build')[1].split('## Publish');
   assert.match(build, /load and follow `drakom-dev`/i);
   assert.match(build, /load and follow `drakom-review`/i);
+  assert.match(build, /always.*commit just this change/i);
+  assert.match(build, /always pass the selected reviewer, model and effort/i);
   assert.match(publish, /load and follow `drakom-pr`.*return to shipping/i);
 });
 
@@ -104,6 +108,8 @@ test('ship requires an independent published review even without CI or a bot, in
   const report = summary.replace(/\s+/g, ' ');
   assert.match(report, /local and published.*separately.*reviewer.*base and head/i);
   assert.match(report, /Needs inspection.*missing published review.*Ready to merge.*published PR review/i);
+  assert.match(report, /resume without a push.*full published review.*missing local review record/i);
+  assert.match(report, /never.*replace.*local review before a push/i);
 });
 
 test('the selected PR reviewer must cover the published description even when only the body changes', async () => {

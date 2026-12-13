@@ -224,6 +224,8 @@ To resume, invoke `drakom-ship` again with the existing PR or branch and the ori
 task. Include the earlier summary if the agent can't see it. The agent checks ownership,
 prior failures and both counts before proceeding. It won't open a duplicate just because
 the previous session lost its connection.
+If no push is needed, a fresh review of the full published PR can establish coverage
+when the earlier local report is missing. Every push still requires local review.
 
 ## What changed
 
