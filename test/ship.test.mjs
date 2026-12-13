@@ -109,6 +109,8 @@ test('ship requires an independent published review even without CI or a bot, in
   assert.match(report, /local and published.*separately.*reviewer.*base and head/i);
   assert.match(report, /Needs inspection.*missing published review.*Ready to merge.*published PR review/i);
   assert.match(report, /resume without a push.*full published review.*missing local review record/i);
+  assert.match(report, /missing local review record.*alone does not block readiness/i);
+  assert.match(report, /Needs inspection.*other missing required evidence/i);
   assert.match(report, /never.*replace.*local review before a push/i);
 });
 

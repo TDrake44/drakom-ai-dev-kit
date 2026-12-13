@@ -166,14 +166,15 @@ material choices, check results, independent coverage, both counts, gaps and out
 Report local and published reviews separately with reviewer, model, effort, base and head,
 files inspected and any missing evidence.
 On resume without a push, a fresh full published review can establish independent coverage
-despite a missing local review record. Disclose the gap. Never use this to replace the
-local review before a push, waive a requirement or reset either count.
+despite a missing local review record. Once coverage is verified, disclose the missing
+record. Its absence alone does not block readiness. Never use this to replace the local
+review before a push, waive a requirement or reset either count.
 
 - **Blocked** if you cannot publish safely (including missing independent review before
   opening), need a decision or access, or stop with a failed check or important issue.
   Give the smallest next action.
 - **Needs inspection** otherwise for a published PR with a draft flag, missing published review
-  or other missing evidence, pending checks or required approvals, outstanding manual checks,
+  or other missing required evidence, pending checks or required approvals, outstanding manual checks,
   or uncertain merge conditions.
 - **Ready to merge** only for a published, non-draft PR meeting every requirement with fresh
   independent coverage and a published PR review of the current revision and description,
