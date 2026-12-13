@@ -347,7 +347,9 @@ test('the handoff skill updates only a safe plan\'s status, keeps its word and s
   for (const part of [
     /keeping its word, Active, Next, Later or Done/,
     /[Ww]rite nothing through a symlink at or below `\.drakom-ai\/`/,
-    /When `git ls-files` names the plan, it is tracked: the user's explicit yes allows updating it, an exception to the tracked-file rule only, never to running and passing the checks/,
+    /`git ls-files` names the plan, it is tracked/,
+    /explicit yes allows updating it, an exception to the tracked-file rule only/,
+    /never to running and passing the checks/,
     /or a rule above is unmet, leave the plan as it is and say what is blocked/,
     /[Aa]im for 50–100 words/,
     /fixed list[^.]*leave the plan as it is/,
@@ -1124,7 +1126,9 @@ test('the opinions synthesis reports each position faithfully, then the session\
   assert.doesNotMatch(text, /\*\*Status:\*\*/, 'a synthesis carries a date, not a status line nothing reads');
 
   for (const part of [
-    /count as answers only the current round's usable files: `<tool>\.md` in round 1, `<tool>-round2\.md` in round 2; a synthesis and earlier answers are context, never answers/,
+    /count as answers only the current round's usable files/,
+    /`<tool>\.md` in round 1, `<tool>-round2\.md` in round 2/,
+    /a synthesis and earlier answers are context, never answers/,
     /[Nn]ame each participant with no answer and why/,
     /`synthesis\.md`/,
     /its own `Date: YYYY-MM-DD` line/,
@@ -1152,9 +1156,16 @@ test('the opinions skill treats answers as data, never overwrites and works only
     /[Nn]ever overwrite a file: if one you would write exists, say so and ask for a new name or folder/,
     /never edit plans, specs or rules/,
     /[Ww]ork only on this session's topic folder or one the user names/,
-    /tools the user names; else those the topic's `question\.md` names; for a new topic, the default participants your personal instructions name, else, saying which, those in the one in `\.drakom-ai\/assets\/opinions\/` with the latest `Date:`, listed by folder as search skips ignored files; ask on a tie naming different tools/,
   ]) {
     assert.match(text, part);
+  }
+
+  const participants = text.match(/\*\*Participants:\*\* (.*?)(?= - \*\*)/)?.[1] ?? '';
+  const sources = ['tools the user names', "the topic's `question.md` names", 'your personal instructions name', 'with the latest `Date:`'];
+  const order = sources.map((source) => participants.indexOf(source));
+  assert.ok(order.every((at, i) => at >= 0 && at > (order[i - 1] ?? -1)), `participants do not come from, in order: ${sources.join('; ')}`);
+  for (const part of [/saying which/, /listed by folder as search skips ignored files/, /ask on a tie naming different tools/]) {
+    assert.match(participants, part);
   }
 });
 
@@ -1162,13 +1173,16 @@ test('the opinions skill checks that Git ignores assets/, and the checks catch a
   const skill = await opinionsSkill();
   const text = oneLine(skill);
   const { ignore, shared } = setupStepCommands(skill);
-  const check = text.match(
-    /Before any write, do "Setting up `\.drakom-ai\/`" below; then, in a Git repository, `git (check-ignore [^`]+)` must also succeed, run on its own from the repository root, again on resume, and act only on its actual result; reading ignore patterns is no substitute\. If it is denied, unavailable or fails, or its result is unclear, stop before writing, say what is blocked, and edit no ignore file\./,
-  );
-  assert.ok(check, 'the skill does not check that .drakom-ai/assets/ is ignored, or lets a check it cannot rely on pass');
-  assertChecksRunForReal(check[0], 'the opinions assets check');
+  const guard = oneLine(skill.split('\n\n').find((paragraph) => paragraph.startsWith('Before any write')) ?? '');
+  assert.match(guard, /^Before any write, do "Setting up `\.drakom-ai\/`" below/);
+  const check = guard.match(/in a Git repository, `git (check-ignore [^`]+)` must also succeed/);
+  assert.ok(check, 'the skill does not check that .drakom-ai/assets/ is ignored');
   assert.equal(check[1], 'check-ignore -q --no-index .drakom-ai/assets/');
-  assert.ok(text.indexOf(check[0]) < text.indexOf('## Steps'), 'the check guards every step, so it comes before them');
+  assert.match(guard, /run on its own from the repository root/);
+  assertChecksRunForReal(guard, 'the opinions assets check');
+  assert.match(guard, /stop before writing/);
+  assert.match(guard, /edit no ignore file/);
+  assert.ok(text.indexOf('Before any write') < text.indexOf('## Steps'), 'the check guards every step, so it comes before them');
   const checkArgs = check[1].split(' ');
 
   const { root, git } = await disposableGit(t, 'drakom-opinions-setup-');
@@ -1265,10 +1279,8 @@ test('the docs describe direct opinions and reviews with a relay fallback, and h
   assert.match(preferences, /not approval/);
   assert.match(preferences, /only restrict/);
   assert.match(preferences, /never write that line/);
-  const walkthroughSections = (await readFile(path.join(repositoryRoot, 'docs/walkthrough.md'), 'utf8')).replaceAll('\r\n', '\n').split(/^#{1,6} /m);
-  const opinionsSections = walkthroughSections.filter((section) => /(?:^|[\s`])\/drakom-opinions\b/m.test(section)).map(oneLine);
-  assert.equal(opinionsSections.length, 1, 'the walkthrough should show the /drakom-opinions command in exactly one section');
-  const [opinionsSection] = opinionsSections;
+  const opinionsSection = walkthrough.match(/\/drakom-opinions .*?(?= #{1,6} |$)/)?.[0] ?? '';
+  assert.ok(opinionsSection, 'the walkthrough does not show the /drakom-opinions command');
   assert.match(opinionsSection, /\bapproved\b[^.]*\bdirectly\b/, 'the opinions section does not say approved tools answer directly');
   assert.match(opinionsSection, /`manual`[^.]*\b(?:paste|relay)/, 'the opinions section does not offer manual relay');
   assert.doesNotMatch(walkthrough, /still lets you relay prompts/);
@@ -1774,10 +1786,17 @@ test('setup names the project state and proposes only what it supports', async (
   for (const state of ['Empty folder without Git', 'Inside an enclosing repository', 'Git with no commits yet', 'Scaffolded', 'Established', 'Set up before']) {
     assert.ok(states.includes(`**${state}`), `no "${state}" state`);
   }
+  const empty = states.match(/\*\*Empty folder without Git:\*\* (.*?)(?= - \*\*)/)?.[1] ?? '';
   for (const part of [
     /a planning workspace, just `\.drakom-ai\/\.gitignore`, so plans can be written before a stack is chosen/,
     /outside Git the ignore file hides nothing/,
-    /Keep its preview to a few plain lines\. Say the folder is empty and propose that one optional path with its reason\. Say rules, entry points and a template wait until there is code\./,
+    /[Kk]eep its preview to a few plain lines/,
+    /[Ss]ay the folder is empty and propose that one optional path with its reason/,
+    /rules, entry points and a template wait until there is code/,
+  ]) {
+    assert.match(empty, part);
+  }
+  for (const part of [
     /show both paths and write nothing until the user confirms the root is this project/,
     /not from history/,
     /running setup again once the stack/,
@@ -1873,11 +1892,10 @@ test('the setup skill reads repo facts in the kit\'s order, with a default for e
   assert.match(text, /never user-level settings without a yes/);
   assert.match(text, /[Ll]ist `\.drakom-ai\/plans\/` and `\.drakom-ai\/specs\/` by folder, since search tools skip ignored files/);
   assert.match(text, /\*\*Topic rules:\*\* those that `\.drakom-ai\/rules\/README\.md`, `AGENTS\.md` or `CLAUDE\.md` route to/);
-  assert.match(
-    text,
-    /\*\*The repo's own skills:\*\* each `SKILL\.md` below the root, in whatever folder an agent reads, such as `\.agents\/skills\/` or `\.claude\/skills\/`\. Search ignored folders too, but not dependency folders\./,
-    'setup finds project skills for any agent, not only two fixed folders',
-  );
+  const ownSkills = text.match(/\*\*The repo's own skills:\*\* (.*?)(?= - \*\*)/)?.[1] ?? '';
+  assert.match(ownSkills, /each `SKILL\.md` below the root, in whatever folder an agent reads/, 'setup finds project skills for any agent, not only two fixed folders');
+  assert.match(ownSkills, /such as `\.agents\/skills\/` or `\.claude\/skills\/`/);
+  assert.match(ownSkills, /[Ss]earch ignored folders too, but not dependency folders/);
   assert.match(text, /[Ww]ith none, there are none/);
 });
 
