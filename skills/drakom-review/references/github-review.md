@@ -52,9 +52,9 @@ or thread. Never push.
 
 ## Only with `post`
 
-When shipping, the coordinator uses the template below for one summary of the verified final
-review. Include any findings with file and line in the summary. Make no inline comments and
-never resolve threads. The inline and resolution instructions below apply to standalone posts only.
+When shipping, the coordinator posts each verified published review with the template and
+inline comments below, before any fix. Replies to rejected findings follow the shipping rules.
+Never resolve threads while shipping. The resolution instructions below apply to standalone posts only.
 
 Post one `COMMENT` review after any fix rounds. Never use `APPROVE` or `REQUEST_CHANGES`.
 Use the report for the verified GitHub version, even if a later local round passed. With
