@@ -1623,6 +1623,11 @@ test('GitHub reviews keep the visual hierarchy even when the chat report is shor
   assert.match(template, /\n---\n<sub>.*drakom-review.*\[.*\]\(.*\).*\[.*\]\(.*\).*<\/sub>\n<!-- drakom-review head=<head> base=<base> -->$/);
 });
 
+test('inline GitHub suggestions preserve replacements containing Markdown fences', async () => {
+  const github = oneLine((await reviewSkillFiles()).get('references/github-review.md') ?? '');
+  assert.match(github, /checked replacement of exactly those lines.*fence.*at least three backticks.*longer than the longest run of backticks in the replacement/i);
+});
+
 test('a review suggests one guard for a recurring important finding, without a round or an unasked edit', async () => {
   const skill = ((await reviewSkillFiles()).get('SKILL.md') ?? '').replaceAll('\r\n', '\n');
   const reporting = skill.split('## Findings and report')[1] ?? '';

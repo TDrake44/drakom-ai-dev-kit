@@ -62,6 +62,8 @@ a successful write first so there is no duplicate. Never overwrite another draft
 
 - Give each new important finding on the diff one inline comment with the failure, reproduction
   and fix. Include a suggestion only for a checked replacement of exactly those lines.
+  Fence the suggestion with at least three backticks, always longer than the longest run
+  of backticks in the replacement, so embedded Markdown can't end it early.
   Link existing threads instead of duplicating them. A finding outside the diff goes in the
   summary. An optional suggestion, description correction or pre-existing bug gets no thread.
 - After posting, resolve only confirmed fixes in your own marked reviews or bot threads.
