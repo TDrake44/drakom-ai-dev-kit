@@ -55,8 +55,8 @@ text { font-family: "Segoe UI", Arial, sans-serif; }
 <text x="40" y="699" class="head" fill="#152c3a" text-anchor="start">Extra actions only when requested</text>
 <rect x="40" y="722" width="464" height="132" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
 <text x="62" y="760" class="name" fill="#086257" text-anchor="start">fix</text>
-<text x="62" y="798" class="body" fill="#152c3a" text-anchor="start">Up to three reviews including the first.</text>
-<text x="62" y="825" class="body" fill="#152c3a" text-anchor="start">Leave the fixes on your machine.</text>
+<text x="62" y="798" class="body" fill="#152c3a" text-anchor="start">Up to 3 local reviews. No push.</text>
+<text x="62" y="825" class="body" fill="#152c3a" text-anchor="start">Still important issues? Stop and rethink.</text>
 <rect x="536" y="722" width="464" height="132" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
 <text x="558" y="760" class="name" fill="#086257" text-anchor="start">post</text>
 <text x="558" y="798" class="body" fill="#152c3a" text-anchor="start">One review of the published version.</text>

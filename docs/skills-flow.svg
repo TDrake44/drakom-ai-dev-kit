@@ -42,13 +42,13 @@ text { font-family: "Segoe UI", Arial, sans-serif; }
 <text x="642" y="326" class="body" fill="#ffffff" text-anchor="start">Build and test on a branch</text>
 <circle cx="611" cy="365" r="16" fill="#086257"/>
 <text x="611" y="370" class="small" fill="#ffffff" text-anchor="middle">2</text>
-<text x="642" y="371" class="body" fill="#ffffff" text-anchor="start">Get independent review</text>
+<text x="642" y="371" class="body" fill="#ffffff" text-anchor="start">Up to 3 local reviews</text>
 <circle cx="611" cy="410" r="16" fill="#086257"/>
 <text x="611" y="415" class="small" fill="#ffffff" text-anchor="middle">3</text>
 <text x="642" y="416" class="body" fill="#ffffff" text-anchor="start">Open or resume one PR</text>
 <circle cx="611" cy="455" r="16" fill="#086257"/>
 <text x="611" y="460" class="small" fill="#ffffff" text-anchor="middle">4</text>
-<text x="642" y="461" class="body" fill="#ffffff" text-anchor="start">Follow checks and fix problems</text>
+<text x="642" y="461" class="body" fill="#ffffff" text-anchor="start">Up to 3 GitHub repairs</text>
 <rect x="592" y="499" width="380" height="58" rx="10" fill="#dbf5ea" stroke="#dbf5ea"/>
 <text x="782" y="535" class="body" fill="#086257" text-anchor="middle">You decide whether to merge.</text>
 <text x="40" y="628" class="head" fill="#152c3a" text-anchor="start">Any step</text>

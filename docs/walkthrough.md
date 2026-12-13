@@ -81,7 +81,7 @@ A recommendation never supplies a required GitHub approval.
 | Request | What happens |
 | --- | --- |
 | `drakom-review` | Report in chat. No edits or posts. |
-| `drakom-review fix` | Fix important problems locally, with up to three review rounds including the first. No push. |
+| `drakom-review fix` | Fix important problems locally, with up to three reviews including the first. Stop and rethink if the third still finds an important problem. No push. |
 | `drakom-review post` | Send one GitHub review of the published change. Only confirmed fixes in eligible Drakom or bot threads can be resolved. Human threads stay with their authors. |
 | `drakom-review fix post` | Report on the code GitHub has. If your fix is still local, the finding stays open on GitHub. |
 | `drakom-pr` | Push a prepared branch and open a PR. If one is already open for it, return its link. |
@@ -112,11 +112,27 @@ checks for an existing branch and PR, builds, tests, gets a fresh review and
 follows the published change. It respects draft requirements and stops for
 material decisions. Tool permissions and branch protections still apply.
 
-If CI fails, the agent checks whether this change caused it. A repair includes
-a fix, verification and a fresh look at the affected code. Local review and CI
-share three repair rounds. The same check failing twice stops the run. Suggestions
-and unrelated bugs don't consume rounds. If the target changes, the old review
-cannot establish readiness for the new version.
+### Two separate limits
+
+The agent moves on as soon as the change is clear. A suggestion or an unrelated
+bug never starts another round.
+
+1. **Up to three local reviews.** The first reviewer checks the whole change.
+   After a fix, a fresh reviewer checks what changed, what it affects and any
+   unresolved problems. An important finding on review three blocks the first push.
+2. **Up to three GitHub repairs.** The first push uses no attempts. If review or CI
+   catches a problem caused by this change, the agent fixes it, tests it and
+   gets the fix reviewed before pushing to the same PR. That uses one attempt,
+   even if verification catches a defect and the agent withholds the push.
+
+**Stop and rethink** if an important problem remains at either limit. The agent
+reports what still breaks and waits for your decision. A repeated failure of
+the same check stops the run sooner.
+
+For example, suppose the startup change passes on the third local review.
+GitHub then catches a problem on a different platform. All three GitHub
+attempts are still available. If the third repair leaves an important issue,
+the agent stops without trying a fourth fix.
 
 | Result | What it means for you |
 | --- | --- |
@@ -126,7 +142,7 @@ cannot establish readiness for the new version.
 
 To resume, invoke `drakom-ship` again with the existing PR or branch and the original
 task. Include the earlier summary if the agent can't see it. The agent checks ownership,
-prior failures and repairs before proceeding. It won't open a duplicate just because
+prior failures and both counts before proceeding. It won't open a duplicate just because
 the previous session lost its connection.
 
 ## What changed

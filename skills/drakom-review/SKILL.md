@@ -88,8 +88,8 @@ risk and any mismatch. Put gaps up front. Skip the inventory and recap.
 three rounds including the initial review. After edits verify and use a fresh reviewer to
 continue from the previous round. A nit, a description edit or a pre-existing bug never starts
 a round. Leave them alone. Explain disagreements and stop for disputed findings, increased risk,
-a change in scope or a user decision. Stop when clear or after the third review. If issues
-remain then, suggest reconsidering the approach. Report the last round's risk.
+a change in scope or a user decision. Stop when clear. If the third review finds any important
+issue, stop, list what remains and ask the user to rethink the approach. Report the last round's risk.
 
 Only `post` allows posting a review and resolving eligible threads. Follow the GitHub reference
 even with `fix post`. Report local results separately. Stop after the requested work.

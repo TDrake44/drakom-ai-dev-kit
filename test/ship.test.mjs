@@ -21,10 +21,27 @@ test('ship limits authority to one explicit request, with no dependency on sibli
 test('ship bounds repairs and distinguishes pending evidence from success', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   for (const rule of [
-    /three repair rounds/i, /same.*check.*twice/i, /unresolved.*findings/i,
+    /same.*check.*twice/i, /unresolved.*findings/i,
     /pending/i, /fresh.*review/i, /current base and head/i, /required approvals/i,
     /Ready to merge/, /Needs inspection/, /Blocked/, /pre-existing/i,
   ]) assert.match(text, rule);
+});
+
+test('local review and GitHub repairs have independent limits that survive resuming', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  const review = (await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+  const local = text.split('## Publish')[0];
+  const remote = text.split('## Publish')[1]?.split('## Report')[0] ?? '';
+
+  assert.match(local, /three local review rounds/i);
+  assert.match(local, /first (?:full )?review (?:counts|is round one)/i);
+  assert.match(local, /third.*important.*stop.*before.*push.*rethink/i);
+  assert.match(review, /third review.*important.*stop.*rethink/i);
+  assert.match(remote, /first push.*three (?:separate )?GitHub repair attempts/i);
+  assert.match(remote, /third.*important.*stop.*rethink/i);
+  assert.match(remote, /no fourth|never.*fourth/i);
+  assert.match(text, /resume.*both counts/i);
+  assert.doesNotMatch(text, /three repair rounds total|shared (?:limit|budget)/i);
 });
 
 test('the documented preflight detects staged, unstaged and untracked changes in a real repo', async (t) => {
@@ -76,5 +93,15 @@ test('the walkthrough links accessible diagrams and uses the skill outcomes', as
     for (const decision of decisions) {
       for (const surface of [guide, diagram, instructions]) assert.ok(surface.includes(decision), decision);
     }
+  }
+});
+
+test('the shipping diagram and walkthrough show both limits and the stop condition', async () => {
+  for (const name of ['ship-flow.svg', 'walkthrough.md']) {
+    const text = (await readFile(new URL(`../docs/${name}`, import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+    assert.match(text, /up to (3|three) local reviews/i);
+    assert.match(text, /up to (3|three) GitHub repairs/i);
+    assert.match(text, /stop and rethink/i);
+    assert.doesNotMatch(text, /share three repair rounds|three repair rounds total|shared limit/i);
   }
 });

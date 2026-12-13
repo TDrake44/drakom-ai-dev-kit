@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 931" width="1040" height="931" role="img" aria-labelledby="title desc">
 <title id="title">One request, one pull request</title>
-<desc id="desc">Work on a scoped branch and verify it independently before publishing. Repair confirmed problems on the same branch within a shared limit. Stop with a reason, wait for human inspection or leave a ready PR unmerged.</desc>
+<desc id="desc">Work on a scoped branch and verify it independently before publishing. Allow up to three local reviews and then up to three GitHub repairs. Stop with a reason, wait for human inspection or leave a ready PR unmerged.</desc>
 <defs>
 <style>
 text { font-family: "Segoe UI", Arial, sans-serif; }
@@ -31,31 +31,31 @@ text { font-family: "Segoe UI", Arial, sans-serif; }
 <path d="M70 388v92" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="70" cy="382" r="16" fill="#086257"/>
 <text x="70" y="387" class="small" fill="#ffffff" text-anchor="middle">3</text>
-<text x="106" y="378" class="head" fill="#152c3a" text-anchor="start">Get a fresh review</text>
-<text x="106" y="407" class="body" fill="#466171" text-anchor="start">Check the exact change before pushing.</text>
+<text x="106" y="378" class="head" fill="#152c3a" text-anchor="start">Up to 3 local reviews</text>
+<text x="106" y="407" class="body" fill="#466171" text-anchor="start">The first full review counts as round one.</text>
 <path d="M70 480v92" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
 <circle cx="70" cy="474" r="16" fill="#086257"/>
 <text x="70" y="479" class="small" fill="#ffffff" text-anchor="middle">4</text>
 <text x="106" y="470" class="head" fill="#152c3a" text-anchor="start">Open or reuse one PR</text>
-<text x="106" y="499" class="body" fill="#466171" text-anchor="start">Respect the project’s draft policy.</text>
+<text x="106" y="499" class="body" fill="#466171" text-anchor="start">The first push uses no repair attempts.</text>
 <circle cx="70" cy="566" r="16" fill="#086257"/>
 <text x="70" y="571" class="small" fill="#ffffff" text-anchor="middle">5</text>
-<text x="106" y="562" class="head" fill="#152c3a" text-anchor="start">Follow CI and feedback</text>
-<text x="106" y="591" class="body" fill="#466171" text-anchor="start">Check the published version again.</text>
+<text x="106" y="562" class="head" fill="#152c3a" text-anchor="start">Up to 3 GitHub repairs</text>
+<text x="106" y="591" class="body" fill="#466171" text-anchor="start">Fix, test, review and push when clear.</text>
 <rect x="636" y="161" width="364" height="161" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
 <text x="657" y="194" class="label" fill="#9b431d" text-anchor="start">PAUSE BEFORE PUSHING</text>
 <text x="657" y="233" class="body" fill="#152c3a" text-anchor="start">If access or a fresh reviewer</text>
 <text x="657" y="260" class="body" fill="#152c3a" text-anchor="start">is missing, keep the work local.</text>
 <text x="657" y="292" class="small" fill="#466171" text-anchor="start">Explain what the user needs to do.</text>
 <rect x="636" y="351" width="364" height="237" rx="14" fill="#dbf5ea" stroke="#dbf5ea"/>
-<text x="657" y="386" class="label" fill="#086257" text-anchor="start">CONFIRMED PROBLEM</text>
-<text x="657" y="424" class="head" fill="#152c3a" text-anchor="start">Fix, test and review again.</text>
-<text x="657" y="461" class="body" fill="#152c3a" text-anchor="start">Up to three repair rounds total</text>
-<text x="657" y="487" class="body" fill="#152c3a" text-anchor="start">across local work and CI.</text>
-<text x="657" y="530" class="body" fill="#152c3a" text-anchor="start">Stop if the same check fails</text>
-<text x="657" y="556" class="body" fill="#152c3a" text-anchor="start">twice. Skip optional suggestions.</text>
+<text x="657" y="386" class="label" fill="#086257" text-anchor="start">AT EITHER LIMIT</text>
+<text x="657" y="424" class="head" fill="#152c3a" text-anchor="start">Stop and rethink</text>
+<text x="657" y="461" class="body" fill="#152c3a" text-anchor="start">If important issues remain,</text>
+<text x="657" y="487" class="body" fill="#152c3a" text-anchor="start">list them and wait for a decision.</text>
+<text x="657" y="530" class="body" fill="#152c3a" text-anchor="start">Stop sooner if the same check</text>
+<text x="657" y="556" class="body" fill="#152c3a" text-anchor="start">fails twice.</text>
 <path d="M565 566H633" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
-<path d="M636 389H569" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M565 389H633" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
 <path d="M70 583V639H981" fill="none" stroke="#ccd9d8" stroke-width="2" stroke-linejoin="round"/>
 <text x="40" y="688" class="head" fill="#152c3a" text-anchor="start">What comes back to you</text>
 <rect x="40" y="717" width="304" height="178" rx="14" fill="#ffeddd" stroke="#ffeddd"/>

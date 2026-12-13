@@ -28,7 +28,7 @@ Prefer invoking the standardized skills over ad-hoc prompting. Each skill explai
 | `/drakom-plan` | Interview on the open decisions, with a recommended answer for each, then write a plan file in `.drakom-ai/plans/` and stop for approval before any code; `quick` skips the interview. Installed at user level with `npx skills add` |
 | `/drakom-dev` | Build one pull request's worth of work from a plan, test first, then verify, re-read the diff and report. Installed at user level with `npx skills add` |
 | `/drakom-review` | Review the whole change in chat. Use `continue` with an earlier review to check fixes, `fix` for up to three rounds and `post` for one GitHub review. |
-| `/drakom-ship` | Explicitly delegate one change through a reviewed GitHub PR and bounded repairs. Leaves the merge to you. |
+| `/drakom-ship` | Delegate one change through a reviewed PR. Allow up to three local reviews, then up to three GitHub repairs. Stop and rethink if important problems remain at either limit. Never merge. |
 | `/drakom-pr` | Open the pull request: a blind risk check, a description from the template within its word budget, and the link in the plan; never merges or replies. Installed at user level with `npx skills add` |
 | `/drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. Installed at user level with `npx skills add` |
 | `/drakom-opinions` | Ask several AI tools the same question, research topic, plan or change, with the user relaying each prompt, then synthesize their answers with its own recommendation; no tool runs another and no API keys. Installed at user level with `npx skills add` |

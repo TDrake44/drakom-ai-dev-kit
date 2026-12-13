@@ -31,7 +31,9 @@ $drakom-review Check this branch for regressions.
 
 The report stays in chat. To delegate a change including publication,
 ask for `drakom-ship` explicitly. It can commit and push a work branch,
-open a GitHub PR and fix problems. It leaves the PR unmerged.
+open a GitHub PR and fix problems. It allows up to three local reviews
+and then up to three GitHub repairs. If important issues remain at either
+limit, it stops so you can rethink the approach. You decide when to merge.
 
 [Follow one example from request to PR](docs/walkthrough.md) ·
 [Project rules and worktrees](docs/agent-workflows.md)
