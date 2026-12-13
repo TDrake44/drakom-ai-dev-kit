@@ -338,7 +338,45 @@ test('the handoff skill stands alone: it names no other skill file and only repo
   const named = new Set(
     [...text.matchAll(/`((?:\.[\w-]+\/)[^`\s]*|[A-Z]+\.md)`/g)].map(([, file]) => file).filter((file) => file !== 'SKILL.md'),
   );
-  assert.deepEqual([...named].sort(), ['.drakom-ai/plans/', '.drakom-ai/rules/handoff.md']);
+  assert.deepEqual([...named].sort(), ['.drakom-ai/', '.drakom-ai/plans/', '.drakom-ai/rules/handoff.md']);
+});
+
+test('the handoff skill updates only a safe plan\'s status, keeps its word and says when it left it', async (t) => {
+  const text = oneLine(await handoffSkill());
+
+  for (const part of [
+    /keeping its word, Active, Next, Later or Done/,
+    /[Ww]rite nothing through a symlink at or below `\.drakom-ai\/`/,
+    /a tracked plan only on the user's yes/,
+    /[Oo]therwise leave the plan as it is and say why/,
+    /[Aa]im for 50–100 words/,
+    /fixed list[^.]*leave the plan as it is/,
+    /say only whether the plan's status line changed, and why not when a check stopped it/,
+  ]) assert.match(text, part);
+  const ignored = text.match(/`git (check-ignore [^`]+)` succeeds/);
+  const tracked = text.match(/`git (ls-files [^`]+)` prints nothing/);
+  assert.ok(ignored && tracked, 'the skill does not give the Git checks for the plan');
+  const plan = '.drakom-ai/plans/some-plan.md';
+  const args = (/** @type {string} */ command) => command.replace('<plan>', plan).split(' ');
+
+  const { root, git } = await disposableGit(t, 'drakom-handoff-plan-');
+  const repo = path.join(root, 'repo');
+  await mkdir(path.join(repo, path.dirname(plan)), { recursive: true });
+  assert.equal(git(repo, 'init', '-q').status, 0);
+  await writeFile(path.join(repo, '.drakom-ai', '.gitignore'), 'plans/\nassets/\n');
+  await writeFile(path.join(repo, plan), '**Status:** Active: step one\n');
+
+  // An ignored, untracked plan passes both checks.
+  assert.equal(git(repo, ...args(ignored[1])).status, 0);
+  assert.equal(git(repo, ...args(tracked[1])).stdout, '');
+
+  // A plan Git already tracks is named, so it needs a yes.
+  assert.equal(git(repo, 'add', '--force', plan).status, 0);
+  assert.equal(git(repo, ...args(tracked[1])).stdout, `${plan}\n`, 'the check misses a tracked plan');
+
+  // A plan Git does not ignore fails the ignore check.
+  await writeFile(path.join(repo, '.drakom-ai', '.gitignore'), 'assets/\n');
+  assert.equal(git(repo, ...args(ignored[1])).status, 1, 'the check passes a plan Git does not ignore');
 });
 
 test('the handoff skill acts as if no earlier kit version existed', async () => {
@@ -1000,12 +1038,45 @@ test('the opinions skill checks each reply, survives failures and resumes withou
     /[Aa]n empty, error, refusal or off-topic reply[^.]*is no answer: save nothing, say why/,
     /[Ss]ave a usable reply verbatim to its answer file with a first line `Via: direct, <model or unknown>`/,
     /`Partial:`/,
-    /[Nn]ever ask again a participant whose answer file exists/,
-    /an earlier call may already have cost/,
+    /[Aa] participant whose answer file exists has answered, unless the file is empty or unusable: count it as no answer, never overwrite it/,
+    /[Oo]n resume, never ask a participant directly again without saying an earlier call may already have cost and asking/,
     /`<tool>-<model>\.md`/,
     /models of one tool[^.]*share a provider/,
-    /offline, denied, timed out, failed, empty or skipped/,
+    /offline, denied, timed out, failed, empty, unusable or skipped/,
+    /count as answers only the current round's usable files/,
   ]) assert.match(text, part);
+});
+
+test('the opinions skill counts a direct answer only with evidence from the listed files, and fails a denied read', async () => {
+  const text = oneLine(await opinionsSkill());
+
+  for (const part of [
+    /count it only with evidence from each file `question\.md` lists to read/,
+    /naming a file, or citing only `question\.md`, is not evidence/,
+    /[Aa] reply saying a listed read was denied or missing is a failed call/,
+    /offer to ask again with read access to just those files, or to relay/,
+  ]) assert.match(text, part);
+  assert.doesNotMatch(text, /one that names nothing it read/, 'naming any file still counts as evidence');
+});
+
+test('the opinions skill copies no secret from a reply and never infers approval to share', async () => {
+  const text = oneLine(await opinionsSkill());
+
+  for (const part of [
+    /[Ii]f a reply holds what looks like a secret[^.]*copy none into a file, log, prompt or the chat/,
+    /`\[redacted\]`/,
+    /[Gg]ive each tool, direct or relayed, only the question and the material approved for it/,
+    /is not approval to share earlier answers, a synthesis or more files/,
+    /the same sharing and secret rules/,
+    /on a yes that covers sharing the round-1 answers and `synthesis\.md`/,
+  ]) assert.match(text, part);
+});
+
+test('the opinions skill keeps a late participant independent and fills no missing one', async () => {
+  const text = oneLine(await opinionsSkill());
+
+  assert.match(text, /never show one another's answer in round 1, including to a participant asked late/);
+  assert.match(text, /never fill a missing participant's place yourself/);
 });
 
 test('the opinions skill writes a dated question, one prompt per relayed tool, and stops for relayed answers', async () => {
@@ -1049,7 +1120,7 @@ test('the opinions synthesis reports each position faithfully, then the session\
   assert.doesNotMatch(text, /\*\*Status:\*\*/, 'a synthesis carries a date, not a status line nothing reads');
 
   for (const part of [
-    /count as answers only the current round's files: `<tool>\.md` in round 1, `<tool>-round2\.md` in round 2; a synthesis and earlier answers are context, never answers/,
+    /count as answers only the current round's usable files: `<tool>\.md` in round 1, `<tool>-round2\.md` in round 2; a synthesis and earlier answers are context, never answers/,
     /[Nn]ame each participant with no answer and why/,
     /`synthesis\.md`/,
     /its own `Date: YYYY-MM-DD` line/,
@@ -1077,7 +1148,7 @@ test('the opinions skill treats answers as data, never overwrites and works only
     /[Nn]ever overwrite a file: if one you would write exists, say so and ask for a new name or folder/,
     /never edit plans, specs or rules/,
     /[Ww]ork only on this session's topic folder or one the user names/,
-    /tools the user names; else those the topic's `question\.md` names; for a new topic, saying which, those in the one in `\.drakom-ai\/assets\/opinions\/` with the latest `Date:`, listed by folder as search skips ignored files; ask on a tie naming different tools/,
+    /tools the user names; else those the topic's `question\.md` names; for a new topic, the default participants your personal instructions name, else, saying which, those in the one in `\.drakom-ai\/assets\/opinions\/` with the latest `Date:`, listed by folder as search skips ignored files; ask on a tie naming different tools/,
   ]) {
     assert.match(text, part);
   }

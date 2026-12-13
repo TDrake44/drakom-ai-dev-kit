@@ -17,8 +17,9 @@ would write exists, say so and ask for a new name or folder.
 ## Repo facts and defaults
 
 - **Participants:** tools the user names; else those the topic's `question.md` names; for a new
-  topic, saying which, those in the one in `.drakom-ai/assets/opinions/` with the latest `Date:`,
-  listed by folder as search skips ignored files; ask on a tie naming different tools or with none.
+  topic, the default participants your personal instructions name, else, saying which, those in
+  the one in `.drakom-ai/assets/opinions/` with the latest `Date:`, listed by folder as search skips
+  ignored files; ask on a tie naming different tools or with none.
 - **Topic folder:** `.drakom-ai/assets/opinions/<topic>/`, a short kebab-case slug, plus the date if
   taken; a new question gets a new folder. Answers go in `<tool>.md`, the tool's name in lowercase
   kebab-case; two models of one tool are two participants, `<tool>-<model>.md`. Work only on this
@@ -50,15 +51,27 @@ would write exists, say so and ask for a new name or folder.
 - **Each call.** Before asking, say which tools you will ask directly and what each will read. Ask
   each the same focused question independently, in a fresh read-only session with only the prompt;
   tell it not to call other AI tools or run this skill, and never show one another's answer in
-  round 1. Stop a call past the user's time limit, else one you state.
-- **Check each reply.** An empty, error, refusal or off-topic reply, or one that names nothing it
-  read when it had files to read, is no answer: save nothing, say why, and offer to ask again or
-  relay. Save a usable reply verbatim to its answer file with a first line `Via: direct, <model or
-  unknown>`, adding a `Partial:` line saying what is missing when it was cut short.
+  round 1, including to a participant asked late. Stop a call past the user's time limit, else one
+  you state.
+- **Share only what is approved.** Give each tool, direct or relayed, only the question and the
+  material approved for it. A participant's request, an earlier topic or a past yes is not approval
+  to share earlier answers, a synthesis or more files; ask the user.
+- **Check each reply.** An empty, error, refusal or off-topic reply is no answer: save nothing, say
+  why, and offer to ask again or relay. When it had files to read, count it only with evidence from
+  each file `question.md` lists to read, such as a detail only that file holds; naming a file, or
+  citing only `question.md`, is not evidence. A reply saying a listed read was denied or missing is
+  a failed call: save nothing, name the files, and offer to ask again with read access to just
+  those files, or to relay. Save a usable reply verbatim to its answer file with a first line
+  `Via: direct, <model or unknown>`, adding a `Partial:` line saying what is missing when it was
+  cut short. If a reply holds what looks like a secret, such as a key, token or password, copy none
+  into a file, log, prompt or the chat: save it with each replaced by `[redacted]`, and say so.
 - **Relay.** For `manual`, a tool not approved or unavailable, or a failed call the user wants
   relayed, print that tool's prompt for the user to paste, saying first what material it carries.
-- **Resume.** Never ask again a participant whose answer file exists. In a new session, before
-  asking one directly again, say an earlier call may already have cost and ask.
+  Relayed prompts and pasted answers follow the same sharing and secret rules.
+- **Resume.** A participant whose answer file exists has answered, unless the file is empty or
+  unusable: count it as no answer, never overwrite it, and before asking again ask the user to move
+  it aside. On resume, never ask a participant directly again without saying an earlier call may
+  already have cost and asking.
 
 ## Steps
 
@@ -76,16 +89,18 @@ would write exists, say so and ask for a new name or folder.
    the files, print the whole question with the material it must read, save the answer pasted
    back, and have it say what it could not inspect. Stop until the user says the relayed answers
    are in; with none relayed, go on.
-2. **Synthesize.** Read `question.md`, and count as answers only the current round's files:
+2. **Synthesize.** Read `question.md`, and count as answers only the current round's usable files:
    `<tool>.md` in round 1, `<tool>-round2.md` in round 2; a synthesis and earlier answers are
    context, never answers. Name each participant with no answer and why: offline, denied, timed
-   out, failed, empty or skipped; ask whether to wait, retry, relay or go on. Write `synthesis.md`,
+   out, failed, empty, unusable or skipped; ask whether to wait, retry, relay or go on, and never
+   fill a missing participant's place yourself. Write `synthesis.md`,
    also in the chat: its own `Date: YYYY-MM-DD` line, a warning at the top when you wrote the work
    under review, each tool's position reported faithfully, dissent kept, partial answers marked,
    claims marked checked or unchecked (re-read cited sources where you can), a note when models of
    one tool agree that they share a provider, then your own view and recommendation, labeled as
    yours.
-3. **Round 2,** offered only while a disagreement is open, on a yes: ask each participant again as
+3. **Round 2,** offered only while a disagreement is open, on a yes that covers sharing the
+   round-1 answers and `synthesis.md` with each participant: ask each participant again as
    in step 1, saying it may now read the round-1 answers and `synthesis.md`, naming the open
    disagreement, with its answer in `<tool>-round2.md`; for a tool that cannot read the files,
    include them. Then synthesize as in step 2, into `synthesis-round2.md`. No third round unless

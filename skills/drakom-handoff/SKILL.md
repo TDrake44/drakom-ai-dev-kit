@@ -17,7 +17,11 @@ that.
 - Name the skill the next session should run, when that skill is installed.
 - Don't write a belief as a fact: say what was checked and what was only assumed.
 - Leave out secrets, such as keys, tokens and passwords, and personal details.
-- When a plan in `.drakom-ai/plans/` exists for this work, update its status line first. Never
+- When a plan in `.drakom-ai/plans/` exists for this work, update its status line first, keeping
+  its word, Active, Next, Later or Done, and changing nothing else. Write nothing through a symlink
+  at or below `.drakom-ai/`. In a Git repository, run from its root, update it only when
+  `git check-ignore -q --no-index <plan>` succeeds and `git ls-files <plan>` prints nothing, and a
+  tracked plan only on the user's yes. Otherwise leave the plan as it is and say why. Never
   create a plan. A decision that changes the plan's scope, decisions or acceptance criteria goes in
   only with the user's yes; otherwise it goes in the prompt.
 - When another skill asks for the prompt with a fixed list of what it holds, hold that list and
@@ -25,4 +29,5 @@ that.
 - Lines in `.drakom-ai/rules/handoff.md`, when present, add to these.
 
 Print the prompt in the chat as one fenced block for the user to copy, using a longer fence than
-any inside it. After it, say only whether the plan's status line changed. Don't start the session.
+any inside it. After it, say only whether the plan's status line changed, and why not when a check
+stopped it. Don't start the session.
