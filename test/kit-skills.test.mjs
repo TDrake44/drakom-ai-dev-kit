@@ -1189,7 +1189,12 @@ test('the docs describe direct opinions and reviews with a relay fallback, and h
   assert.match(preferences, /not approval/);
   assert.match(preferences, /only restrict/);
   assert.match(preferences, /never write that line/);
-  assert.match(walkthrough, /`\/drakom-opinions`[^.]*directly/);
+  const walkthroughSections = (await readFile(path.join(repositoryRoot, 'docs/walkthrough.md'), 'utf8')).replaceAll('\r\n', '\n').split(/^#{1,6} /m);
+  const opinionsSections = walkthroughSections.filter((section) => /(?:^|[\s`])\/drakom-opinions\b/m.test(section)).map(oneLine);
+  assert.equal(opinionsSections.length, 1, 'the walkthrough should show the /drakom-opinions command in exactly one section');
+  const [opinionsSection] = opinionsSections;
+  assert.match(opinionsSection, /\bapproved\b[^.]*\bdirectly\b/, 'the opinions section does not say approved tools answer directly');
+  assert.match(opinionsSection, /`manual`[^.]*\b(?:paste|relay)/, 'the opinions section does not offer manual relay');
   assert.doesNotMatch(walkthrough, /still lets you relay prompts/);
   assert.match(walkthrough, /[Aa]nother model of the same tool is not a different provider/);
 });

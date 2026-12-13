@@ -10,6 +10,24 @@ Claude Code, Antigravity and GitHub Copilot. In Codex, use `$` instead.
 
 ![Choose individual skills or delegate a change through a reviewed PR](skills-flow.svg)
 
+## Set up first, if you like
+
+```text
+/drakom-setup
+```
+
+Setup shows a numbered preview and writes nothing until you choose.
+
+- **Empty folder.** It proposes only `.drakom-ai/.gitignore`, so you can plan before you
+  pick a stack. It asks separately before running `git init`.
+- **Existing project.** It keeps your `AGENTS.md`, rules and template. It proposes only
+  what the repository supports, such as a test command found in `CONTRIBUTING.md`.
+- **Your choice.** Reply "apply all", pick numbers, change an item or say "decline all".
+  Declining writes nothing, so a later run may offer the same items again. You can steer
+  it up front with `/drakom-setup skip .worktreeinclude`.
+
+Every example below also works without setup. See [Setting up a project](agent-workflows.md#setting-up-a-project) for details.
+
 ## Take one step at a time
 
 **If the decision is still open**, start with a plan.
@@ -106,8 +124,17 @@ a fresh session works, but never the session that wrote the change. Another mode
 of the same tool is not a different provider. The reviewer must have a fresh
 context and show which revision it read. The author checks its findings before acting.
 
-For a design question, `/drakom-opinions` asks your approved tools the same question
-directly and compares their answers. Add `manual` to relay the prompts yourself.
+### Ask several tools before you decide
+
+```text
+/drakom-opinions Should skipping the startup animation last across launches or apply to one launch?
+```
+
+Tools you've approved answer directly, each in a fresh read-only session. Add `manual`
+to get a prompt for each tool to paste yourself. A tool that isn't approved gets a prompt
+too. If a call fails or comes back empty, the agent saves nothing for it and offers to
+retry or relay. The comparison names any tool without an answer and gives the agent's own
+recommendation. Run it again to resume. Tools that already answered aren't asked twice.
 
 ## Delegate the change in one request
 
@@ -121,8 +148,8 @@ Leave settings and persistence alone.
 
 ![Shipping verifies a work branch, follows checks and brings the merge decision back to you](ship-flow.svg)
 
-The agent can use a plan you've approved or work directly from the request. It
-marks the plan Active before building. It checks for an existing branch and PR,
+The agent works from the request or from a plan you name. Naming a plan approves it,
+and the agent marks it Active before building. Without one, it creates no plan. It checks for an existing branch and PR,
 builds, tests, gets a fresh review and follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 

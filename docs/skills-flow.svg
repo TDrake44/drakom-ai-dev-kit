@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 650" width="660" height="715" role="img" aria-labelledby="title desc">
   <title id="title">Individual skills and delegated work</title>
-  <desc id="desc">Setup is optional. Pick any skill or explicitly delegate a change with drakom-ship. If important problems remain at either review limit, stop and rethink. You decide whether to merge. Cleanup checks local plans and opinion folders over 7 days old.</desc>
+  <desc id="desc">Setup is optional and previews before it writes. Pick any skill or explicitly delegate a change with drakom-ship. If important problems remain at either review limit, stop and rethink. You decide whether to merge. Cleanup checks local plans and opinion folders over 7 days old.</desc>
   <defs>
     <style>
       text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
@@ -26,7 +26,7 @@
 
   <circle cx="36" cy="35" r="10" fill="none" stroke="#a6afff" stroke-width="2.5" stroke-dasharray="4 3"/>
   <text x="60" y="42" class="skill">drakom-setup</text>
-  <text x="572" y="42" text-anchor="end">Set project rules (optional)</text>
+  <text x="572" y="42" text-anchor="end">Preview project setup (optional)</text>
 
   <!-- Dashed links show a possible order. Each skill can run alone. -->
   <text x="26" y="110" class="lead">Pick any step</text>
