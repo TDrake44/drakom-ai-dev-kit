@@ -1,7 +1,8 @@
 # Reviewing on GitHub
 
 For any PR or `post`, check the GitHub remote and `gh auth status` before review. If unavailable,
-post nothing, disclose the gap and offer a local review.
+post nothing, disclose the gap and offer a local review. In every command, substitute the
+verified base repository for `{owner}/{repo}` and its parts, even in a fork checkout.
 
 Bare `post` (no PR named) needs one open PR for the current branch. After `gh auth status`,
 check the intended base repository before review with
@@ -11,7 +12,8 @@ or several, post nothing, say why and offer a local review.
 
 Use the verified repository and PR number throughout. Until the blind risk check is done, read
 only the target identifiers, base, head and diff. Use
-`gh api repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha'` and `gh pr diff <number>`.
+`gh api repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha'` and
+`gh pr diff <number> --repo {owner}/{repo}`.
 For the published review, use the checkout only if it is already clean and matches that pair,
 otherwise use pinned contents. Verify the diff, files and checks against that pair.
 Report checks you cannot verify as gaps. Never count unrelated local work.

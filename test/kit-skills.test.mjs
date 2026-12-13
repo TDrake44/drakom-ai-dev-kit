@@ -1650,6 +1650,12 @@ test('posted conclusions and resolutions belong to GitHub’s revision, includin
   ]) assert.match(github, rule);
 });
 
+test('the blind PR diff uses the verified base repository even in a fork checkout', async () => {
+  const github = oneLine((await reviewSkillFiles()).get('references/github-review.md') ?? '');
+  assert.match(github, /gh pr diff <number> --repo \{owner\}\/\{repo\}/);
+  assert.match(github, /substitute.*verified base repository/i);
+});
+
 test('bare post finds the current branch\'s one open PR and checks GitHub access before reviewing, else posts nothing', async () => {
   const github = (await reviewSkillFiles()).get('references/github-review.md') ?? '';
   const [bare] = itemsWith(github, /[Bb]are `post`/);
