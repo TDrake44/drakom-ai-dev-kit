@@ -20,7 +20,7 @@ Load only the rule files relevant to the active task, not all of them at session
 
 ## 2. Skill Suite
 
-Prefer invoking the standardized skills over ad-hoc prompting. Skills guarantee the appropriate rules and workflows are loaded:
+Prefer invoking the standardized skills over ad-hoc prompting. Each skill explains where to look for relevant rules.
 
 | Skill | Purpose |
 | :--- | :--- |

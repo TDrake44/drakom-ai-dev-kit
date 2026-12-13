@@ -1,0 +1,155 @@
+# From a request to a reviewed pull request
+
+[Quick start](../README.md#quick-start) · [Project setup](agent-workflows.md) · [What changed](#what-changed)
+
+Imagine your app plays an animation at startup. You want callers to be able to skip it.
+Everyone who does nothing should see exactly what they see today.
+
+You can work through this change yourself or delegate it. The examples use Codex's `$`
+prefix. In a client with slash commands, use `/` instead.
+
+![Choose individual skills or delegate a change through a reviewed PR](skills-flow.svg)
+
+## Take one step at a time
+
+**If the decision is still open**, start with a plan.
+
+```text
+$drakom-plan Should the startup animation be optional? Keep existing behavior by default.
+```
+
+The agent checks the project and recommends answers to the decisions it needs from you.
+For example, should the choice last across launches? Suppose you decide on a per-launch
+option. A settings screen and saved preferences can wait. The agent writes the plan locally
+and stops. Use `quick` if you'd prefer a draft with stated assumptions.
+
+**If you already know the answer**, start here instead.
+
+```text
+$drakom-dev Let callers skip the animation with skipStartup: true.
+Keep the current default. Leave settings and persistence alone.
+```
+
+The agent builds and tests that one change. It checks that the opt-in works and existing
+callers still see the animation. Commit and push permissions come from you or your project.
+Use `drakom-handoff` to carry the decisions and remaining work to a fresh session.
+
+## Get a review you can act on
+
+```text
+$drakom-review Check this branch. Only an explicit true should skip the animation.
+```
+
+The reviewer checks the whole change in chat, even if another tool already reviewed
+the same commit under your account. The risk check estimates what could go wrong.
+The reviewer separately examines the behavior and evidence.
+
+![Full review and follow-up lead to a recommendation, with optional fix and post actions](review-flow.svg)
+
+Suppose the change accepts any truthy value. Here's an example of the part you'd act on.
+
+> **Changes recommended**
+>
+> `startup.js:2` skips the animation when a caller passes the string `"false"`.
+> That caller should still see it. Compare the option with the Boolean `true`.
+
+After fixing it, ask for a follow-up.
+
+```text
+$drakom-review continue from your previous review in this chat.
+```
+
+You can also supply a link to a specific posted Drakom review. The reviewer checks
+the fixes, anything they affect and outstanding problems. An unchanged commit can
+still have an unresolved problem. If the previous review can't be verified or the
+target branch has moved, the agent explains why it is reviewing everything again.
+
+A typical summary after the fix might read like this.
+
+> **Approval recommended**
+>
+> The default is preserved. The regression test passes for the string `"false"`.
+>
+> **Optional suggestion** · `startup.test.js:6` could name the input in the test title.
+
+The full report includes which version was checked, by whom, the risk and the checks.
+**Needs a closer look** means there's a gap, such as a test that couldn't run.
+A recommendation never supplies a required GitHub approval.
+
+### Choose what the agent can do
+
+| Request | What happens |
+| --- | --- |
+| `drakom-review` | Report in chat. No edits or posts. |
+| `drakom-review fix` | Fix important problems locally, with up to three review rounds including the first. No push. |
+| `drakom-review post` | Send one GitHub review of the published change. Only confirmed fixes in eligible Drakom or bot threads can be resolved. Human threads stay with their authors. |
+| `drakom-review fix post` | Report on the code GitHub has. If your fix is still local, the finding stays open on GitHub. |
+| `drakom-pr` | Push a prepared branch and open a PR. If one is already open for it, return its link. |
+
+If you authorize a second tool to read this project and use its quota, the agent
+can send a focused review brief through a supported interface. An isolated reviewer
+in the same tool or a fresh session also works. A new model name alone proves
+nothing about independence. The reviewer must have a fresh context and show which
+revision it read. The author checks its findings before acting.
+
+For a design question, `drakom-opinions` still lets you relay prompts to different
+tools yourself and compare their answers.
+
+## Delegate the change in one request
+
+Use this **instead of** walking through the steps above when you're comfortable
+authorizing commits, pushes and a GitHub PR for this change.
+
+```text
+$drakom-ship Add skipStartup: true as a per-launch option. Preserve the default.
+Leave settings and persistence alone.
+```
+
+![Shipping verifies a work branch, follows checks and brings the merge decision back to you](ship-flow.svg)
+
+The agent can use a plan you've approved or work directly from the request. It
+checks for an existing branch and PR, builds, tests, gets a fresh review and
+follows the published change. It respects draft requirements and stops for
+material decisions. Tool permissions and branch protections still apply.
+
+If CI fails, the agent checks whether this change caused it. A repair includes
+a fix, verification and a fresh look at the affected code. Local review and CI
+share three repair rounds. The same check failing twice stops the run. Suggestions
+and unrelated bugs don't consume rounds. If the target changes, the old review
+cannot establish readiness for the new version.
+
+| Result | What it means for you |
+| --- | --- |
+| **Blocked** | Something prevents safe progress. For example, the local change is tested but there's no reviewer to clear it for the first push. |
+| **Needs inspection** | A PR exists, but it's a draft, a required check or approval is pending, or evidence is incomplete. |
+| **Ready to merge** | The current PR meets the request and the project's checks, independent review and merge conditions. You still decide whether to merge. |
+
+To resume, invoke `drakom-ship` again with the existing PR or branch and the original
+task. Include the earlier summary if the agent can't see it. The agent checks ownership,
+prior failures and repairs before proceeding. It won't open a duplicate just because
+the previous session lost its connection.
+
+## What changed
+
+| Previously | Now |
+| --- | --- |
+| Several skills ended by asking which step or session to start next. | Standalone requests end at the requested result. One explicit ship request authorizes the routine steps together. |
+| An earlier review under the same GitHub account could narrow what the next tool saw. | Start with the whole change. Name an earlier review to continue it. |
+| A report could say “No open issues” above a nit and count PR wording edits alongside bugs. | The recommendation leads. Suggestions are optional. A materially misleading description gets one correction. Editorial changes stay out of fix counts. |
+| Opening a PR could create a preference file even after declining a template. | Opening uses a fallback in memory. Install templates through setup. Declining that offer writes no preference. |
+| Reusing a risk result could depend on the last commit alone. | Check both sides of the change and the working tree. A local fix cannot resolve a remote finding. |
+| The kit's own project rules prohibited calling a second tool for review. | An authorized, supported reviewer can work from a fresh brief. The separate blind risk check stays in the current tool here. |
+
+**What stays optional.** No new service, provider registry or background process
+is required. Use `drakom-setup` for project rules and `drakom-cleanup` to inspect
+local plans and older opinion folders. A ship run follows checks during that
+session. It does not keep watching after the session ends.
+
+**What we tried.** In a disposable JavaScript project, an agent used the shipping
+skill to add this option, test it and commit locally. It stopped with **Blocked**
+when independent review and a remote were unavailable. A separate reviewer found
+a missing lowercase conversion in another Git example and respected an explicit
+exclusion. We simulated PR and CI decisions, including a moving base, a repeated
+failure and a draft after interruption. These examples do not establish that
+every client behaves identically. Live pushes, PR creation, CI repairs and thread
+resolution were outside the trial.

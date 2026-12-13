@@ -1553,10 +1553,10 @@ test('the rules README and the README say a repo may name a risk-check model, an
   assert.match(line, /may name the model for the blind risk check, here or in `AGENTS\.md`; most repos don't need to/);
   assert.doesNotMatch(line, /tier/);
 
-  const quickStart = oneLine(
-    (await readFile(path.join(repositoryRoot, 'README.md'), 'utf8')).replaceAll('\r\n', '\n').match(/^## Quick start\n([\s\S]*?)(?=\n## )/m)?.[1] ?? '',
+  const preferences = oneLine(
+    (await readFile(path.join(repositoryRoot, 'README.md'), 'utf8')).replaceAll('\r\n', '\n').match(/^## Review preferences\n([\s\S]*?)(?=\n## )/m)?.[1] ?? '',
   );
-  assert.match(quickStart, /name one in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`/);
+  assert.match(preferences, /name one in `\.drakom-ai\/rules\/review\.md` or `AGENTS\.md`/);
 });
 
 test('the rules README says any rule file can go in the folder and starts with an empty "Topic rules" list', async () => {

@@ -57,3 +57,24 @@ test('ship distinguishes withheld publication, a moving base and missing evidenc
   assert.match(text, /initial failure.*counts/i);
   assert.match(text, /shared account.*independence/i);
 });
+
+test('the walkthrough links accessible diagrams and uses the skill outcomes', async () => {
+  const guide = await readFile(new URL('../docs/walkthrough.md', import.meta.url), 'utf8');
+  const readme = await readFile(new URL('../README.md', import.meta.url), 'utf8');
+  assert.ok(readme.includes('(docs/walkthrough.md)'));
+  for (const [kind, skill, decisions] of [
+    ['skills', 'ship', ['drakom-ship', 'drakom-review']],
+    ['review', 'review', ['Changes recommended', 'Needs a closer look', 'Approval recommended']],
+    ['ship', 'ship', ['Blocked', 'Needs inspection', 'Ready to merge']],
+  ]) {
+    const name = `${kind}-flow.svg`;
+    const diagram = await readFile(new URL(`../docs/${name}`, import.meta.url), 'utf8');
+    assert.ok(guide.includes(`](${name})`));
+    assert.match(diagram, /<title\b[^>]*>[^<]+<\/title>/);
+    assert.match(diagram, /<desc\b[^>]*>[^<]+<\/desc>/);
+    const instructions = await readFile(new URL(`../skills/drakom-${skill}/SKILL.md`, import.meta.url), 'utf8');
+    for (const decision of decisions) {
+      for (const surface of [guide, diagram, instructions]) assert.ok(surface.includes(decision), decision);
+    }
+  }
+});

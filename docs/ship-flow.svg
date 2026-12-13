@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 931" width="1040" height="931" role="img" aria-labelledby="title desc">
+<title id="title">One request, one pull request</title>
+<desc id="desc">Work on a scoped branch and verify it independently before publishing. Repair confirmed problems on the same branch within a shared limit. Stop with a reason, wait for human inspection or leave a ready PR unmerged.</desc>
+<defs>
+<style>
+text { font-family: "Segoe UI", Arial, sans-serif; }
+.title { font-size: 34px; font-weight: 700; letter-spacing: -1px; }
+.lead { font-size: 19px; }
+.label { font-size: 15px; font-weight: 700; letter-spacing: 1.6px; }
+.name { font-family: ui-monospace, Consolas, monospace; font-size: 20px; font-weight: 700; }
+.head { font-size: 22px; font-weight: 700; }
+.body { font-size: 18px; }
+.small { font-size: 15px; font-weight: 600; }
+</style>
+<marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#086257"/></marker>
+</defs>
+<rect x="0" y="0" width="1040" height="931" rx="20" fill="#f6f8f6" stroke="#f6f8f6"/>
+<text x="40" y="43" class="label" fill="#086257" text-anchor="start">DRAKOM    /    03     SHIP</text>
+<text x="40" y="90" class="title" fill="#152c3a" text-anchor="start">One request, one pull request</text>
+<text x="40" y="125" class="lead" fill="#466171" text-anchor="start">Invoke drakom-ship for one change. Keep the final merge decision.</text>
+<path d="M70 204v92" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="70" cy="198" r="16" fill="#086257"/>
+<text x="70" y="203" class="small" fill="#ffffff" text-anchor="middle">1</text>
+<text x="106" y="194" class="head" fill="#152c3a" text-anchor="start">Agree on the outcome</text>
+<text x="106" y="223" class="body" fill="#466171" text-anchor="start">Check scope, branch, access and existing PRs.</text>
+<path d="M70 296v92" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="70" cy="290" r="16" fill="#086257"/>
+<text x="70" y="295" class="small" fill="#ffffff" text-anchor="middle">2</text>
+<text x="106" y="286" class="head" fill="#152c3a" text-anchor="start">Build and test locally</text>
+<text x="106" y="315" class="body" fill="#466171" text-anchor="start">Commit only the requested change.</text>
+<path d="M70 388v92" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="70" cy="382" r="16" fill="#086257"/>
+<text x="70" y="387" class="small" fill="#ffffff" text-anchor="middle">3</text>
+<text x="106" y="378" class="head" fill="#152c3a" text-anchor="start">Get a fresh review</text>
+<text x="106" y="407" class="body" fill="#466171" text-anchor="start">Check the exact change before pushing.</text>
+<path d="M70 480v92" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
+<circle cx="70" cy="474" r="16" fill="#086257"/>
+<text x="70" y="479" class="small" fill="#ffffff" text-anchor="middle">4</text>
+<text x="106" y="470" class="head" fill="#152c3a" text-anchor="start">Open or reuse one PR</text>
+<text x="106" y="499" class="body" fill="#466171" text-anchor="start">Respect the project’s draft policy.</text>
+<circle cx="70" cy="566" r="16" fill="#086257"/>
+<text x="70" y="571" class="small" fill="#ffffff" text-anchor="middle">5</text>
+<text x="106" y="562" class="head" fill="#152c3a" text-anchor="start">Follow CI and feedback</text>
+<text x="106" y="591" class="body" fill="#466171" text-anchor="start">Check the published version again.</text>
+<rect x="636" y="161" width="364" height="161" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
+<text x="657" y="194" class="label" fill="#9b431d" text-anchor="start">PAUSE BEFORE PUSHING</text>
+<text x="657" y="233" class="body" fill="#152c3a" text-anchor="start">If access or a fresh reviewer</text>
+<text x="657" y="260" class="body" fill="#152c3a" text-anchor="start">is missing, keep the work local.</text>
+<text x="657" y="292" class="small" fill="#466171" text-anchor="start">Explain what the user needs to do.</text>
+<rect x="636" y="351" width="364" height="237" rx="14" fill="#dbf5ea" stroke="#dbf5ea"/>
+<text x="657" y="386" class="label" fill="#086257" text-anchor="start">CONFIRMED PROBLEM</text>
+<text x="657" y="424" class="head" fill="#152c3a" text-anchor="start">Fix, test and review again.</text>
+<text x="657" y="461" class="body" fill="#152c3a" text-anchor="start">Up to three repair rounds total</text>
+<text x="657" y="487" class="body" fill="#152c3a" text-anchor="start">across local work and CI.</text>
+<text x="657" y="530" class="body" fill="#152c3a" text-anchor="start">Stop if the same check fails</text>
+<text x="657" y="556" class="body" fill="#152c3a" text-anchor="start">twice. Skip optional suggestions.</text>
+<path d="M565 566H633" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M636 389H569" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round" marker-end="url(#arrow)"/>
+<path d="M70 583V639H981" fill="none" stroke="#ccd9d8" stroke-width="2" stroke-linejoin="round"/>
+<text x="40" y="688" class="head" fill="#152c3a" text-anchor="start">What comes back to you</text>
+<rect x="40" y="717" width="304" height="178" rx="14" fill="#ffeddd" stroke="#ffeddd"/>
+<text x="58" y="757" class="head" fill="#9b431d" text-anchor="start">Blocked</text>
+<path d="M58 774h30" fill="none" stroke="#9b431d" stroke-width="2" stroke-linejoin="round"/>
+<text x="58" y="805" class="body" fill="#152c3a" text-anchor="start">A decision, failed check</text>
+<text x="58" y="834" class="body" fill="#152c3a" text-anchor="start">or missing access</text>
+<text x="58" y="863" class="body" fill="#152c3a" text-anchor="start">prevents progress.</text>
+<rect x="368" y="717" width="304" height="178" rx="14" fill="#ffffff" stroke="#ccd9d8"/>
+<text x="386" y="757" class="head" fill="#152c3a" text-anchor="start">Needs inspection</text>
+<path d="M386 774h30" fill="none" stroke="#152c3a" stroke-width="2" stroke-linejoin="round"/>
+<text x="386" y="805" class="body" fill="#152c3a" text-anchor="start">A draft, pending check,</text>
+<text x="386" y="834" class="body" fill="#152c3a" text-anchor="start">approval or evidence</text>
+<text x="386" y="863" class="body" fill="#152c3a" text-anchor="start">still needs attention.</text>
+<rect x="696" y="717" width="304" height="178" rx="14" fill="#dbf5ea" stroke="#dbf5ea"/>
+<text x="714" y="757" class="head" fill="#086257" text-anchor="start">Ready to merge</text>
+<path d="M714 774h30" fill="none" stroke="#086257" stroke-width="2" stroke-linejoin="round"/>
+<text x="714" y="805" class="body" fill="#152c3a" text-anchor="start">The current PR meets</text>
+<text x="714" y="834" class="body" fill="#152c3a" text-anchor="start">all requirements.</text>
+<text x="714" y="863" class="body" fill="#152c3a" text-anchor="start">You choose when to merge.</text>
+</svg>

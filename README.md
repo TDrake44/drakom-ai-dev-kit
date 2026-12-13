@@ -3,40 +3,72 @@
 [![CI](https://img.shields.io/github/actions/workflow/status/TDrake44/drakom-ai-dev-kit/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/TDrake44/drakom-ai-dev-kit/actions)
 [![license](https://img.shields.io/github/license/TDrake44/drakom-ai-dev-kit?style=flat-square)](LICENSE)
 
-A set of agent skills for planning, building, reviewing and opening pull
-requests, with project rules kept in one place, for Claude Code, OpenAI Codex,
-Antigravity and GitHub Copilot.
+Use a coding agent to plan a change, build it, get a second opinion or take it
+through a reviewed GitHub pull request. You choose where to start and when to merge.
 
-I built this for my own hobby projects, to spend less time steering agents
-through the same workflow and maintaining duplicate agent configuration.
+Drakom is a collection of Markdown skills. Your agent runs the work using your
+project's tools. You can start with a single skill and no project setup.
 
 ## Quick start
 
-Install the skills with the [`skills` CLI](https://github.com/vercel-labs/skills)
-for every project on your machine (user level):
+Install from GitHub with the [skills installer](https://github.com/vercel-labs/skills).
+Omit `-g` for a project installation.
 
 ```bash
 npx skills add TDrake44/drakom-ai-dev-kit -g
-npx skills update -g    # later, to update
 ```
 
-For one project (project level), run it in that project without `-g`; the
-`skills` CLI then keeps its copies and a `skills-lock.json` in the project.
+**Trying this branch before it merges?** From this checkout use `npx skills add ./ -g`
+instead. The GitHub command installs the default branch.
 
-Then ask your AI assistant to run the setup skill in your repository:
+Try a review on a branch with changes. In Codex use the first prompt. In clients
+with slash commands such as Claude Code, use the second.
 
 ```text
-/drakom-setup    # Claude Code, Antigravity, GitHub Copilot
-$drakom-setup    # OpenAI Codex CLI
+$drakom-review Check this branch for regressions.
+/drakom-review Check this branch for regressions.
 ```
 
-It creates the `.drakom-ai/` folders, offers the rest of the context below and
-proposes project-specific rules from repository evidence, writing each only on
-your yes.
+The report stays in chat. To delegate a change including publication,
+ask for `drakom-ship` explicitly. It can commit and push a work branch,
+open a GitHub PR and fix problems. It leaves the PR unmerged.
 
-The blind risk check in drakom-review and drakom-pr picks a light model from
-your tool's own model list (`haiku` in Claude Code). To choose the model, name
-one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
+[Follow one example from request to PR](docs/walkthrough.md) ·
+[Project rules and worktrees](docs/agent-workflows.md)
+
+![Choose a standalone skill or delegate a change with drakom-ship](docs/skills-flow.svg)
+
+## Included skills
+
+| Skill | When to use it |
+| --- | --- |
+| `drakom-plan` | Decide what to build. Get a local plan and stop before code. Use `quick` to skip the interview. |
+| `drakom-dev` | Build from a request or plan, test first and check the change locally. |
+| `drakom-review` | Review the whole change. Use `continue` for a follow-up, `fix` for up to three rounds and `post` to publish one GitHub review. |
+| `drakom-ship` | Delegate one change through a reviewed PR and follow its checks. |
+| `drakom-pr` | Open a prepared branch as a GitHub PR. |
+| `drakom-setup` | Create project context or use `audit` to inspect the rules. |
+| `drakom-handoff` | Get a short prompt to resume in a fresh session. |
+| `drakom-opinions` | Compare answers from several tools at any step. You relay the prompts. |
+| `drakom-cleanup` | Inspect local plans and opinion folders over 7 days old. Approve cleanup before anything changes. |
+
+The planning interview adapts Matt Pocock's [grilling](https://github.com/mattpocock/skills)
+skill (MIT). For installation and prompts, use the conventions of your agent.
+Available tools, permission prompts and independent review support vary by client.
+
+## Review preferences
+
+For an independent review, the agent can use an isolated reviewer or a fresh
+session. Another provider is optional and requires permission to share the
+relevant code and use its quota. Installing a tool grants no such permission.
+
+The separate risk check looks at what could go wrong from the diff alone.
+To choose its model, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
+Most projects can use the default.
+
+## Updating
+
+Use `npx skills update -g` to update global installations.
 
 Coming from a version that used the `drakom-ai` command? Follow the one-time
 cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
@@ -45,28 +77,6 @@ Upgrading from 0.7.0, where `drakom-setup` and `drakom-cleanup` had other
 names? Run `npx skills remove -g drakom-ai-setup drakom-plan-audit`, then
 `npx skills add TDrake44/drakom-ai-dev-kit -g`; for a project install, run both
 without `-g`.
-
-## Included skills
-
-| Skill | When to use it |
-| --- | --- |
-| `drakom-setup` | Create the `.drakom-ai/` folders, offer an `AGENTS.md`, a pointer line, `.worktreeinclude` and a pull request template, each written only on a yes, and propose project-specific rules for approval. `audit` checks the existing rules and changes nothing unasked. |
-| `drakom-plan` | Turn a request into a plan file before any code: an interview on the open decisions, each with a recommended answer (`quick` skips it), and an offer to split it into smaller plans when the work outgrows one pull request. The interview is adapted from Matt Pocock's [`grilling`](https://github.com/mattpocock/skills) skill (MIT). |
-| `drakom-dev` | Build one pull request's worth of work from a plan or a request, test first, then run the repo's checks, re-read the diff and report. |
-| `drakom-review` | Review the whole change in chat. Use `continue` with an earlier review to check fixes, `fix` for up to three rounds and `post` for one GitHub review. |
-| `drakom-ship` | Explicitly delegate one change through a reviewed GitHub PR and bounded repairs. Leaves the merge to you. |
-| `drakom-pr` | Open a pull request on GitHub: a risk check from the diff alone, a description from the repo's template within its word budget (or a starter used in memory), and the link recorded in the plan; never merges, replies or resolves threads. |
-| `drakom-handoff` | Write a prompt for a fresh session to pick up the next step, printed in the chat to copy. |
-| `drakom-opinions` | Get second opinions or research from several AI tools on a question, a topic, a plan or a change: it writes the question and one prompt per tool, you paste each prompt into its tool, and it synthesizes the answers with its own recommendation. No tool runs another, so it needs no API keys and doesn't rely on a provider allowing one agent to drive another's CLI, which Anthropic's and OpenAI's terms don't clearly allow. Antigravity's [terms](https://antigravity.google/terms) now allow calling its CLI from another agent. |
-| `drakom-cleanup` | See where your local plans stand and clean up after merges: stale statuses, broken links, finished plans offered in one list with the opinion folders only they link to, and other opinion folders over 7 days old. It reports first and changes, moves or deletes nothing without your yes, which can cover a whole list. |
-
-## How the skills flow together
-
-![Swimlane flowchart of the Drakom AI Dev Kit skills across fresh contexts, the main session, your approvals and GitHub](docs/skills-flow.svg)
-
-Each skill runs on its own. Start with a request or an existing branch. A plan stops
-before code, a build stops before publication, and a review stays in chat unless you
-ask for more. Use `drakom-handoff` to change sessions. `drakom-opinions` fits at any step.
 
 ## Project layout
 
@@ -78,7 +88,7 @@ ask for more. Use `drakom-handoff` to change sessions. `drakom-opinions` fits at
   specs/                 # Shared specifications and decisions
   assets/                # Local, ignored screenshots, logs and opinion rounds
 AGENTS.md / CLAUDE.md    # Agent entry points
-.worktreeinclude         # Copies the ignored plans and assets into new worktrees
+.worktreeinclude         # Lists ignored files for supported worktree tools
 ```
 
 Any rule file can go in `.drakom-ai/rules/`; the skills load it when `AGENTS.md`,
@@ -105,7 +115,7 @@ pnpm test
 ```
 
 To try a skill change before it merges, install it from the checkout with
-`npx skills add ./ -g --skill <name>`.
+`npx skills add ./ -g --skill drakom-review` (for review).
 
 ## License
 
