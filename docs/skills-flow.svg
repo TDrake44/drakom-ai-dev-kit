@@ -42,10 +42,9 @@
   <text x="59" y="354" class="skill">drakom-pr</text>
 
   <!-- The solid path starts only with an explicit ship request. -->
-  <text x="289" y="110" class="heading">Delegate a change</text>
-  <path class="rail" d="M300 150V381Q300 397 284 397H182"/>
-  <use href="#node" x="300" y="150"/>
-  <text x="324" y="157" class="skill">drakom-ship</text>
+  <text x="289" y="110" class="skill">drakom-ship</text>
+  <text x="289" y="157">Delegate a change</text>
+  <path class="rail" d="M300 204V381Q300 397 284 397H182"/>
   <use href="#node" x="300" y="204"/>
   <text x="324" y="211">Build and test</text>
   <use href="#check" x="300" y="252"/>

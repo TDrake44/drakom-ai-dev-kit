@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 680" width="660" height="748" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 770" width="660" height="847" role="img" aria-labelledby="title desc">
   <title id="title">Shipping a change through local and GitHub review</title>
-  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. GitHub repairs start at zero. Each attempt includes testing and fresh review. Only push a verified repair. Stop if important issues remain at either limit. You decide whether to merge.</desc>
+  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. GitHub repairs start at zero. Each attempt includes testing and fresh review. Only push a verified repair. If an important issue remains on local review three or after GitHub repair three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
   <defs>
     <style>
       text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
@@ -14,13 +14,16 @@
     <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
       <path d="M0 0 10 5 0 10Z" fill="#949fff"/>
     </marker>
-    <g id="check" fill="#0e3b3b" stroke="#4bdac3" stroke-width="2.5">
-      <circle r="10"/>
-      <path d="m-5 0 3.5 3.5 6.5-7" fill="none"/>
+    <marker id="halt" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#ff9d92"/>
+    </marker>
+    <g id="blocked">
+      <path d="M-12-5l7-7h10l7 7v10l-7 7H-5l-7-7Z" fill="#482326" stroke="#ff9d92" stroke-width="2"/>
+      <path d="M-6 0H6" stroke="#ff9d92" stroke-width="3"/>
     </g>
   </defs>
-  <rect width="600" height="680" rx="12" fill="#0d111c"/>
-  <path d="M24 67H576M24 510H576" stroke="#303b51" stroke-width="2"/>
+  <rect width="600" height="770" rx="12" fill="#0d111c"/>
+  <path d="M24 67H576M24 645H576" stroke="#303b51" stroke-width="2"/>
   <g stroke="#a6afff" stroke-width="2.5" fill="none">
     <circle cx="30" cy="26" r="4"/><circle cx="30" cy="46" r="4"/><circle cx="48" cy="26" r="4"/>
     <path d="M30 30V42M48 30Q48 39 30 39"/>
@@ -28,39 +31,54 @@
   <text x="64" y="43" class="skill">drakom-ship</text>
   <text x="574" y="42" text-anchor="end">One change · One PR</text>
 
-  <!-- Advance as soon as the current revision is clear. -->
-  <path class="rail" d="M40 108V191" marker-end="url(#arrow)"/>
-  <circle cx="40" cy="104" r="7" fill="#282e60" stroke="#a6afff" stroke-width="3"/>
-  <text x="68" y="111" class="heading">Build and test locally</text>
-  <use href="#check" x="40" y="207"/>
-  <text x="68" y="214" class="heading fresh">Fresh review</text>
-  <text x="68" y="243">Up to 3 local reviews</text>
-  <path class="rail" d="M40 218V275" marker-end="url(#arrow)"/>
-  <path class="rail" d="M243 207H550Q570 207 570 187V161Q570 141 550 141H46" marker-end="url(#arrow)"/>
-  <text x="68" y="181">Important issue?</text>
-  <text x="425" y="181" text-anchor="middle">Fix and test</text>
+  <!-- The left path advances only on a clear result. -->
+  <circle cx="44" cy="102" r="7" fill="#282e60" stroke="#a6afff" stroke-width="3"/>
+  <text x="70" y="109" class="heading">Build and test locally</text>
+  <path class="rail" d="M44 110V133" marker-end="url(#arrow)"/>
+  <rect x="26" y="137" width="278" height="81" rx="7" fill="#103534" stroke="#49d9bf" stroke-width="2"/>
+  <text x="46" y="170" class="heading fresh">Fresh review</text>
+  <text x="46" y="200">Up to 3 local reviews</text>
 
-  <circle cx="40" cy="290" r="7" fill="#282e60" stroke="#a6afff" stroke-width="3"/>
-  <text x="68" y="297" class="heading">Push and open or reuse the PR</text>
-  <path class="rail" d="M40 298V393" marker-end="url(#arrow)"/>
-  <use href="#check" x="40" y="409"/>
-  <text x="68" y="416" class="heading fresh">PR review and CI</text>
-  <text x="68" y="445">Up to 3 GitHub repairs</text>
-  <path class="rail" d="M294 409H550Q570 409 570 389V347Q570 327 550 327H46" marker-end="url(#arrow)"/>
-  <text x="68" y="375">Issue or CI failure?</text>
-  <text x="425" y="361" text-anchor="middle">Fix, test and review</text>
-  <text x="425" y="389" text-anchor="middle">Push only if clear</text>
-  <path class="rail" d="M40 420V459" marker-end="url(#arrow)"/>
-  <path d="M40 462l12 12-12 12-12-12Z" fill="#503914" stroke="#ffbf50" stroke-width="2.5"/>
-  <text x="68" y="482" class="heading you">Ready to merge? You decide.</text>
+  <path class="rail" d="M285 219V235Q285 249 299 249H554Q572 249 572 231V173Q572 155 554 155H309" marker-end="url(#arrow)"/>
+  <text x="439" y="184" text-anchor="middle">Important issue on</text>
+  <text x="439" y="210" text-anchor="middle">review 1 or 2?</text>
+  <text x="439" y="237" text-anchor="middle" class="heading">Fix and test</text>
+  <path d="M130 219V265Q130 275 140 275H148" fill="none" stroke="#ff9d92" stroke-width="2.5" marker-end="url(#halt)"/>
+  <use href="#blocked" x="165" y="275"/>
+  <text x="188" y="282" class="stop">Blocked · Important issue on review 3</text>
 
-  <path d="M28 540l7-7h10l7 7v10l-7 7H35l-7-7Z" fill="#482326" stroke="#ff9d92" stroke-width="2"/>
-  <path d="M34 545h12" stroke="#ff9d92" stroke-width="3"/>
-  <text x="68" y="552" class="heading stop">Blocked · Stop and rethink</text>
-  <text x="68" y="581">An important issue remains at either limit</text>
-  <text x="68" y="609">or the same check fails twice.</text>
-  <circle cx="40" cy="646" r="10" stroke="#ffca70" stroke-width="2.5" fill="none"/>
-  <path d="M40 639V646L45 649" fill="none" stroke="#ffca70" stroke-width="2.5"/>
-  <text x="68" y="653" class="heading you">Needs inspection</text>
-  <text x="306" y="653">Pending checks or reviews</text>
+  <path class="rail" d="M44 219V307" marker-end="url(#arrow)"/>
+  <text x="63" y="269" class="fresh">Clear</text>
+  <circle cx="44" cy="321" r="7" fill="#282e60" stroke="#a6afff" stroke-width="3"/>
+  <text x="70" y="328" class="heading">Push and open or reuse the PR</text>
+  <path class="rail" d="M44 329V352" marker-end="url(#arrow)"/>
+
+  <!-- A repair is an attempt even if its verification prevents a push. -->
+  <rect x="26" y="356" width="278" height="81" rx="7" fill="#103534" stroke="#49d9bf" stroke-width="2"/>
+  <text x="46" y="389" class="heading fresh">PR review and CI</text>
+  <text x="46" y="419">Up to 3 GitHub repairs</text>
+  <path class="rail" d="M285 438V477Q285 491 299 491H554Q572 491 572 473V389Q572 371 554 371H309" marker-end="url(#arrow)"/>
+  <text x="439" y="398" text-anchor="middle">Important issue and</text>
+  <text x="439" y="424" text-anchor="middle">attempts left?</text>
+  <text x="439" y="452" text-anchor="middle" class="heading">Fix, test, review</text>
+  <text x="439" y="479" text-anchor="middle">Push only if clear</text>
+  <path class="rail" d="M130 438V504"/>
+  <path d="M130 504Q130 514 140 514H148" fill="none" stroke="#ff9d92" stroke-width="2.5" marker-end="url(#halt)"/>
+  <use href="#blocked" x="165" y="514"/>
+  <text x="188" y="521" class="stop">Blocked · Important issue after repair 3</text>
+
+  <path d="M130 504V556Q130 566 140 566H154" stroke="#ffca70" stroke-width="2.5" fill="none"/>
+  <circle cx="165" cy="566" r="10" stroke="#ffca70" stroke-width="2.5" fill="none"/>
+  <path d="M165 559V566L170 569" fill="none" stroke="#ffca70" stroke-width="2.5"/>
+  <text x="188" y="573" class="you">Pending · Needs inspection</text>
+
+  <path class="rail" d="M44 438V591" marker-end="url(#arrow)"/>
+  <text x="63" y="508" class="fresh">Clear</text>
+  <path d="M44 596l12 12-12 12-12-12Z" fill="#503914" stroke="#ffbf50" stroke-width="2.5"/>
+  <text x="70" y="616" class="heading you">Ready to merge? You decide.</text>
+
+  <use href="#blocked" x="44" y="677"/>
+  <text x="70" y="684" class="heading stop">Blocked · Stop and rethink</text>
+  <text x="70" y="713">The agent lists the issues and waits for you.</text>
+  <text x="70" y="740">It stops sooner if the same check fails twice.</text>
 </svg>
