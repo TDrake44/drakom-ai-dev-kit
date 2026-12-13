@@ -194,7 +194,8 @@ After repairs and checks, the shipping agent posts one final review on the verif
 PR commit, including on a draft. The reviewer stays read-only. Earlier rounds stay in
 chat. The GitHub review is a `COMMENT` with the recommendation, findings, fixes and checks.
 It grants no approval and leaves threads alone. Say “keep reviews in chat” to skip the post.
-On resume the agent checks for an existing post and returns its link to avoid duplicates.
+On resume the agent links to a verified existing post. If the posting account changed
+or the earlier review is stale, it reports the gap and withholds a second post.
 
 ### Two separate limits
 

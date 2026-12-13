@@ -176,8 +176,10 @@ If stopping with findings, report only those verified on the published revision.
   `<!-- drakom-ship final body-sha256=<digest> -->` before the footer. Hash the exact UTF-8
   description (empty if absent) and include both full commit SHAs in the report.
   Never approve or request changes through GitHub.
-- Check existing reviews before posting, including on resume or after an uncertain result.
-  Match the signed-in author, PR, commits, submitted `COMMENT`, final marker and description digest.
+- Before posting, including on resume or after an uncertain result, check all pages of
+  reviews from all authors for a final marker. If a marker has a different or unverified author,
+  withhold the post and report the possible duplicate. Never trust a marker alone.
+  Verify submission and match the signed-in author, PR, commits, final marker and description digest.
   Reuse a confirmed post to avoid a duplicate. If the existing final post is stale, report
   the mismatch and do not repost without new permission. If uncertain or blocked, stop
   writing and report the gap. Verify the submitted review and include its review link
