@@ -634,11 +634,16 @@ test('the cleanup skill acts as if no earlier kit version existed', async () => 
   }
 });
 
-test('cleanup reads the pull request line the pull request skill writes', async () => {
+test('both PR writers record the link where cleanup looks for it', async () => {
   const audit = oneLine(await cleanupSkill());
   const pr = oneLine((await prSkillFiles()).get('SKILL.md') ?? '');
+  const ship = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
 
-  for (const text of [audit, pr]) assert.ok(text.includes('`**Pull request:** <url>`'), text.slice(0, 80));
+  assert.match(audit, /`\*\*Pull request:\*\* <url>` lines among the paragraphs after the header/);
+  for (const text of [pr, ship]) {
+    assert.match(text, /`\*\*Pull request:\*\* <url>` as its own paragraph after the header/);
+    assert.match(text, /update the status line/i);
+  }
 });
 
 test('cleanup checks a listed pull request with gh, and leaves a plan without the line as it was', async () => {

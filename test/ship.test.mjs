@@ -58,6 +58,16 @@ test('local review and GitHub repairs have independent limits that survive resum
   assert.doesNotMatch(text, /three repair rounds total|shared (?:limit|budget)/i);
 });
 
+test('the kit requires separate authorization for PR follow-up and treats drafts as pending', async () => {
+  const agents = await readFile(new URL('../AGENTS.md', import.meta.url), 'utf8');
+  const policy = agents.split('**After Opening a Pull Request**')[1]?.split('* **Runtime**')[0] ?? '';
+  assert.match(policy, /drakom-pr.*stops.*link/i);
+  assert.match(policy, /explicitly authorized/i);
+  assert.match(policy, /three.*attempts.*when.*starts/i);
+  assert.match(policy, /fresh review.*before.*push/i);
+  assert.match(policy, /draft.*Needs inspection/i);
+});
+
 test('the documented preflight detects staged, unstaged and untracked changes in a real repo', async (t) => {
   const text = await readFile(source, 'utf8');
   const command = text.match(/`git status (--porcelain=v1 --untracked-files=all)`/);

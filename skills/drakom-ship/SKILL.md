@@ -83,8 +83,9 @@ attempt to continue local work.
   stop and explain the gap.
 - Confirm the published head matches the reviewed commit. Open or reuse the matching GitHub PR.
   Use the repo template or summarize the outcome, risk, checks, review and undo steps.
-  Include manual checks. Follow draft rules. Record
-  `**Pull request:** <url>` in the existing local plan when safe. Keep private notes local.
+  Include manual checks. Follow draft rules. If the existing local plan is safe to edit,
+  record `**Pull request:** <url>` as its own paragraph after the header and any existing
+  PR links. Skip duplicates on resume. Update the status line. Keep private notes local.
 - Watch required CI and configured reviews on the published revision. Use the repo's wait
   limit or up to 30 minutes total. Do not wait for an unconfigured bot. Pending stays pending.
 
