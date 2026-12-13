@@ -347,12 +347,14 @@ test('the handoff skill updates only a safe plan\'s status, keeps its word and s
   for (const part of [
     /keeping its word, Active, Next, Later or Done/,
     /[Ww]rite nothing through a symlink at or below `\.drakom-ai\/`/,
-    /a tracked plan only on the user's yes/,
-    /[Oo]therwise leave the plan as it is and say why/,
+    /When `git ls-files` names the plan, it is tracked: the user's explicit yes allows updating it, an exception to the tracked-file rule only, never to running and passing the checks/,
+    /or a rule above is unmet, leave the plan as it is and say what is blocked/,
     /[Aa]im for 50–100 words/,
     /fixed list[^.]*leave the plan as it is/,
     /say only whether the plan's status line changed, and why not when a check stopped it/,
   ]) assert.match(text, part);
+  assertChecksRunForReal(text, 'the handoff skill');
+  assert.doesNotMatch(text, /a tracked plan only on the user's yes/, 'an empty ls-files and a yes for a tracked plan cannot both hold');
   const ignored = text.match(/`git (check-ignore [^`]+)` succeeds/);
   const tracked = text.match(/`git (ls-files [^`]+)` prints nothing/);
   assert.ok(ignored && tracked, 'the skill does not give the Git checks for the plan');
@@ -747,10 +749,12 @@ test('dev and ship carry the same plan-edit guard: no symlink, no tracked plan w
     /`git check-ignore -q --no-index <plan>` must succeed/,
     /`git ls-files <plan>` must print nothing unless the user explicitly allows editing that tracked plan/,
     /even for a status line or a pull request link/,
-    /leave the plan and every ignore file unchanged and say why/,
+    /that permission never excuses a check/,
+    /leave the plan and every ignore file unchanged and say what is blocked/,
   ]) {
     assert.match(dev, part);
   }
+  assertChecksRunForReal(oneLine(dev), 'the plan-edit guard');
   const shipSkill = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
   assert.doesNotMatch(shipSkill, /safe to edit/, 'ship names a vague safety test instead of the guard');
 });
@@ -1159,9 +1163,10 @@ test('the opinions skill checks that Git ignores assets/, and the checks catch a
   const text = oneLine(skill);
   const { ignore, shared } = setupStepCommands(skill);
   const check = text.match(
-    /Before any write, do "Setting up `\.drakom-ai\/`" below; then, in a Git repository, `git (check-ignore [^`]+)` must also succeed, run from the repository root; if it fails, stop and tell the user, and edit no ignore file\./,
+    /Before any write, do "Setting up `\.drakom-ai\/`" below; then, in a Git repository, `git (check-ignore [^`]+)` must also succeed, run on its own from the repository root, again on resume, and act only on its actual result; reading ignore patterns is no substitute\. If it is denied, unavailable or fails, or its result is unclear, stop before writing, say what is blocked, and edit no ignore file\./,
   );
-  assert.ok(check, 'the skill does not check that .drakom-ai/assets/ is ignored');
+  assert.ok(check, 'the skill does not check that .drakom-ai/assets/ is ignored, or lets a check it cannot rely on pass');
+  assertChecksRunForReal(check[0], 'the opinions assets check');
   assert.equal(check[1], 'check-ignore -q --no-index .drakom-ai/assets/');
   assert.ok(text.indexOf(check[0]) < text.indexOf('## Steps'), 'the check guards every step, so it comes before them');
   const checkArgs = check[1].split(' ');
@@ -1565,7 +1570,22 @@ test('every kit skill that names .drakom-ai/.gitignore carries the same setup st
   assert.match(step, /[Ww]rite nothing through a symlink at or below `\.drakom-ai\/`/, 'outside Git no check catches a symlink');
   assert.match(step, /stop and tell the user and edit no ignore file/);
   assert.match(step, /lists files Git already shares, so name them and edit one only on a yes/);
+  assertChecksRunForReal(step, 'the setup step');
+  assert.match(step, /stop before any write that depends on it and say what is blocked/);
 });
+
+/**
+ * A guard that names Git checks must have them actually run and pass, on resume too, and must
+ * stop on a check it cannot rely on rather than read the ignore files instead.
+ * @param {string} text the guard, on one line
+ * @param {string} where
+ */
+function assertChecksRunForReal(text, where) {
+  assert.match(text, /on its own[^.]*again on resume/, `${where} lets one check stand for another or skips them on resume`);
+  assert.match(text, /act only on its actual result; reading ignore patterns is no substitute/, `${where} lets a reading of .gitignore stand in for a check`);
+  assert.match(text, /denied, unavailable or fails, or its result is unclear/, `${where} does not stop on a check that did not run or pass`);
+  assert.match(text, /say what is blocked/, `${where} does not say what a missing check blocked`);
+}
 
 /**
  * The shared step's ignore lines and Git commands, each command split into its arguments after `git`.
@@ -1734,9 +1754,9 @@ test('setup applies only the chosen proposals and what they need, rechecks each 
     /only the chosen proposals and the needs the preview named for them/,
     /show a customized proposal again before applying it/,
     /[Dd]eclining all writes nothing and records no preference/,
-    /read its target again: if it changed since the preview, skip it, say what changed and ask again/,
+    /read its target again: if it was edited, created or deleted since the preview, skip it and write nothing to it, say what changed and ask again/,
     /if it is now in place, skip it as done/,
-    /add only missing lines/,
+    /add only missing lines, in the line endings the file already uses/,
     /each need their own yes/,
     /files written, those skipped and why/,
   ]) {

@@ -114,9 +114,10 @@ Offer `git init` only as its own question, never inside another approval.
      Offer nothing the user already declined in this session.
 4. **Apply and verify** only the chosen proposals and the needs the preview named for them; show a
    customized proposal again before applying it. Declining all writes nothing and records no
-   preference. Before each write, read its target again: if it changed since the preview, skip it,
-   say what changed and ask again; if it is now in place, skip it as done. Create only what is
-   missing and add only missing lines, keeping unrelated content. Opt-ins each need their own yes.
+   preference. Before each write, read its target again: if it was edited, created or deleted since
+   the preview, skip it and write nothing to it, say what changed and ask again; if it is now in
+   place, skip it as done. Create only what is missing and add only missing lines, in the line
+   endings the file already uses, keeping unrelated content. Opt-ins each need their own yes.
    Create each rule in `.drakom-ai/rules/` by the anatomy and route it where the repo already routes
    rules, else in the README's "Topic rules" list. Never move a route unasked; revise the routes an
    approved change makes stale. Check that every path exists, every command runs with the repo's
@@ -134,4 +135,7 @@ nothing that exists: `.drakom-ai/.gitignore` holding the two lines `plans/` and 
 folder the file goes in. Write nothing through a symlink at or below `.drakom-ai/`. In a Git
 repository, run from its root: `git check-ignore -q --no-index .drakom-ai/plans/` must succeed, or
 stop and tell the user and edit no ignore file; `git ls-files .drakom-ai/plans/ .drakom-ai/assets/`
-lists files Git already shares, so name them and edit one only on a yes.
+lists files Git already shares, so name them and edit one only on a yes. Run each Git check on its
+own, again on resume, and act only on its actual result; reading ignore patterns is no substitute.
+If one is denied, unavailable or fails, or its result is unclear, stop before any write that
+depends on it and say what is blocked.

@@ -70,4 +70,7 @@ nothing that exists: `.drakom-ai/.gitignore` holding the two lines `plans/` and 
 folder the file goes in. Write nothing through a symlink at or below `.drakom-ai/`. In a Git
 repository, run from its root: `git check-ignore -q --no-index .drakom-ai/plans/` must succeed, or
 stop and tell the user and edit no ignore file; `git ls-files .drakom-ai/plans/ .drakom-ai/assets/`
-lists files Git already shares, so name them and edit one only on a yes.
+lists files Git already shares, so name them and edit one only on a yes. Run each Git check on its
+own, again on resume, and act only on its actual result; reading ignore patterns is no substitute.
+If one is denied, unavailable or fails, or its result is unclear, stop before any write that
+depends on it and say what is blocked.

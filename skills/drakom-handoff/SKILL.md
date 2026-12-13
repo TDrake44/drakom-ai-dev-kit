@@ -20,9 +20,12 @@ that.
 - When a plan in `.drakom-ai/plans/` exists for this work, update its status line first, keeping
   its word, Active, Next, Later or Done, and changing nothing else. Write nothing through a symlink
   at or below `.drakom-ai/`. In a Git repository, run from its root, update it only when
-  `git check-ignore -q --no-index <plan>` succeeds and `git ls-files <plan>` prints nothing, and a
-  tracked plan only on the user's yes. Otherwise leave the plan as it is and say why. Never
-  create a plan. A decision that changes the plan's scope, decisions or acceptance criteria goes in
+  `git check-ignore -q --no-index <plan>` succeeds and `git ls-files <plan>` prints nothing. When
+  `git ls-files` names the plan, it is tracked: the user's explicit yes allows updating it, an
+  exception to the tracked-file rule only, never to running and passing the checks. Run each check
+  on its own, again on resume, and act only on its actual result; reading ignore patterns is no
+  substitute. If one is denied, unavailable or fails, or its result is unclear, or a rule above is
+  unmet, leave the plan as it is and say what is blocked. Never create a plan. A decision that changes the plan's scope, decisions or acceptance criteria goes in
   only with the user's yes; otherwise it goes in the prompt.
 - When another skill asks for the prompt with a fixed list of what it holds, hold that list and
   nothing else, and leave the plan as it is.
