@@ -107,6 +107,32 @@ test('the kit requires separate authorization for PR follow-up and treats drafts
   assert.match(policy, /draft.*Needs inspection/i);
 });
 
+test('the reviewer brief gives the goal, requirements, exclusions, scope, rules, risk and exact base and head; only a follow-up adds history', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  const brief = text.match(/Give the reviewer only ([^.]*)\./)?.[1] ?? '';
+  const followUp = text.match(/Only a follow-up ([^.]*)\./)?.[1] ?? '';
+
+  for (const part of ['goal', 'requirements', 'exclusions', 'scope', 'rules', 'risk', 'exact base and head']) {
+    assert.ok(brief.includes(part), `the brief leaves out ${part}`);
+  }
+  assert.doesNotMatch(brief, /baseline|decisions|findings/, 'a first review gets the history');
+  for (const part of [/local review/, /GitHub repair/, /baseline/, /decisions/, /outstanding findings/]) assert.match(followUp, part);
+});
+
+test('ship assesses risk apart from the author where it can, reports a fallback and uses review\'s default levels', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  const review = (await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+  const risk = text.match(/2\. (.*?)Get a fresh read-only review/)?.[1] ?? '';
+  /** The `**label** (Level)` defaults in a text, in order. @param {string} from */
+  const levels = (from) => [...from.matchAll(/((?:\*\*[^*]+\*\*(?:, | or )?)+) \((High|Medium)\)/g)]
+    .flatMap(([, group, level]) => [...group.matchAll(/\*\*([^*]+)\*\*/g)].map(([, label]) => `${label}: ${level}`));
+
+  for (const part of [/isolated/, /author/, /report the fallback/, /project labels/, /Low for the rest/, /compare/]) assert.match(risk, part);
+  const defaults = levels(risk);
+  assert.ok(defaults.length > 0, 'ship gives no default levels');
+  assert.deepEqual(defaults, levels(review.match(/\*\*Risk labels:\*\*(.*?)- \*\*/)?.[1] ?? ''));
+});
+
 test('the documented preflight detects staged, unstaged and untracked changes in a real repo', async (t) => {
   const text = await readFile(source, 'utf8');
   const command = text.match(/`git status (--porcelain=v1 --untracked-files=all)`/);

@@ -1,9 +1,18 @@
 # Reviewing on GitHub
 
-For any PR, check the GitHub remote and `gh auth status`. If unavailable, disclose the gap and
-offer a local review. Until the blind risk check is done, read only the PR base and head and
-their diff. Use `gh api repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha'`
-and `gh pr diff`. Use the checkout only if it is already clean and matches that pair,
+For any PR or `post`, check the GitHub remote and `gh auth status` before review. If unavailable,
+post nothing, disclose the gap and offer a local review.
+
+Bare `post` (no PR named) needs one open PR for the current branch. After `gh auth status`,
+check the intended base repository before review with
+`gh api --paginate --method GET repos/{owner}/{repo}/pulls -f state=open -f "head=<source-owner>:<branch>" --jq '.[] | [.number, .head.repo.full_name, .head.ref]'`.
+Match the full source repository and branch. With detached HEAD, uncertain identity, no match
+or several, post nothing, say why and offer a local review.
+
+Use the verified repository and PR number throughout. Until the blind risk check is done, read
+only the target identifiers, base, head and diff. Use
+`gh api repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha'` and `gh pr diff <number>`.
+For the published review, use the checkout only if it is already clean and matches that pair,
 otherwise use pinned contents. Verify the diff, files and checks against that pair.
 Report checks you cannot verify as gaps. Never count unrelated local work.
 
@@ -21,6 +30,23 @@ Report checks you cannot verify as gaps. Never count unrelated local work.
   thread if any. Respect explicit declines by the user, giving the reason. Flag uncertainty
   for inspection. Mention confirmed fixes briefly. Only important findings affect the issue
   count. Leave out the history of wording edits.
+
+## Only with `fix`
+
+On a PR, `fix` and `fix post` edit only a checkout of the PR's source. Immediately before the
+first edit, read
+`gh api repos/{owner}/{repo}/pulls/{number} --jq '.base.sha, .head.sha, .head.ref, .head.repo.full_name'`.
+Require the reviewed base and head to be unchanged. Check that
+`git status --porcelain=v1 --untracked-files=all` prints nothing, `git branch --show-current`
+prints `head.ref`, and `git rev-parse --abbrev-ref --symbolic-full-name @{upstream}` prints
+`<remote>/` followed by the same branch. Verify `git remote get-url <remote>` identifies
+`head.repo` on the same host without displaying credentials, and `git rev-parse HEAD` matches
+`head.sha`. On a mismatch, missing value or failed check, stop before editing and say why.
+Never switch, pull or reset.
+
+After edits, each later round is a fresh local review of the local commits against the original
+base, reported apart from the pinned GitHub report. Unpushed work never resolves a GitHub finding
+or thread. Never push.
 
 ## Only with `post`
 

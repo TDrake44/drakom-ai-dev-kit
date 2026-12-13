@@ -18,13 +18,28 @@ Claude Code, Antigravity and GitHub Copilot. In Codex, use `$` instead.
 
 Setup shows a numbered preview and writes nothing until you choose.
 
-- **Empty folder.** It proposes only `.drakom-ai/.gitignore`, so you can plan before you
-  pick a stack. It asks separately before running `git init`.
+- **Empty folder.** It proposes only `.drakom-ai/.gitignore`, the same before or after
+  `git init`, so you can plan before you pick a stack. Outside Git it asks separately
+  before running `git init`.
 - **Existing project.** It keeps your `AGENTS.md`, rules and template. It proposes only
   what the repository supports, such as a test command found in `CONTRIBUTING.md`.
 - **Your choice.** Reply "apply all", pick numbers, change an item or say "decline all".
   Declining writes nothing, so a later run may offer the same items again. You can steer
   it up front with `/drakom-setup skip .worktreeinclude`.
+
+Setup never commits. Once you have a Git repo, review the setup files you chose and commit
+them separately from your feature. If you skipped setup, your first plan may still leave
+an untracked `.drakom-ai/.gitignore`. Here’s how to commit just that file.
+
+```bash
+git status --short --untracked-files=all
+git add -- .drakom-ai/.gitignore
+git diff --staged -- .drakom-ai/.gitignore
+git commit -m "chore: ignore local plans and assets" -- .drakom-ai/.gitignore
+```
+
+To publish with `/drakom-ship`, start with a clean work tree, a base branch with at least one
+commit and a GitHub remote. Shipping never runs `git init` or adds a remote.
 
 Every example below also works without setup. See [Setting up a project](agent-workflows.md#setting-up-a-project) for details.
 
@@ -112,9 +127,9 @@ A recommendation never supplies a required GitHub approval.
 | Request | What happens |
 | --- | --- |
 | `drakom-review` | Report in chat. No edits or posts. |
-| `drakom-review fix` | Fix important problems locally, with up to three reviews including the first. Stop and rethink if the third still finds an important problem. No push. |
-| `drakom-review post` | Send one GitHub review of the published change. Only confirmed fixes in eligible Drakom or bot threads can be resolved. Human threads stay with their authors. |
-| `drakom-review fix post` | Report on the code GitHub has. If your fix is still local, the finding stays open on GitHub. |
+| `drakom-review fix` | Fix important problems locally, with up to three reviews including the first. Stop and rethink if the third still finds an important problem. No push. On a PR, it edits only a clean checkout of the PR's branch at its published head. |
+| `drakom-review post` | Send one GitHub review of the published change. Without a PR named, it uses your branch's one open PR, or posts nothing and offers a local review. Only confirmed fixes in eligible Drakom or bot threads can be resolved. Human threads stay with their authors. |
+| `drakom-review fix post` | Report on the code GitHub has. Later local rounds are reported separately. If your fix is still local, the finding stays open on GitHub. |
 | `drakom-pr` | Push a prepared branch and open a PR. If one is already open for it, return its link. |
 
 If you approve a second tool to read this project and use its quota, in your
@@ -131,10 +146,11 @@ context and show which revision it read. The author checks its findings before a
 ```
 
 Tools you've approved answer directly, each in a fresh read-only session. Add `manual`
-to get a prompt for each tool to paste yourself. A tool that isn't approved gets a prompt
-too. If a call fails or comes back empty, the agent saves nothing for it and offers to
-retry or relay. The comparison names any tool without an answer and gives the agent's own
-recommendation. Run it again to resume. Tools that already answered aren't asked twice.
+to get a prompt for each tool to paste yourself, then paste its reply back. A tool that
+isn't approved gets a prompt too. Only the agent saves answers, checking relayed and direct
+replies the same way. If a call fails or comes back empty, the agent saves nothing for it
+and offers to retry or relay. The comparison names any tool without an answer and gives
+the agent's own recommendation. Run it again to resume. Tools that already answered aren't asked twice.
 
 ## Delegate the change in one request
 

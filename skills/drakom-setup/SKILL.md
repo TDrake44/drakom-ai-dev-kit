@@ -31,12 +31,12 @@ it, when installed, on a yes; without it, say so and clean up nothing.
 
 Name the state in the preview and propose only what it supports.
 
-- **Empty folder without Git:** a planning workspace, just `.drakom-ai/.gitignore`, so plans can be
-  written before a stack is chosen. Say that outside Git the ignore file hides nothing: plans and
-  assets are plain files that backups, shared folders and copies include until Git starts here.
-  Keep its preview to a few plain lines. Say the folder is empty and propose that one optional path
-  with its reason. Say rules, entry points and a template wait until there is code. Then give the
-  Git warning and ask to apply or decline.
+- **Empty folder,** with nothing but Git's own folder if any, the same before or after
+  `git init`: a planning workspace, just `.drakom-ai/.gitignore`, so plans can be written before a
+  stack is chosen. Keep its preview to a few plain lines. Say the folder is empty and propose that
+  one optional path with its reason. Say rules, entry points and a template wait until there is
+  code. Outside Git, say the ignore file hides nothing: plans and assets are plain files that
+  backups, shared folders and copies include until Git starts here. Then ask to apply or decline.
 - **Inside an enclosing repository,** when the root is above the opened folder: show both paths and
   write nothing until the user confirms the root is this project; else offer `git init` in the
   opened folder, or stop.
@@ -47,7 +47,8 @@ Name the state in the preview and propose only what it supports.
 - **Set up before:** report what is in place as found and propose only what is missing or stale;
   never overwrite. A declined proposal leaves no record, so a rerun may offer it again.
 
-Offer `git init` only as its own question, never inside another approval.
+Offer `git init` only as its own question, never inside another approval. Never offer `git init`
+in a folder that is already a repository's root.
 
 ## Steps
 

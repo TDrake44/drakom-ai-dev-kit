@@ -53,8 +53,9 @@ numbers you want, a change to an item, or "decline all". Declining leaves no
 record, so a later run may suggest the same item again.
 
 - **New project.** In an empty folder, setup proposes only
-  `.drakom-ai/.gitignore`, so you can plan before you pick a stack, for example
-  with `/drakom-plan choose a stack for a recipe app`. It asks separately
+  `.drakom-ai/.gitignore`, the same before or after `git init`, so you can plan
+  before you pick a stack, for example with
+  `/drakom-plan choose a stack for a recipe app`. Outside Git it asks separately
   before running `git init`. Until Git is set up, plans are plain files that
   backups and copies include. Run `/drakom-setup` again once you have a stack
   and a few scripts, so it can propose commands and rules.

@@ -69,7 +69,8 @@ function assertSkillShape(content, where) {
   const names = sections.map((section) => section.split('\n')[0].trim());
   assert.equal(new Set(names).size, names.length, `${where} repeats a section: ${names.join(', ')}`);
   for (const section of sections) {
-    assert.ok(section.slice(section.indexOf('\n')).trim().length > 0, `${where} has an empty section: ${section.split('\n')[0]}`);
+    const [name, ...rest] = section.split('\n');
+    assert.ok(rest.join('\n').trim().length > 0, `${where} has an empty section: ${name}`);
   }
 }
 
@@ -169,6 +170,23 @@ test('AGENTS.md says how to run one test file', async () => {
   assert.ok(section, 'no Key Verification Commands section');
   assert.match(section[1], /`node --test <file>`/);
   assert.doesNotMatch(section[1], /pnpm build/);
+});
+
+test('the skill shape check fails an empty last section, with or without a final newline', () => {
+  const skill = '---\nname: some-skill\n---\n\n# Title\n\n## Steps\n\nDo it.\n';
+
+  assertSkillShape(skill, 'a skill with a section');
+  assertSkillShape('---\nname: some-skill\n---\n\n# Title\n\nOne paragraph, no sections.', 'a skill with no sections');
+  for (const ending of ['', '\n', '\r\n']) {
+    assert.throws(() => assertSkillShape(`${skill}\n## Empty${ending}`, 'a skill'), /empty section: Empty/, JSON.stringify(ending));
+  }
+});
+
+test('every kit skill has one title and named, non-empty sections', async () => {
+  const files = trackedFiles().filter((file) => /^skills\/[^/]+\/SKILL\.md$/.test(file));
+
+  assert.equal(files.length, OFFERED_SKILLS.length);
+  for (const file of files) assertSkillShape(await readFile(path.join(repositoryRoot, file), 'utf8'), file);
 });
 
 const REVIEW_DIR = 'skills/drakom-review';
@@ -1055,9 +1073,9 @@ test('the opinions skill checks each reply, survives failures and resumes withou
     /[Aa]n empty, error, refusal or off-topic reply[^.]*is no answer: save nothing, say why/,
     /[Ss]ave a usable reply verbatim to its answer file with a first line `Via: direct, <model or unknown>`/,
     /`Partial:`/,
-    /[Aa] participant whose answer file exists has answered, unless the file is empty or unusable: count it as no answer, never overwrite it/,
+    /[Aa] participant whose answer file exists has answered, unless the file is empty, unusable or fails the checks in "Check each reply": count it as no answer, never overwrite it/,
     /[Oo]n resume, never ask a participant directly again without saying an earlier call may already have cost and asking/,
-    /`<tool>-<model>\.md`/,
+    /`<tool>-<model>`/,
     /models of one tool[^.]*share a provider/,
     /offline, denied, timed out, failed, empty, unusable or skipped/,
     /count as answers only the current round's usable files/,
@@ -1138,7 +1156,7 @@ test('the opinions synthesis reports each position faithfully, then the session\
 
   for (const part of [
     /count as answers only the current round's usable files/,
-    /`<tool>\.md` in round 1, `<tool>-round2\.md` in round 2/,
+    /`<name>\.md` in round 1, `<name>-round2\.md` in round 2/,
     /a synthesis and earlier answers are context, never answers/,
     /[Nn]ame each participant with no answer and why/,
     /`synthesis\.md`/,
@@ -1150,7 +1168,7 @@ test('the opinions synthesis reports each position faithfully, then the session\
     /your own view and recommendation, labeled as yours/,
     /only while a disagreement is open, on a yes/,
     /may now read the round-1 answers and `synthesis\.md`, naming the open disagreement/,
-    /`<tool>-round2\.md`/,
+    /`<name>-round2\.md`/,
     /into `synthesis-round2\.md`\./,
     /[Nn]o third round unless the user asks/,
   ]) {
@@ -1218,6 +1236,62 @@ test('the opinions skill checks that Git ignores assets/, and the checks catch a
 
   await writeFile(path.join(repo, '.drakom-ai', '.gitignore'), `${ignore[0]}\n`);
   assert.equal(git(repo, ...checkArgs).status, 1, 'the check passes when assets are not ignored');
+});
+
+test('only the coordinator saves answers, and every reply, direct or relayed, gets the same checks in both rounds and on resume', async () => {
+  const skill = await opinionsSkill();
+  const text = oneLine(skill);
+  const [check] = itemsWith(skill, /\*\*Check each reply/);
+  const [relay] = itemsWith(skill, /\*\*Relay\.\*\*/);
+
+  assert.doesNotMatch(text, /edit nothing but a relayed tool's own answer file|write the answer to `<\w+>\.md`/, 'a relayed tool still writes its own answer');
+  assert.match(text, /[Oo]nly you save answers/);
+  assert.ok(check && relay, 'no reply check or relay rule');
+  assert.match(relay, /reply with (?:its|the) answer as text[^.]*write no file/);
+  for (const part of [
+    /direct or relayed/, /round 2/, /on resume/,
+    /evidence from each file `question\.md` lists to read/, /failed call/, /`\[redacted\]`/,
+    /[Nn]ever overwrite/, /symlink/, /`git check-ignore -q --no-index <file>` for (?:its|that) exact path/,
+    /`Via: direct, <model or unknown>` or `Via: relay, <model or unknown>`/,
+  ]) assert.match(check, part);
+});
+
+test('the first brief asks for the evidence a reply needs, and two models of one tool keep their names in every round', async () => {
+  const skill = await opinionsSkill();
+  const ask = step(skill, 'Ask');
+  const text = oneLine(skill);
+
+  assert.match(ask, /for each file to read, a detail only that file holds/);
+  assert.match(ask, /say (?:if|when) a listed read was denied or missing/);
+  assert.match(text, /`<tool>-<model>`[^.]*every round/);
+  assert.doesNotMatch(text, /`<tool>(?:-<model>)?(?:-round2)?\.md`/, 'an answer file named by tool alone splits two models of one tool');
+});
+
+test('a real Git exception can expose one answer while the folder, question and synthesis stay ignored', async (t) => {
+  const skill = await opinionsSkill();
+  const { ignore, file } = setupStepCommands(skill);
+  const [check] = itemsWith(skill, /\*\*Check each reply/);
+  assert.match(check ?? '', new RegExp(`\`git ${file.join(' ')}\``), 'replies are not checked by their exact path');
+
+  const { root, git } = await disposableGit(t, 'drakom-opinions-exception-');
+  const repo = path.join(root, 'repo');
+  const topic = '.drakom-ai/assets/opinions/topic/';
+  await mkdir(path.join(repo, topic), { recursive: true });
+  assert.equal(git(repo, 'init', '-q').status, 0);
+  await writeFile(path.join(repo, '.drakom-ai', '.gitignore'), [
+    ignore[0], 'assets/*', '!assets/opinions/', 'assets/opinions/*', '!assets/opinions/topic/',
+    'assets/opinions/topic/*', '!assets/opinions/topic/one-tool.md', '',
+  ].join('\n'));
+  const ignored = (/** @type {string} */ target) => git(repo, ...file.map((arg) => (arg === '<file>' ? target : arg))).status === 0;
+
+  for (const target of ['.drakom-ai/assets/', topic, `${topic}question.md`, `${topic}synthesis.md`, `${topic}other-tool.md`]) {
+    assert.ok(ignored(target), `${target} is not ignored`);
+  }
+  assert.ok(!ignored(`${topic}one-tool.md`), 'the exception did not expose the answer');
+  for (const name of ['question.md', 'synthesis.md', 'one-tool.md', 'other-tool.md']) await writeFile(path.join(repo, topic, name), 'text\n');
+  const status = git(repo, 'status', '--porcelain', '--untracked-files=all');
+  assert.equal(status.status, 0, status.stderr);
+  assert.equal(status.stdout, `?? .drakom-ai/.gitignore\n?? ${topic}one-tool.md\n`, 'Git would share more or less than the one answer');
 });
 
 test('no tracked file names an old skill name but the changelog and the README upgrade line', async () => {
@@ -1547,6 +1621,99 @@ test('posted conclusions and resolutions belong to GitHub’s revision, includin
   ]) assert.match(github, rule);
 });
 
+test('bare post finds the current branch\'s one open PR and checks GitHub access before reviewing, else posts nothing', async () => {
+  const github = (await reviewSkillFiles()).get('references/github-review.md') ?? '';
+  const [bare] = itemsWith(github, /[Bb]are `post`/);
+
+  assert.ok(bare, 'the GitHub reference does not say what a bare post targets');
+  assert.match(bare, /source repository/, 'a branch name alone does not identify a fork');
+  assert.match(bare, /--jq [^\n]*\.number/, 'keep PR descriptions out of the blind risk check');
+  for (const part of [/before review/i, /current branch/, /one open/, /gh auth status/, /post nothing/i, /offer a local review/]) {
+    assert.match(bare, part);
+  }
+});
+
+test('fix on a PR edits only a clean checkout of its source branch at the published head; the same SHA on another branch or an unpushed commit fails', async (t) => {
+  const github = (await reviewSkillFiles()).get('references/github-review.md') ?? '';
+  const [guard] = itemsWith(github, /before the first edit/);
+  assert.ok(guard, 'fix on a PR does not check the checkout before the first edit');
+  for (const part of [/`fix`/, /`fix post`/, /[Ii]mmediately before the first edit/, /`head\.ref`/, /`head\.repo`/, /`head\.sha`/, /stop/i, /never switch/i]) {
+    assert.match(guard, part);
+  }
+  const commands = [...guard.matchAll(/`git ([^`]+)`/g)].map(([, command]) => command.split(' '));
+  const find = (/** @type {RegExp} */ pattern) => {
+    const command = commands.find((args) => pattern.test(args.join(' ')));
+    assert.ok(command, `the guard gives no command matching ${pattern}`);
+    return command;
+  };
+  const clean = find(/^status --porcelain=v1 --untracked-files=all$/);
+  const current = find(/^branch --show-current$/);
+  assert.match(guard, /\.base\.sha, \.head\.sha/, 'compare the live pair before editing');
+  const upstream = find(/@\{upstream\}$/);
+  const remoteUrl = find(/^remote get-url <remote>$/);
+  const head = find(/^rev-parse HEAD$/);
+
+  const { root, git } = await disposableGit(t, 'drakom-review-fix-');
+  const run = (/** @type {string} */ cwd, /** @type {string[]} */ ...args) => {
+    const result = git(cwd, '-c', 'user.name=Test', '-c', 'user.email=test@example.com', ...args);
+    assert.equal(result.status, 0, result.stderr);
+    return result.stdout.trim();
+  };
+  const origin = path.join(root, 'origin.git');
+  const work = path.join(root, 'work');
+  await mkdir(work);
+  run(root, 'init', '-q', '--bare', origin);
+  run(work, 'init', '-q');
+  run(work, 'remote', 'add', 'origin', origin);
+  run(work, 'switch', '-q', '-c', 'feat');
+  run(work, 'commit', '-q', '--allow-empty', '-m', 'feat: published');
+  run(work, 'push', '-q', '-u', 'origin', 'feat');
+  // The PR as GitHub reports it: its head branch, repository and published commit.
+  const pr = { ref: 'feat', repo: origin, sha: run(origin, 'rev-parse', 'refs/heads/feat') };
+  const source = () => {
+    if (run(work, ...clean) !== '') return 'dirty';
+    if (run(work, ...current) !== pr.ref) return 'wrong local branch';
+    const tracking = git(work, ...upstream);
+    if (tracking.status !== 0) return 'no upstream';
+    const [remote, ...branch] = tracking.stdout.trim().split('/');
+    const url = run(work, ...remoteUrl.map((arg) => (arg === '<remote>' ? remote : arg)));
+    if (branch.join('/') !== pr.ref || url !== pr.repo) return 'not the PR source';
+    return run(work, ...head) === pr.sha ? 'ok' : 'not the published head';
+  };
+  assert.equal(source(), 'ok');
+
+  // A differently named local branch can have both the right upstream and the right SHA.
+  run(work, 'switch', '-q', '-c', 'copy', '--track', 'origin/feat');
+  assert.equal(run(work, ...head), pr.sha);
+  assert.equal(run(work, ...upstream), 'origin/feat');
+  assert.equal(source(), 'wrong local branch');
+  run(work, 'push', '-q', '-u', 'origin', 'copy');
+  run(work, 'switch', '-q', 'feat');
+  run(work, 'branch', '--set-upstream-to=origin/copy');
+  assert.equal(source(), 'not the PR source');
+  run(work, 'branch', '--set-upstream-to=origin/feat');
+  assert.equal(source(), 'ok');
+
+  // A local commit ahead of the published head passes the branch and clean-tree checks.
+  run(work, 'commit', '-q', '--allow-empty', '-m', 'fix: unpushed');
+  assert.equal(run(work, ...clean), '');
+  assert.equal(source(), 'not the published head', 'an unpushed commit passed');
+});
+
+test('after fix edits on a PR, fresh local rounds review the local commits against the original base, apart from the GitHub report', async () => {
+  const files = await reviewSkillFiles();
+  const skill = oneLine(files.get('SKILL.md') ?? '');
+  const github = oneLine(files.get('references/github-review.md') ?? '');
+  const actions = skill.split('## Optional actions')[1] ?? '';
+  assert.doesNotMatch(skill, /For PRs use only GitHub's version/, 'later rounds must be able to review local fixes');
+
+  for (const part of [/original base/, /local commits/, /pinned GitHub report/, /[Nn]ever push/]) {
+    assert.match(`${actions} ${github}`, part);
+  }
+  assert.match(github, /[Uu]npushed (?:work|commits?) never resolves? [^.]*(?:finding|thread)/);
+  assert.match(github, /[Bb]efore each write[^.]*reread base and head/, 'the target-change check before each write is gone');
+});
+
 test('every summary of drakom-review fix, the workflow diagram included, caps the rounds at three with no nit exception', async () => {
   const read = async (/** @type {string} */ file) => (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
   const summaries = new Map([
@@ -1791,13 +1958,14 @@ test('setup names the project state and proposes only what it supports', async (
   assert.ok(section, 'no "Project states" section');
   const states = oneLine(section[1]);
 
-  for (const state of ['Empty folder without Git', 'Inside an enclosing repository', 'Git with no commits yet', 'Scaffolded', 'Established', 'Set up before']) {
+  for (const state of ['Empty folder', 'Inside an enclosing repository', 'Git with no commits yet', 'Scaffolded', 'Established', 'Set up before']) {
     assert.ok(states.includes(`**${state}`), `no "${state}" state`);
   }
-  const empty = states.match(/\*\*Empty folder without Git:\*\* (.*?)(?= - \*\*)/)?.[1] ?? '';
+  const empty = states.match(/\*\*Empty folder[^*]*\*\* (.*?)(?= - \*\*)/)?.[1] ?? '';
   for (const part of [
+    /before or after `git init`/,
     /a planning workspace, just `\.drakom-ai\/\.gitignore`, so plans can be written before a stack is chosen/,
-    /outside Git the ignore file hides nothing/,
+    /[Oo]utside Git,? say the ignore file hides nothing/,
     /[Kk]eep its preview to a few plain lines/,
     /[Ss]ay the folder is empty and propose that one optional path with its reason/,
     /rules, entry points and a template wait until there is code/,
@@ -1806,13 +1974,25 @@ test('setup names the project state and proposes only what it supports', async (
   }
   for (const part of [
     /show both paths and write nothing until the user confirms the root is this project/,
+    /else offer `git init` in the opened folder, or stop/,
     /not from history/,
     /running setup again once the stack/,
     /never overwrite/,
     /declined proposal leaves no record/,
     /[Oo]ffer `git init` only as its own question, never inside another approval/,
+    /[Nn]ever offer `git init` in a folder that is already a repository's root/,
   ]) {
     assert.match(states, part);
+  }
+});
+
+test('the walkthrough says to review and commit chosen setup files yourself, and what shipping needs first', async () => {
+  const guide = oneLine((await readFile(path.join(repositoryRoot, 'docs/walkthrough.md'), 'utf8')).replaceAll('\r\n', '\n'));
+  const setup = guide.match(/## Set up first, if you like(.*?)## /)?.[1] ?? '';
+
+  assert.match(setup, /before or after `git init`/);
+  for (const part of [/never commits/, /git status/, /first plan/, /untracked `\.drakom-ai\/\.gitignore`/, /separate/, /clean/, /branch/, /base/, /remote/, /drakom-ship/]) {
+    assert.match(setup, part);
   }
 });
 
