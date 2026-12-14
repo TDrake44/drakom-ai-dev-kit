@@ -175,6 +175,17 @@ and the agent marks it Active before building. Without one, it creates no plan. 
 builds, tests, gets a fresh review and follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 
+### Who does the work
+
+The session you start coordinates. It hands the build to a dev agent on the same
+model, which works test first and commits locally. After a review with problems, the
+dev agent gets the findings and failing checks in one assignment: it fixes what this
+change broke, runs the checks and explains any finding it rejects. It never edits the
+plan, switches branches, pushes or touches GitHub. The coordinator verifies its report,
+replies to rejected findings, pushes and posts. Fresh reviewers still check every
+result, and round three gets no repair. Without subagents, the coordinator does the
+building itself and still gets each review from a fresh session.
+
 ### Choose who reviews
 
 By default, shipping uses fresh reviewers from its own provider for both the local
