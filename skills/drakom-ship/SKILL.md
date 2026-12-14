@@ -220,8 +220,7 @@ review, an incomplete review or a superseded round.
   `## Posting safely` section of its `references/github-review.md` for the format, snapshot,
   pending-review and retry checks. Do not start another review. Add `Round <n>` to the visible
   footer. If missing, write a summary with the recommendation, confirmed findings, checks, risk,
-  reviewer, round and both commits, with an inline comment for each important finding on the
-  diff where possible. Remove secrets and private context. Before each write (creation,
+  reviewer, round and both commits. Remove secrets and private context. Before each write (creation,
   submission and retries), reread base and head and pin `commit_id` to the reviewed head. On a
   mismatch or unverifiable content, stop writing, leave any pending review untouched and report
   what already happened. If the account already has a pending review on the PR, leave it

@@ -1692,6 +1692,9 @@ test('standalone post and drakom-ship share one Posting safely section with the 
   assert.match(shared, /^### GitHub review template$/m);
   assert.match(section, /one inline comment with the failure, reproduction and fix/i);
   assert.match(section, /checked replacement of exactly those lines.*fence/i);
+  assert.match(section, /link existing threads instead of duplicating them/i);
+  assert.match(section, /a finding outside the diff goes in the summary/i);
+  assert.match(section, /optional suggestion, description correction or pre-existing bug gets no thread/i);
   // Snapshot checks.
   assert.match(section, /before each write[^.]*creation, submission and retries[^.]*reread base and head and compare with the verified pair/i);
   assert.match(section, /pin `commit_id` to that head/i);

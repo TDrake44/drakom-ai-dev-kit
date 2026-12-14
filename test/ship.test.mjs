@@ -213,12 +213,13 @@ test('ship follows the review skill\'s shared posting section by its heading and
   const fallback = post.split(/If missing/i)[1]?.split('Shipping adds')[0] ?? '';
   assert.ok(fallback.length > 0, 'ship has no fallback for a missing review skill');
   for (const check of [
-    /inline comment for each important finding on the diff/i,
+    /write a summary with the recommendation, confirmed findings, checks, risk, reviewer, round and both commits\./i,
     /before each write \(creation, submission and retries\)[^.]*reread base and head[^.]*pin `commit_id` to the reviewed head/i,
     /mismatch or unverifiable content[^.]*stop writing[^.]*leave any pending review untouched[^.]*report what already happened/i,
     /already has a pending review[^.]*leave it untouched[^.]*stop and ask the user[^.]*never overwrite another draft/i,
     /uncertain response or a 5xx[^.]*check for a successful write before trying again[^.]*never post twice/i,
   ]) assert.match(fallback, check);
+  assert.doesNotMatch(fallback, /inline comment/i, 'without the review skill, ship posts a summary only, as before');
 
   // Ship-only rules live in ship and never in the shared section.
   const start = github.indexOf(`\n${named[1]}\n`);
