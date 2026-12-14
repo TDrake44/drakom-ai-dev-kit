@@ -48,6 +48,7 @@ test('ship picks or writes a plan in its own step after the Git preflight', asyn
   const [item] = itemsWith(start, /user names/);
 
   assert.ok(item, 'ship never says how it picks a plan');
+  assert.match(item, /^- With Git and `\.drakom-ai\/plans\/`, use the plan the user names/, 'ship asks about a plan where it can use none');
   const flat = oneLine(start);
   assert.ok(flat.indexOf('git status') < flat.indexOf(item.slice(2, 40)), 'the plan is picked before the preflight');
   for (const part of [
@@ -85,7 +86,7 @@ test('ship writes no plan without Git, .drakom-ai/plans/ or passing checks', asy
 
   assert.ok(item, 'ship never says when it writes no plan');
   for (const part of [
-    /ask nothing about one/, /without Git/, /without `\.drakom-ai\/plans\/`/,
+    /^- Without Git or `\.drakom-ai\/plans\/`, use no plan and ask no plan question/, /ask nothing about one/,
     /not ignored, a symlink, tracked, a file already there, or a check that can't run or is unclear/,
     /[Cc]reate no folder or ignore file/, /chat summary as the resume record/,
   ]) {
@@ -122,6 +123,12 @@ test('ship keeps and resumes from the plan\'s ## Status details', async () => {
   assert.match(update, /[Bb]efore assigning the build, record the branch, base and phase "building", for a reused plan too/);
 });
 
+test('ship tells the dev agent and drakom-pr which plan to use, or that there is none', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const roles = oneLine(text.split('## Who does what')[1]?.split('## Build')[0] ?? '');
+  assert.match(roles, /Each assignment gives the plan path or says there is no plan, so the dev agent picks no other/);
+});
+
 test('ship tells drakom-pr which plan to update, or that there is none', async () => {
   const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
   const publish = text.split('## Publish')[1]?.split('## Published review rounds')[0] ?? '';
@@ -147,8 +154,8 @@ test('the plan checks pass a fresh name beside a shared plan, and catch the shar
   await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/shared.md\n');
   const ignored = (/** @type {string} */ name) => git(root, 'check-ignore', '-q', '--no-index', `.drakom-ai/plans/${name}`).status;
 
-  assert.equal(ignored('shared.md'), 1, 'the check passes a shared plan name');
-  assert.equal(ignored('new-work.md'), 0, 'the check fails a fresh plan name');
+  assert.equal(ignored('shared.md'), 1, 'a shared plan name looks ignored');
+  assert.equal(ignored('new-work.md'), 0, 'a fresh plan name looks shared');
   await writeFile(path.join(plans, 'kept.md'), '# Kept\n');
   assert.equal(git(root, 'add', '--force', '.drakom-ai/plans/kept.md').status, 0);
   assert.equal(git(root, 'ls-files', '.drakom-ai/plans/kept.md').stdout, '.drakom-ai/plans/kept.md\n', 'a tracked plan looks private');
