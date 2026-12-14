@@ -93,6 +93,9 @@ You can name a reviewer for either part of shipping. For example,
 keeps local reviews with the agent's own isolated reviewers. Codex reviews the
 published PR after it opens and after each repair push, and the shipping agent posts each
 review. Without a named reviewer, both phases use the shipping agent's own provider.
+The shipping agent hands the build and each repair round to a dev agent on its own
+model. The dev agent commits locally but never pushes or touches GitHub; the shipping
+agent verifies its work, pushes, posts and replies.
 
 The separate risk check looks at what could go wrong from the diff alone.
 To choose its model, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.

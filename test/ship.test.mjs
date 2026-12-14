@@ -74,6 +74,102 @@ test('ship loads each installed skill at its step and owns the review loop', asy
   assert.match(publish, /load and follow `drakom-pr`.*return to shipping/i);
 });
 
+test('ship keeps publication with the coordinator and delegates building and repairs to one dev agent', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const roles = text.split('## Who does what')[1]?.split('## Build')[0] ?? '';
+  assert.ok(roles.length > 0, 'ship has no "Who does what" section before Build and review');
+  const [coordinator] = itemsWith(roles, /coordinator checks the checkout/i);
+  for (const part of [/plan and branch/, /rounds, decisions and check attempts/, /verifies evidence/, /`drakom-pr`/, /posts reviews and replies/, /pushes/, /reports/, /short reports/, /code, logs and Git state/]) {
+    assert.match(coordinator ?? '', part);
+  }
+  const [dev] = itemsWith(roles, /dev agent uses/i);
+  for (const part of [/main thread's model/, /test first, following `drakom-dev` if installed/, /commits verified changes locally/, /[Ee]very assignment forbids editing the plan, switching branches, pushing and accessing GitHub/]) {
+    assert.match(dev ?? '', part);
+  }
+  const flat = roles.replace(/\s+/g, ' ');
+  assert.match(flat, /evaluate its own work and fix it in one pass.*never counts as a reviewer.*fresh independent reviews and the risk check/i);
+  assert.match(flat, /without subagents, do the dev work yourself and get each review from a fresh session\. Never self-review/i);
+  assert.doesNotMatch(flat, /subagent (?:count|budget)|usage track/i);
+});
+
+test('a mixed review in round one or two gets one dev assignment, after the post and before the replies and push', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const [repair] = itemsWith(text.split('## Build')[1]?.split('## Publish')[0] ?? '', /^3\. /);
+  for (const part of [
+    /actionable findings and failing check evidence together/, /one assignment per repair round/,
+    /evaluates each item against the code/, /fixes the important problems this change introduced and the failed checks it caused/,
+    /runs the checks, commits verified fixes locally and explains each rejection with evidence/,
+    /[Ss]uggestions, pre-existing bugs and editorial corrections alone never start a repair cycle/,
+    /check its scope, risk, results and rejection evidence against the reviewed revision/,
+  ]) assert.match(repair ?? '', part);
+  const rounds = (text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '').replace(/\s+/g, ' ');
+  assert.match(rounds, /[Ii]n rounds one and two, send the actionable findings and failing check evidence on the published revision to the dev agent together in one assignment/);
+  const order = ['Post each verified review', 'to the dev agent', 'reply in its thread', 'to the same PR'].map((part) => rounds.indexOf(part));
+  assert.ok(order.every((at) => at >= 0), `missing a step: ${order}`);
+  assert.deepEqual([...order].sort((a, b) => a - b), order, 'post, assign, reply and push must come in that order');
+});
+
+test('a rejection without a thread reaches the report and the next brief, rejections alone get a same-head review and an upheld one stops', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  const local = text.split('## Publish')[0];
+  const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
+  const report = text.split('## Report once')[1] ?? '';
+  assert.match(local, /[Gg]ive the next reviewer every rejection with its evidence/);
+  assert.match(local, /[Rr]ejections without a PR thread, including every local one, go in the report/);
+  assert.match(rounds, /[Ww]ithout a thread, give the evidence in the next brief and the report/);
+  assert.match(report, /rejections without a thread and their evidence/i);
+  for (const phase of [local, rounds]) assert.match(phase, /only rejections remain.*same head without an empty commit/i);
+  assert.match(local, /[Ss]top when it upholds a rejected finding/);
+});
+
+test('round three posts as Round 3 even when blocked, and neither phase allows another dev assignment or a fourth review', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const local = text.split('## Publish')[0].replace(/\s+/g, ' ');
+  const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
+  assert.match(local, /[Rr]ound three allows no further fix cycle: no dev assignment, triage, repair or fourth review in that phase/);
+  assert.match(local, /clear third local review permits publication once the other gates pass/i);
+  const [third] = itemsWith(rounds, /round three/i);
+  for (const part of [
+    /no dev assignment, triage or repair/, /`Round 3` even when it blocks/, /link it in the report/,
+    /important problem or a required check fails.*`Blocked`.*rethink/, /clear third published review ends review.*checks, approvals and merge requirements/,
+  ]) assert.match(third ?? '', part);
+});
+
+test('check failures count once across local runs and CI, survive a replacement and exclude deliberate red tests', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const items = itemsWith(text, /same check fails twice/);
+  assert.equal(items.length, 1, 'state the failure limit once');
+  for (const part of [
+    /initial failure counts, whether local or in CI/, /once across local runs and CI/, /matching CI steps to the commands they run/,
+    /same run again adds nothing/, /deliberately failing test written before a change or repair/, /ordinary reproduction counts/,
+    /current counts with every assignment and on resume/, /stricter repo limits/,
+  ]) assert.match(items[0], part);
+  const [replace] = itemsWith(text, /cannot resume/);
+  for (const part of [
+    /verify the checkout and reconcile check attempts before replacing it/, /[Ss]top if ownership or results are uncertain/,
+    /task, permissions, phase, round, revisions, findings, decisions and counts/,
+  ]) assert.match(replace ?? '', part);
+});
+
+test('the dev agent reports its evidence and stops where the coordinator would', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  assert.match(text, /dev report gives the revision, commits, changed files, each check and its result, decisions and rejections with evidence, and remaining work/i);
+  assert.match(text, /evidence the shipping, review and PR rules require/i);
+  assert.match(text, /dev agent and the coordinator both stop for scope changes, increased risk, decisions only the user can make or the second failure of the same check, and preserve existing work/i);
+});
+
+test('the shipping docs say who builds and who publishes', async () => {
+  const agents = (await readFile(new URL('../AGENTS.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+  const policy = agents.split(/\*\*After Opening a Pull Request\*\*/)[1]?.split(/\* \*\*Runtime\*\*/)[0] ?? '';
+  assert.match(policy, /coordinator alone pushes, posts and replies/i);
+  assert.match(policy, /dev agent builds and repairs without editing the plan, switching branches, pushing or accessing GitHub/i);
+  for (const name of ['README.md', 'docs/walkthrough.md']) {
+    const doc = (await readFile(new URL(`../${name}`, import.meta.url), 'utf8')).replace(/\s+/g, ' ');
+    assert.match(doc, /dev agent/i, `${name} never names the dev agent`);
+    assert.match(doc, /never[^.]*pushes or touches GitHub/i, `${name} leaves the dev agent's limits out`);
+  }
+});
+
 test('every published review round is posted once, before fixing, and retries never duplicate it', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const post = text.split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
@@ -95,8 +191,8 @@ test('every published review round is posted once, before fixing, and retries ne
     /reuse a matching marked reply only from the signed-in account/i, /never resolve threads/i, /link/i,
   ]) assert.match(post, rule);
   const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
-  assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('fix valid'), 'posting comes before fixing');
-  assert.ok(rounds.indexOf('reply in its thread') < rounds.indexOf('push to the same PR'), 'replies go out before a push changes the head');
+  assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('to the dev agent'), 'posting comes before repairs');
+  assert.ok(rounds.indexOf('reply in its thread') < rounds.indexOf('to the same PR'), 'replies go out before a push changes the head');
   assert.match(rounds.replace(/\s+/g, ' '), /reply in its thread with evidence while the PR still matches the reviewed head/);
   assert.match(post, /including the first and even on a draft/);
   assert.match(post, /add `Round <n>` to the visible footer/i);
@@ -151,9 +247,8 @@ test('ship requires a published review on open, resume and every repair push, wi
   const flat = phase.replace(/\s+/g, ' ');
   assert.match(flat, /use no local reviewer in this phase, even for unpushed repairs/i);
   assert.match(flat, /published review of the next revision checks each repair/i);
-  assert.match(flat, /findings and failures caused by this change together in one cycle/i);
   assert.match(flat, /reject.*reply in its thread with evidence.*next reviewer/i);
-  assert.match(flat, /only replies changed.*same head without an empty commit/i);
+  assert.match(flat, /only rejections remain.*same head without an empty commit/i);
   assert.match(flat, /escalate decisions only the user can make/i);
   assert.match(flat, /`Approval recommended` ends review only for the revision it verified/i);
   assert.doesNotMatch(text.replace(/\s+/g, ' '), /fresh local review|GitHub repair attempt|attempt three/i);
@@ -195,7 +290,6 @@ test('each phase allows three review rounds, round three allows no fix, and coun
   assert.match(review, /third review.*important.*stop.*rethink/i);
   assert.match(remote, /three published review rounds.*round one regardless of local rounds/i);
   assert.match(remote, /existing PR, continue its count/i);
-  assert.match(remote, /round three leaves.*important.*posted review visible.*stop without another fix cycle.*rethink/i);
   assert.match(text, /resume.*both round counts/i);
   assert.match(text, /existing PR starts in the published phase/i);
   assert.doesNotMatch(text, /three repair rounds total|shared (?:limit|budget)/i);
