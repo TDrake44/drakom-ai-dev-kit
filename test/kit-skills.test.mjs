@@ -1669,6 +1669,49 @@ test('posted conclusions and resolutions belong to GitHub’s revision, includin
   ]) assert.match(github, rule);
 });
 
+/**
+ * The "## Posting safely" section of the GitHub reference, which drakom-ship names, and the rest.
+ * @param {string} text
+ */
+function postingSafely(text) {
+  const lines = text.replaceAll('\r\n', '\n').split('\n');
+  const start = lines.indexOf('## Posting safely');
+  if (start < 0) return { shared: '', rest: lines.join('\n') };
+  const after = lines.slice(start + 1).findIndex((line) => line.startsWith('## '));
+  const end = after < 0 ? lines.length : start + 1 + after;
+  return { shared: lines.slice(start, end).join('\n'), rest: [...lines.slice(0, start), ...lines.slice(end)].join('\n') };
+}
+
+test('standalone post and drakom-ship share one Posting safely section with the format, snapshot, pending-review and retry checks', async () => {
+  const github = (await reviewSkillFiles()).get('references/github-review.md') ?? '';
+  const { shared, rest } = postingSafely(github);
+  const section = oneLine(shared);
+
+  assert.equal(github.split('\n').filter((/** @type {string} */ line) => line.trim() === '## Posting safely').length, 1, 'the shared section is missing or repeated');
+  // Review format: the template and the inline-comment rules.
+  assert.match(shared, /^### GitHub review template$/m);
+  assert.match(section, /one inline comment with the failure, reproduction and fix/i);
+  assert.match(section, /checked replacement of exactly those lines.*fence/i);
+  // Snapshot checks.
+  assert.match(section, /before each write[^.]*creation, submission and retries[^.]*reread base and head and compare with the verified pair/i);
+  assert.match(section, /pin `commit_id` to that head/i);
+  assert.match(section, /mismatch or unverifiable content, stop writing, leave any pending review untouched and report what already happened/i);
+  // Pending-review check.
+  assert.match(section, /already has a pending review[^.]*leave it untouched[^.]*stop and ask the user/i);
+  assert.match(section, /never overwrite another draft/i);
+  // Retry verification.
+  assert.match(section, /uncertain response or a 5xx[^.]*check for a successful write[^.]*before trying again/i);
+  assert.match(section, /never post twice/i);
+
+  // Ship-only rules stay in ship, standalone-only rules stay outside the shared section.
+  assert.doesNotMatch(section, /drakom-ship round|body-sha256|reply round|digest|never resolve threads/i);
+  assert.doesNotMatch(section, /resolveReviewThread|pull_request_review_id|fixed locally, not pushed|before the first edit|own marked reviews/i);
+  const post = oneLine(rest.split('## Only with `post`')[1] ?? '');
+  assert.match(post, /each resolution is a write[^.]*snapshot and retry checks[^.]*Posting safely/i, 'standalone resolutions lost their snapshot recheck');
+  assert.match(post, /resolve only confirmed fixes in your own marked reviews or bot threads/i);
+  assert.match(oneLine(rest.split('## Commands')[1] ?? ''), /Create:.*Apply the pending-review check in \[Posting safely\]\(#posting-safely\) first\..*Submit:.*Retry only as \[Posting safely\]/i);
+});
+
 test('the blind PR diff uses the verified base repository even in a fork checkout', async () => {
   const github = oneLine((await reviewSkillFiles()).get('references/github-review.md') ?? '');
   assert.match(github, /gh pr diff <number> --repo \{owner\}\/\{repo\}/);

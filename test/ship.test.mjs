@@ -200,6 +200,36 @@ test('every published review round is posted once, before fixing, and retries ne
   assert.doesNotMatch(text, /final verified published review|post only the final|one final/i);
 });
 
+test('ship follows the review skill\'s shared posting section by its heading and keeps a fallback with the same checks', async () => {
+  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
+  const post = text.split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
+  const github = (await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+
+  const named = post.match(/`(## [^`]+)` section of its `references\/github-review\.md`/);
+  assert.ok(named, 'ship does not name the shared section of the review reference');
+  assert.ok(github.split('\n').includes(named[1]), `the review reference has no ${named[1]} heading`);
+  assert.match(post, /If installed, use the posting step of `drakom-review post`.*section of its `references\/github-review\.md` for the format, snapshot, pending-review and retry checks/i);
+
+  const fallback = post.split(/If missing/i)[1]?.split('Shipping adds')[0] ?? '';
+  assert.ok(fallback.length > 0, 'ship has no fallback for a missing review skill');
+  for (const check of [
+    /inline comment for each important finding on the diff/i,
+    /before each write \(creation, submission and retries\)[^.]*reread base and head[^.]*pin `commit_id` to the reviewed head/i,
+    /mismatch or unverifiable content[^.]*stop writing[^.]*leave any pending review untouched[^.]*report what already happened/i,
+    /already has a pending review[^.]*leave it untouched[^.]*stop and ask the user[^.]*never overwrite another draft/i,
+    /uncertain response or a 5xx[^.]*check for a successful write before trying again[^.]*never post twice/i,
+  ]) assert.match(fallback, check);
+
+  // Ship-only rules live in ship and never in the shared section.
+  const start = github.indexOf(`\n${named[1]}\n`);
+  const shared = github.slice(start + 1).split(/\n(?=## )/)[0] ?? '';
+  for (const shipOnly of [/drakom-ship round=<n> body-sha256=<digest>/, /drakom-ship reply round=<n>/, /description \(empty if absent\)/]) {
+    assert.match(post, shipOnly);
+    assert.doesNotMatch(shared, shipOnly);
+  }
+  assert.match(post, /Shipping adds[^.]*before each write, verify the open PR, repository, base, head and description/i);
+});
+
 test('shipping uses the review template without inheriting standalone thread actions', async () => {
   const review = await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8');
   const github = await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8');
