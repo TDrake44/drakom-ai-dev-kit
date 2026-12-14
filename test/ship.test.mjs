@@ -115,9 +115,19 @@ test('ship keeps and resumes from the plan\'s ## Status details', async () => {
   for (const part of [
     /Active plan whose `## Status details` names this branch or PR, then match by title and synopsis/,
     /reuse it with no new plan or interview/, /reconcile/, /[Nn]ever reset either count/,
+    /[Ww]ith no such plan, write none, interview no one and keep the chat record/,
   ]) {
     assert.match(resume ?? '', part);
   }
+  assert.match(update, /[Bb]efore assigning the build, record the branch, base and phase "building", for a reused plan too/);
+});
+
+test('ship tells drakom-pr which plan to update, or that there is none', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const publish = text.split('## Publish')[1]?.split('## Published review rounds')[0] ?? '';
+  const [item] = itemsWith(publish, /load and follow `drakom-pr`/);
+
+  assert.match(item ?? '', /[Gg]ive it the plan path, or say there is no plan, so it updates only that plan/);
 });
 
 test('ship reports the plan it created, reused or skipped', async () => {
@@ -137,8 +147,8 @@ test('the plan checks pass a fresh name beside a shared plan, and catch the shar
   await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/shared.md\n');
   const ignored = (/** @type {string} */ name) => git(root, 'check-ignore', '-q', '--no-index', `.drakom-ai/plans/${name}`).status;
 
-  assert.equal(ignored('shared.md'), 1, 'a shared plan name passes the check');
-  assert.equal(ignored('new-work.md'), 0, 'a fresh plan name fails the check');
+  assert.equal(ignored('shared.md'), 1, 'the check passes a shared plan name');
+  assert.equal(ignored('new-work.md'), 0, 'the check fails a fresh plan name');
   await writeFile(path.join(plans, 'kept.md'), '# Kept\n');
   assert.equal(git(root, 'add', '--force', '.drakom-ai/plans/kept.md').status, 0);
   assert.equal(git(root, 'ls-files', '.drakom-ai/plans/kept.md').stdout, '.drakom-ai/plans/kept.md\n', 'a tracked plan looks private');
