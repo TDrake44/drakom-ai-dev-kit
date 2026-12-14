@@ -68,7 +68,7 @@ test('ship writes a quick plan by default and interviews only on request', async
   for (const part of [
     /only when none matches/, /free kebab-case name/, /run the plan checks on that path/,
     /assumptions stated and ask nothing about it/,
-    /asks for an interview[^.]*`drakom-plan`'s interview if installed/,
+    /asks for an interview, follow only `drakom-plan`'s interview if installed, not its file, Next status or approval stop/,
     /no approval stop/,
     /run the checks again, write the plan yourself without overwriting anything/,
     /`\*\*Synopsis:\*\* <[^>]+>`/,

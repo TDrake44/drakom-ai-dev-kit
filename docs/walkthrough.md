@@ -171,8 +171,8 @@ Leave settings and persistence alone.
 ![Shipping verifies a work branch, follows checks and brings the merge decision back to you](ship-flow.svg)
 
 The agent works from the request or from a plan you name. Naming a plan approves it,
-and the agent marks it Active before building. If your repo keeps `.drakom-ai/plans/` and
-none matches, it writes a quick plan with stated assumptions and builds from it; start the
+and the agent marks it Active before building. If your repo keeps `.drakom-ai/plans/`
+ignored by Git and none matches, it writes a quick plan with stated assumptions and builds from it; start the
 request with `interview` to answer the open decisions first. It checks for an existing branch and PR,
 builds, tests, gets a fresh review and follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
