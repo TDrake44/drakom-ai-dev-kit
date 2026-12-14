@@ -171,7 +171,9 @@ Leave settings and persistence alone.
 ![Shipping verifies a work branch, follows checks and brings the merge decision back to you](ship-flow.svg)
 
 The agent works from the request or from a plan you name. Naming a plan approves it,
-and the agent marks it Active before building. Without one, it creates no plan. It checks for an existing branch and PR,
+and the agent marks it Active before building. If your repo keeps `.drakom-ai/plans/`
+ignored by Git and none matches, it writes a quick plan with stated assumptions and builds from it; start the
+request with `interview` to answer the open decisions first. It checks for an existing branch and PR,
 builds, tests, gets a fresh review and follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 
@@ -247,9 +249,9 @@ it stays visible on the PR and the agent stops without trying another fix.
 | **Ready to merge** | The current PR meets the request and the project's checks, independent review and merge conditions. You still decide whether to merge. |
 
 To resume, invoke `drakom-ship` again with the existing PR or branch and the original
-task. Include the earlier summary if the agent can't see it. The agent checks ownership,
-prior failures and both counts before proceeding. It won't open a duplicate just because
-the previous session lost its connection.
+task. Include the earlier summary if the agent can't see it. The agent picks up the plan
+that names the branch or PR and checks ownership, prior failures and both counts before
+proceeding. It won't open a duplicate just because the previous session lost its connection.
 If no push is needed, a fresh review of the full published PR can establish coverage
 when the earlier local report is missing. The first push still requires a local review.
 

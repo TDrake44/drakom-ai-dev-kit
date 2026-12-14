@@ -761,6 +761,10 @@ test('the Active line dev and ship write is the plan header cleanup reads', asyn
     assert.ok(lines.length > 0, `drakom-${name} writes no status line`);
     for (const line of lines) assert.match(line, /^\*\*Status:\*\* Active: <[^>]+>$/, `drakom-${name}: ${line}`);
   }
+  const ship = await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8');
+  const header = /`# <Title>`, then `\*\*Status:\*\* [^`]*` and `\*\*Synopsis:\*\* <[^`]*>`, each its own paragraph/;
+  assert.match(oneLine(ship), header, 'a plan ship writes lacks the header plan writes');
+  assert.match(plan, header);
 });
 
 test('dev, ship and pr keep a plan Active while work or review remains and invent no status word', async () => {
