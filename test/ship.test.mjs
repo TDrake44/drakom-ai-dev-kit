@@ -39,7 +39,7 @@ test('ship suggests one guard for a recurring important finding, without a round
   const items = itemsWith(text, /recur/i);
 
   assert.equal(items.length, 1, 'state the recurrence rule once');
-  for (const part of [/confirmed important finding/, /round or GitHub attempt/, /test, lint rule or project rule/, /once/, /starts no round/, /only on a yes/]) {
+  for (const part of [/confirmed important finding/, /in a later round/, /test, lint rule or project rule/, /once/, /starts no round/, /only on a yes/]) {
     assert.match(items[0], part);
   }
   assert.ok(text.indexOf(items[0].slice(0, 20)) < text.indexOf('## Publish'), 'the rule sits with build and review');
@@ -51,8 +51,9 @@ test('ship limits authority to one explicit request, with no dependency on sibli
     /explicit.*drakom-ship/i, /never.*merge.*deploy/i, /never.*force.push/i,
     /draft.*promot/i, /no.*settings/i, /missing.*below/i,
     /authorized.*sharing.*quota/i, /without GitHub/i, /same.*branch.*base/i,
-    /never.*second PR/i, /never post local or intermediate reviews/i,
-    /one final.*`COMMENT` review/i, /never force-push[^.]*approve[^.]*reply[^.]*resolve threads/i,
+    /never.*second PR/i, /never post a local review/i,
+    /one GitHub `COMMENT` review per published round/i, /evidence replies to rejected findings/i,
+    /never force-push[^.]*approve[^.]*request changes[^.]*resolve threads/i,
   ]) assert.match(text, rule);
   assert.doesNotMatch(text, /skills\/drakom-|\.agents\/skills|\.claude\/skills/);
 });
@@ -63,8 +64,8 @@ test('ship loads each installed skill at its step and owns the review loop', asy
   assert.match(start, /check which.*installed/i);
   assert.match(start, /only for a missing skill/i);
   assert.match(start, /shipping rules below always apply/i);
-  assert.match(start, /shipping owns.*reviewer selection.*both counts/i);
-  assert.match(start, /one review at a time.*without `fix` or `post`/i);
+  assert.match(start, /shipping owns.*reviewer selection.*posting.*both counts/i);
+  assert.match(start, /one review at a time.*without `fix` or `post`.*post only as shipping says/i);
   const [build, publish] = text.split('## Build')[1].split('## Publish');
   assert.match(build, /load and follow `drakom-dev`/i);
   assert.match(build, /load and follow `drakom-review`/i);
@@ -73,31 +74,44 @@ test('ship loads each installed skill at its step and owns the review loop', asy
   assert.match(publish, /load and follow `drakom-pr`.*return to shipping/i);
 });
 
-test('only the coordinator posts the final verified PR review, once, after repairs', async () => {
+test('every published review round is posted once, before fixing, and retries never duplicate it', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  const [before, after] = text.split('## Post the final review');
-  assert.ok(before.includes('No fourth fix or push'));
-  const post = after?.split('## Report once')[0] ?? '';
+  const post = text.split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
+  assert.ok(post.length > 0, 'ship has no posting section');
   for (const rule of [
-    /coordinator.*reviewer stays read-only/i, /after repairs.*even.*draft/i,
-    /final verified published review/i, /installed.*`drakom-review post`/i,
-    /if missing.*summary/i, /no inline comments.*thread resolutions/i,
+    /coordinator posts every verified published review, including the first/i,
+    /reviewers stay read-only unless the user asks the named PR reviewer to post its own review/i,
+    /never post a local review, an incomplete review or a superseded round/i,
+    /installed.*`drakom-review post`/i, /inline comments for findings on the diff/i,
+    /if missing.*summary.*round/i, /chat-only request/i, /disclose any blocked action/i,
     /before each write.*base.*head.*description/i, /commit_id.*reviewed head/i,
-    /pending review/i, /resume.*uncertain.*duplicate/i, /review link/i,
-    /chat-only request/i, /signed-in author.*description digest/i, /stale.*do not repost/i,
+    /pending review untouched.*stop/i, /round=<n> body-sha256=<digest>/,
     /all pages.*all authors/i, /different or unverified author.*withhold/i,
     /only a submitted `COMMENT` review.*footer.*quoted.*examples/i,
+    /matching post for this round, author, PR, commits and description digest is a retried write: reuse it/i,
+    /later round on unchanged commits has a new round number and gets its own post/i,
+    /stale.*do not repost/i, /never trust a marker alone/i,
+    /reply once in each rejected finding's thread with the evidence/i, /reply round=<n>/,
+    /reuse a matching marked reply only from the signed-in account/i, /never resolve threads/i, /link/i,
   ]) assert.match(post, rule);
+  const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
+  assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('fix valid'), 'posting comes before fixing');
+  assert.ok(rounds.indexOf('reply in its thread') < rounds.indexOf('push to the same PR'), 'replies go out before a push changes the head');
+  assert.match(rounds.replace(/\s+/g, ' '), /reply in its thread with evidence while the PR still matches the reviewed head/);
+  assert.match(post, /including the first and even on a draft/);
+  assert.match(post, /add `Round <n>` to the visible footer/i);
   assert.match(text.split('## Report once')[1], /Needs inspection.*missing required post/i);
+  assert.doesNotMatch(text, /final verified published review|post only the final|one final/i);
 });
 
 test('shipping uses the review template without inheriting standalone thread actions', async () => {
   const review = await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8');
   const github = await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8');
-  assert.match(review.replace(/\s+/g, ' '), /explicit ship request.*only the final.*`post`/i);
+  assert.match(review.replace(/\s+/g, ' '), /explicit ship request.*posting step of `post` for each published round/i);
   const [shipping] = itemsWith(github, /when shipping/i);
-  assert.match(shipping ?? '', /template.*summary.*no inline.*never resolve/i);
-  assert.match(shipping ?? '', /standalone/i);
+  assert.match(shipping ?? '', /each verified published review.*template and inline comments.*before any fix/i);
+  assert.match(shipping ?? '', /replies to rejected findings follow the shipping rules/i);
+  assert.match(shipping ?? '', /never resolve threads while shipping.*standalone/i);
 });
 
 test('standalone shipping protects mandatory checks and the source of reviewer commands', async () => {
@@ -123,23 +137,33 @@ test('ship bounds repairs and distinguishes pending evidence from success', asyn
   ]) assert.match(text, rule);
 });
 
-test('ship requires an independent published review even without CI or a bot, including after repairs', async () => {
+test('ship requires a published review on open, resume and every repair push, with no local reviewer after publication', async () => {
   const text = await readFile(source, 'utf8');
-  const [phase, summary] = text.split('## Publish')[1].split('## Report');
+  const phase = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
+  const summary = text.split('## Report once')[1] ?? '';
   const [review] = itemsWith(phase, /published PR review/i);
   for (const part of [
     /open or resume/i, /after every repair push/i, /even without CI or a bot/i,
-    /fresh read-only/, /`drakom-review`.*installed/, /base and head/, /diff and description/,
-    /important findings as PR feedback/, /no repair attempt/,
+    /fresh read-only/, /`drakom-review`.*installed/, /base and head/, /full published diff and description/,
+    /follow-up checks the delta, affected behavior, description changes and outstanding findings, including your replies/i,
+    /in full when prior coverage is uncertain/i,
   ]) assert.match(review ?? '', part);
-  assert.match(phase.replace(/\s+/g, ' '), /fresh local review.*push.*published PR review/i);
+  const flat = phase.replace(/\s+/g, ' ');
+  assert.match(flat, /use no local reviewer in this phase, even for unpushed repairs/i);
+  assert.match(flat, /published review of the next revision checks each repair/i);
+  assert.match(flat, /findings and failures caused by this change together in one cycle/i);
+  assert.match(flat, /reject.*reply in its thread with evidence.*next reviewer/i);
+  assert.match(flat, /only replies changed.*same head without an empty commit/i);
+  assert.match(flat, /escalate decisions only the user can make/i);
+  assert.match(flat, /`Approval recommended` ends review only for the revision it verified/i);
+  assert.doesNotMatch(text.replace(/\s+/g, ' '), /fresh local review|GitHub repair attempt|attempt three/i);
   const report = summary.replace(/\s+/g, ' ');
-  assert.match(report, /local and published.*separately.*reviewer.*base and head/i);
+  assert.match(report, /local and published.*separately.*reviewer.*round.*base and head.*review links/i);
   assert.match(report, /Needs inspection.*missing published review.*Ready to merge.*published PR review/i);
   assert.match(report, /resume without a push.*full published review.*missing local review record/i);
   assert.match(report, /missing local review record.*alone does not block readiness/i);
   assert.match(report, /Needs inspection.*other missing required evidence/i);
-  assert.match(report, /never.*replace.*local review before a push/i);
+  assert.match(report, /never.*replace.*local review before the first push/i);
 });
 
 test('the selected PR reviewer must cover the published description even when only the body changes', async () => {
@@ -154,23 +178,26 @@ test('the selected PR reviewer must cover the published description even when on
       /claim.*checked.*even when clear/i, /empty description/i,
     ]) assert.match(brief ?? '', rule);
   }
-  assert.match(ship.replace(/\s+/g, ' '), /description changes.*same commits.*fresh review/i);
+  assert.match(ship.replace(/\s+/g, ' '), /description changes at the same commits, the next round reviews the updated PR/i);
 });
 
-test('local review and GitHub repairs have independent limits that survive resuming', async () => {
+test('each phase allows three review rounds, round three allows no fix, and counts survive resuming', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const review = (await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
   const local = text.split('## Publish')[0];
-  const remote = text.split('## Publish')[1]?.split('## Report')[0] ?? '';
+  const remote = text.split('## Published review rounds')[1]?.split('## Report')[0] ?? '';
 
+  assert.match(local, /each phase allows up to three review rounds, and its first review is round one/i);
+  assert.match(local, /round three allows no further fix cycle/i);
   assert.match(local, /three local review rounds/i);
   assert.match(local, /first (?:full )?review (?:counts|is round one)/i);
   assert.match(local, /third.*important.*stop.*before.*push.*rethink/i);
   assert.match(review, /third review.*important.*stop.*rethink/i);
-  assert.match(remote, /first push.*three (?:separate )?GitHub repair attempts/i);
-  assert.match(remote, /third.*important.*stop.*rethink/i);
-  assert.match(remote, /no fourth|never.*fourth/i);
-  assert.match(text, /resume.*both counts/i);
+  assert.match(remote, /three published review rounds.*round one regardless of local rounds/i);
+  assert.match(remote, /existing PR, continue its count/i);
+  assert.match(remote, /round three leaves.*important.*posted review visible.*stop without another fix cycle.*rethink/i);
+  assert.match(text, /resume.*both round counts/i);
+  assert.match(text, /existing PR starts in the published phase/i);
   assert.doesNotMatch(text, /three repair rounds total|shared (?:limit|budget)/i);
 });
 
@@ -180,8 +207,14 @@ test('the kit requires separate authorization for PR follow-up and treats drafts
   assert.ok(policy.length > 0, 'AGENTS.md has no "After Opening a Pull Request" policy');
   assert.match(policy, /drakom-pr.*stops.*link/i);
   assert.match(policy, /explicitly authorized/i);
-  assert.match(policy, /three.*attempts.*when.*starts/i);
-  assert.match(policy, /fresh review.*before.*push/i);
+  assert.match(policy, /one `COMMENT` review per published round, posted before any fix/i);
+  assert.match(policy, /evidence reply per rejected finding/i);
+  assert.match(policy, /three published review rounds/i);
+  assert.match(policy, /no local reviewer once the PR exists/i);
+  assert.match(policy, /after round three/i);
+  assert.match(policy, /rejected finding the next reviewer upholds/i);
+  assert.doesNotMatch(policy, /a disputed finding/i);
+  assert.doesNotMatch(policy, /one final|keep earlier rounds private|repair attempts|never approve, reply/i);
   assert.match(policy, /draft.*Needs inspection/i);
 });
 
@@ -194,7 +227,7 @@ test('the reviewer brief gives the goal, requirements, exclusions, scope, rules,
     assert.ok(brief.includes(part), `the brief leaves out ${part}`);
   }
   assert.doesNotMatch(brief, /baseline|decisions|findings/, 'a first review gets the history');
-  for (const part of [/local review/, /GitHub repair/, /baseline/, /decisions/, /outstanding findings/]) assert.match(followUp, part);
+  for (const part of [/local or published review/, /baseline/, /decisions/, /outstanding findings/, /replies to rejected/]) assert.match(followUp, part);
 });
 
 test('ship assesses risk apart from the author where it can, reports a fallback and uses review\'s default levels', async () => {
@@ -255,7 +288,9 @@ test('the Git sandbox ignores a caller repo and config passed down through Git v
 
 test('ship distinguishes withheld publication, a moving base and missing evidence on a PR', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  assert.match(text, /base moves.*full review.*without.*repair/i);
+  assert.match(text, /base moves.*full review.*counts a round like any other/i);
+  assert.doesNotMatch(text, /counts no round|[Ss]top for disputes/);
+  assert.match(text, /reject.*evidence.*[Ss]top when it upholds a rejected finding/);
   assert.match(text, /Blocked.{0,280}cannot publish/i);
   assert.match(text, /Needs inspection.{0,120}published/i);
   assert.match(text, /initial failure.*counts/i);
@@ -298,8 +333,10 @@ test('the shipping diagram and walkthrough show both limits and the stop conditi
   for (const name of ['ship-flow.svg', 'walkthrough.md']) {
     const text = (await readFile(new URL(`../docs/${name}`, import.meta.url), 'utf8')).replace(/\s+/g, ' ');
     assert.match(text, /up to (3|three) local reviews/i);
-    assert.match(text, /up to (3|three) GitHub repairs/i);
+    assert.match(text, /up to (3|three) PR reviews/i);
     assert.match(text, /stop and rethink/i);
+    assert.match(text, /post(?:ed)? (?:every|each) PR review|every PR review is posted/i);
+    assert.doesNotMatch(text, /GitHub repairs|post only the final/i);
     assert.doesNotMatch(text, /share three repair rounds|three repair rounds total|shared limit/i);
   }
 });

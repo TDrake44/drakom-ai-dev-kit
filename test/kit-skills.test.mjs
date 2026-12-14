@@ -467,19 +467,25 @@ test('review and ship scope reviewer choices and permission to the requested tar
     assert.match(text, /unavailable[^.]*report the gap without substituting[^.]*user allowed a fallback/i);
   }
   assert.match(review, /when shipping, keep the reviewer selected for this target/i);
-  assert.match(ship, /local reviews[^.]*unpushed repairs[^.]*prefer an isolated subagent/i);
-  assert.match(ship, /published PR, prefer an authorized tool from a different provider/i);
+  assert.match(ship, /both phases, by default use an isolated subagent from your own provider, then a fresh session, even when another provider is authorized/i);
+  assert.match(ship, /different provider's tool only for a target the user named it for/i);
+  assert.doesNotMatch(ship, /published PR, prefer an authorized tool from a different provider/i);
 });
 
-test('standalone review and published PRs prefer an authorized different provider, then an isolated local reviewer, then a fresh session, never self-review', async () => {
+test('standalone review prefers an authorized different provider, ship its own provider, then a fresh session, never self-review', async () => {
   const review = oneLine((await reviewSkillFiles()).get('SKILL.md') ?? '');
   const ship = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
   const who = review.match(/## Who reviews (.*?)(?= ## )/)?.[1] ?? '';
   const selection = ship.match(/Get a fresh read-only review(.*?)(?= 3\. )/)?.[1] ?? '';
 
-  for (const [name, text] of [['review', who], ['ship', selection]]) {
+  /** @type {[string, string, string[]][]} */
+  const selections = [
+    ['review', who, ['different provider', 'isolated', 'fresh session']],
+    ['ship', selection, ['isolated subagent from your own provider', 'fresh session', 'different provider']],
+  ];
+  for (const [name, text, kinds] of selections) {
     assert.ok(text.length > 0, `${name} has no reviewer selection`);
-    const order = ['different provider', 'isolated', 'fresh session'].map((part) => text.indexOf(part));
+    const order = kinds.map((part) => text.indexOf(part));
     assert.ok(order.every((at) => at >= 0), `${name} does not name every reviewer kind: ${order}`);
     assert.deepEqual([...order].sort((a, b) => a - b), order, `${name} does not prefer them in order`);
     for (const rule of [

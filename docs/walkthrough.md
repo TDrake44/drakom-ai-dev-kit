@@ -177,40 +177,46 @@ draft requirements and stops for material decisions. Tool permissions and branch
 
 ### Choose who reviews
 
-Shipping prefers an isolated subagent for local work and an approved tool from another
-provider for the published PR. You can name either reviewer or both.
+By default, shipping uses fresh reviewers from its own provider for both the local
+change and the published PR, even when another tool is approved. You can name either
+reviewer or both.
 
 ```text
 /drakom-ship Fix the startup flag. Use your own subagents locally and Codex at high effort for PR reviews.
 ```
 
-“For PR reviews” applies only to the published change. Local reviewers check unpushed
-repairs too. If a named reviewer is unavailable, the agent reports the gap and uses
-only a fallback you allowed. The final report shows who checked each revision.
+“For PR reviews” applies only to the published change. Once the PR exists, no local
+reviewer runs, even for a repair that isn't pushed yet. If a named reviewer is unavailable,
+the agent reports the gap and uses only a fallback you allowed. The final report shows
+who checked each revision.
 
 ### What appears on GitHub
 
-After repairs and checks, the shipping agent posts one final review on the verified
-PR commit, including on a draft. The reviewer stays read-only. Earlier rounds stay in
-chat. The GitHub review is a `COMMENT` with the recommendation, findings, fixes and checks.
-It grants no approval and leaves threads alone. Say “keep reviews in chat” to skip the post.
-On resume the agent links to a verified existing post. If the posting account changed
-or the earlier review is stale, it reports the gap and withholds a second post.
+Local reviews stay in chat. Once the PR opens, every PR review is posted as a `COMMENT`
+review before any fix, including the first, even on a draft. Each one has the
+recommendation, inline findings where possible, checks and its round. The reviewer
+stays read-only unless you ask it to post its own review. When the agent rejects a
+finding, it replies in that thread with evidence and the next reviewer weighs the
+reply. Shipping grants no approval and resolves no threads. Say “keep reviews in chat”
+to skip posting. On resume the agent reuses a verified post or reply instead of
+repeating it. If the posting account changed or an earlier post is stale, it reports
+the gap and withholds a second post.
 
 ### Two separate limits
 
 The agent moves on as soon as the change is clear. A suggestion or an unrelated
-bug never starts another round.
+bug never starts another round. Each limit counts its first review as round one, and
+round three allows no further fix.
 
 1. **Up to three local reviews.** The first reviewer checks the whole change.
    After a fix, a fresh reviewer checks what changed, what it affects and any
    unresolved problems. An important finding on review three blocks the first push.
-2. **Up to three GitHub repairs.** On opening or resuming a PR and after every repair
-   push, a fresh reviewer checks the published diff and description in chat, even
-   without CI or a bot. The first push and these reviews use no attempts. If review or CI
-   catches a problem caused by this change, the agent fixes it, tests it and
-   gets the fix reviewed before pushing to the same PR. That uses one attempt,
-   even if verification catches a defect and the agent withholds the push.
+2. **Up to three PR reviews.** On opening or resuming a PR and after every repair
+   push, a fresh reviewer checks the published diff and description, even without
+   CI or a bot. If that review or CI catches a problem caused by this change, the
+   agent fixes the findings and failures together, tests them and pushes to the same
+   PR, and the next PR review checks the repair. If it only replied to rejected
+   findings, the next review runs on the same commit.
 
 **Stop and rethink** if an important problem remains at either limit. The agent
 reports what still breaks and waits for your decision. A repeated failure of
@@ -219,9 +225,9 @@ PR's risk description inaccurate, the agent pauses before pushing and asks you
 how to proceed.
 
 For example, suppose the startup change passes on the third local review.
-GitHub then catches a problem on a different platform. All three GitHub
-attempts are still available. If the third repair leaves an important issue,
-the agent stops without trying a fourth fix.
+The first PR review then catches a problem on a different platform. All three PR
+reviews are still available. If the third PR review leaves an important issue,
+it stays visible on the PR and the agent stops without trying another fix.
 
 | Result | What it means for you |
 | --- | --- |
@@ -234,7 +240,7 @@ task. Include the earlier summary if the agent can't see it. The agent checks ow
 prior failures and both counts before proceeding. It won't open a duplicate just because
 the previous session lost its connection.
 If no push is needed, a fresh review of the full published PR can establish coverage
-when the earlier local report is missing. Every push still requires local review.
+when the earlier local report is missing. The first push still requires a local review.
 
 ## What changed
 

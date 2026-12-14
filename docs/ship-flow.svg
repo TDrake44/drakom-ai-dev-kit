@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 770" width="660" height="847" role="img" aria-labelledby="title desc">
   <title id="title">Shipping a change through local and GitHub review</title>
-  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI. GitHub repairs start at zero. Each attempt includes testing and local review. Review the published PR again after every repair push. Post only the final verified review. If an important issue remains on local review three or after GitHub repair three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
+  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI, and post every PR review before fixing. PR reviews start again at round one. Each repair is tested and pushed with no local reviewer, and the next PR review checks it. Rejected findings get a reply with evidence. If an important issue remains on local review three or PR review three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
   <defs>
     <style>
       text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
@@ -29,7 +29,7 @@
     <path d="M30 30V42M48 30Q48 39 30 39"/>
   </g>
   <text x="64" y="43" class="skill">drakom-ship</text>
-  <text x="574" y="42" text-anchor="end">Post only the final review</text>
+  <text x="574" y="42" text-anchor="end">Post every PR review</text>
 
   <!-- The left path advances only on a clear result. -->
   <circle cx="44" cy="102" r="7" fill="#282e60" stroke="#a6afff" stroke-width="3"/>
@@ -53,19 +53,19 @@
   <text x="70" y="328" class="heading">Push and open or reuse the PR</text>
   <path class="rail" d="M44 329V352" marker-end="url(#arrow)"/>
 
-  <!-- A repair is an attempt even if its verification prevents a push. -->
+  <!-- Each PR review is posted before any fix; the next PR review checks a repair. -->
   <rect x="26" y="356" width="278" height="81" rx="7" fill="#103534" stroke="#49d9bf" stroke-width="2"/>
-  <text x="46" y="389" class="heading fresh">Review published PR</text>
-  <text x="46" y="419">Up to 3 GitHub repairs</text>
+  <text x="46" y="389" class="heading fresh">Review and post PR</text>
+  <text x="46" y="419">Up to 3 PR reviews</text>
   <path class="rail" d="M285 438V477Q285 491 299 491H554Q572 491 572 473V389Q572 371 554 371H309" marker-end="url(#arrow)"/>
-  <text x="439" y="398" text-anchor="middle">Important issue and</text>
-  <text x="439" y="424" text-anchor="middle">attempts left?</text>
-  <text x="439" y="452" text-anchor="middle" class="heading">Fix, test, review</text>
-  <text x="439" y="479" text-anchor="middle">Push only if clear</text>
+  <text x="439" y="398" text-anchor="middle">Important issue on</text>
+  <text x="439" y="424" text-anchor="middle">review 1 or 2?</text>
+  <text x="439" y="452" text-anchor="middle" class="heading">Fix and test</text>
+  <text x="439" y="479" text-anchor="middle">Push or reply</text>
   <path class="rail" d="M130 438V504"/>
   <path d="M130 504Q130 514 140 514H148" fill="none" stroke="#ff9d92" stroke-width="2.5" marker-end="url(#halt)"/>
   <use href="#blocked" x="165" y="514"/>
-  <text x="188" y="521" class="stop">Blocked · Important issue after repair 3</text>
+  <text x="188" y="521" class="stop">Blocked · Important issue on review 3</text>
 
   <path d="M130 504V556Q130 566 140 566H154" stroke="#ffca70" stroke-width="2.5" fill="none"/>
   <circle cx="165" cy="566" r="10" stroke="#ffca70" stroke-width="2.5" fill="none"/>
