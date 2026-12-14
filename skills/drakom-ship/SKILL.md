@@ -216,14 +216,19 @@ chat-only request or project restriction and disclose any blocked action. Never 
 review, an incomplete review or a superseded round.
 
 - If installed, use the posting step of `drakom-review post` with its GitHub template and the
-  existing result, with inline comments for findings on the diff where possible. Do not start
-  another review. Add `Round <n>` to the visible footer. If missing, write a summary with the
-  recommendation, confirmed findings, checks, risk, reviewer, round and both commits. Remove
-  secrets and private context.
-- Before each write, verify the open PR, repository, base, head and description still match the
-  review. On a change, withhold the post and recheck the target and review. Leave any pending
-  review untouched and stop if one exists for this account. Submit a single `COMMENT` review
-  with `commit_id` set to the reviewed head. Mark the summary with
+  existing result, with inline comments for findings on the diff where possible. Follow the
+  `## Posting safely` section of its `references/github-review.md` for the format, snapshot,
+  pending-review and retry checks. Do not start another review. Add `Round <n>` to the visible
+  footer. If missing, write a summary with the recommendation, confirmed findings, checks, risk,
+  reviewer, round and both commits. Remove secrets and private context. Before each write (creation,
+  submission and retries), reread base and head and pin `commit_id` to the reviewed head. On a
+  mismatch or unverifiable content, stop writing, leave any pending review untouched and report
+  what already happened. If the account already has a pending review on the PR, leave it
+  untouched, stop and ask the user; never overwrite another draft. After an uncertain response
+  or a 5xx, check for a successful write before trying again; never post twice.
+- Shipping adds to those checks: before each write, verify the open PR, repository, base, head
+  and description still match the review. On a change, withhold the post and recheck the target
+  and review. Submit a single `COMMENT` review. Mark the summary with
   `<!-- drakom-ship round=<n> body-sha256=<digest> -->` before the footer. Hash the exact UTF-8
   description (empty if absent). Whether or not the review skill is installed, end the footer with
   `<!-- drakom-review head=<head> base=<base> -->` using both full commit SHAs.

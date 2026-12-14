@@ -60,22 +60,33 @@ Post one `COMMENT` review after any fix rounds. Never use `APPROVE` or `REQUEST_
 Use the report for the verified GitHub version, even if a later local round passed. With
 `fix post`, leave a finding open as `fixed locally, not pushed` until verified on GitHub.
 
-Before each write (including creation, submission, retries and each resolution), reread base
-and head and compare with the verified pair. Pin `commit_id` to that head. On mismatch or
-unverifiable content, stop writing, leave any pending review untouched and report what already
-happened. Recheck the new target before drawing conclusions. On uncertain responses check for
-a successful write first so there is no duplicate. Never overwrite another draft.
+Apply [Posting safely](#posting-safely) to every post. Each resolution is a write too: apply the
+snapshot and retry checks in Posting safely to each one.
 
-- Give each new important finding on the diff one inline comment with the failure, reproduction
-  and fix. Include a suggestion only for a checked replacement of exactly those lines.
-  Fence the suggestion with at least three backticks, always longer than the longest run
-  of backticks in the replacement, so embedded Markdown can't end it early.
-  Link existing threads instead of duplicating them. A finding outside the diff goes in the
-  summary. An optional suggestion, description correction or pre-existing bug gets no thread.
 - After posting, resolve only confirmed fixes in your own marked reviews or bot threads.
   Verify the first comment belongs to the signed-in account and its `pull_request_review_id`
   matches a marked review, or that the author type is `Bot`. Never resolve a person's thread.
   Leave ambiguous ownership alone. Mention human threads that look fixed for their authors.
+
+## Posting safely
+
+Standalone `post` and shipping both apply these checks to every review they post.
+
+- Format: use the template below. Give each new important finding on the diff one inline comment
+  with the failure, reproduction and fix. Include a suggestion only for a checked replacement of
+  exactly those lines. Fence the suggestion with at least three backticks, always longer than the
+  longest run of backticks in the replacement, so embedded Markdown can't end it early.
+  Link existing threads instead of duplicating them. A finding outside the diff goes in the
+  summary. An optional suggestion, description correction or pre-existing bug gets no thread.
+- Snapshot: before each write, including creation, submission and retries, reread base and head
+  and compare with the verified pair. Pin `commit_id` to that head. On mismatch or unverifiable
+  content, stop writing, leave any pending review untouched and report what already happened.
+  Recheck the new target before drawing conclusions.
+- Pending review: if the account already has a pending review on the pull request, leave it
+  untouched, stop and ask the user: GitHub allows one per person, and it may be their own draft.
+  Never overwrite another draft.
+- Retries: after an uncertain response or a 5xx, check for a successful write before trying
+  again, so there is no duplicate. Never post twice.
 
 ### GitHub review template
 
@@ -160,12 +171,11 @@ Passing the string `"false"` still skips the startup animation.
   `review.json` holds `commit_id` (the head) and `comments`, and no `event`, so it stays pending.
   Each comment has `path`, `line` and `body`, and `side`: `RIGHT` for an added or unchanged line,
   `LEFT` for a deleted one; a range adds `start_line` and `start_side`. A range the diff can't hold
-  anchors to its last line. If the account already has a pending review on the pull request, stop
-  and ask the user: GitHub allows one per person, and it may be their own draft.
+  anchors to its last line. Apply the pending-review check in [Posting safely](#posting-safely) first.
 - Links: `gh api --paginate repos/{owner}/{repo}/pulls/{number}/reviews/{id}/comments` gives each
   comment's `html_url`, the link for its line in the summary.
 - Submit: `gh api repos/{owner}/{repo}/pulls/{number}/reviews/{id}/events -f event=COMMENT
-  -F body=@summary.md`. After a 5xx, check whether it went through before trying again.
+  -F body=@summary.md`. Retry only as [Posting safely](#posting-safely) says.
 - No comments: `gh api repos/{owner}/{repo}/pulls/{number}/reviews -f commit_id=<head> -f
   event=COMMENT -F body=@summary.md`, which posts it at once with no pending step.
 - Earlier review: `gh api user --jq .login` for the signed-in account, then
