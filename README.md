@@ -60,7 +60,7 @@ You decide when to merge.
 | `drakom-plan` | Decide what to build. Get a local plan and stop before code. Use `quick` to skip the interview. |
 | `drakom-dev` | Build from a request or plan, test first and check the change locally. |
 | `drakom-review` | Review the whole change. Use `continue` for a follow-up, `fix` for up to three rounds and `post` to publish one GitHub review. |
-| `drakom-ship` | Delegate one change, review it locally and on the PR, follow checks and post each PR review. |
+| `drakom-ship` | Delegate one change, review it locally and on the PR, follow checks and post each PR review. Writes a plan if none matches. |
 | `drakom-pr` | Open a prepared branch as a GitHub PR. |
 | `drakom-handoff` | Get a short prompt to resume in a fresh session. |
 | `drakom-opinions` | Compare answers from several tools at any step. It asks approved tools directly and gives you prompts to relay for the rest. |
@@ -93,6 +93,8 @@ You can name a reviewer for either part of shipping. For example,
 keeps local reviews with the agent's own isolated reviewers. Codex reviews the
 published PR after it opens and after each repair push, and the shipping agent posts each
 review. Without a named reviewer, both phases use the shipping agent's own provider.
+When the repo keeps `.drakom-ai/plans/` and no plan matches, `drakom-ship` writes a quick
+plan, or interviews you first if you ask, so the work shows as Active and can resume.
 The shipping agent hands the build and each repair round to a dev agent on its own
 model. The dev agent commits locally but never pushes or touches GitHub; the shipping
 agent verifies its work, pushes, posts and replies.

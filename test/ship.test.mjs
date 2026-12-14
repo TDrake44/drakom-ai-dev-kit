@@ -20,6 +20,9 @@ function itemsWith(text, pattern) {
     .filter((item) => pattern.test(item));
 }
 
+/** A text on one line. @param {string} text */
+const oneLine = (text) => text.replace(/\s+/g, ' ');
+
 test('standalone ship marks the approved plan Active after preflight and before the first edit', async () => {
   const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
   const start = text.split('## Start or resume')[1]?.split('## Build')[0] ?? '';
@@ -28,10 +31,117 @@ test('standalone ship marks the approved plan Active after preflight and before 
   assert.ok(activate >= 0, 'ship never marks the plan Active');
   assert.ok(start.indexOf('git status') < activate, 'the plan turns Active before the preflight can stop the run');
   const [item] = itemsWith(start, /Status:\*\* Active/);
-  for (const part of [/approves it/, /before the first edit/, /unless it already says Active/, /nothing else/, /reopening a Done plan/, /[Nn]ever create a plan/]) {
+  for (const part of [/approves it/, /before the first edit/, /unless it already says Active/, /nothing else/, /reopening a Done plan/]) {
     assert.match(item, part);
   }
   assert.doesNotMatch(item, /drakom-/, 'ship sets the status itself, with or without sibling skills');
+});
+
+/** The "Start or resume" section of the ship skill. */
+async function startSection() {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  return text.split('## Start or resume')[1]?.split('## Who does what')[0] ?? '';
+}
+
+test('ship picks or writes a plan in its own step after the Git preflight', async () => {
+  const start = await startSection();
+  const [item] = itemsWith(start, /user names/);
+
+  assert.ok(item, 'ship never says how it picks a plan');
+  const flat = oneLine(start);
+  assert.ok(flat.indexOf('git status') < flat.indexOf(item.slice(2, 40)), 'the plan is picked before the preflight');
+  for (const part of [
+    /plan the user names/, /ask once which was meant/,
+    /title and synopsis clearly match/, /named in chat/, /`\*\*Kind:\*\* Pinned`/, /prefer Active and Next/,
+    /several could match, ask once which, if any/, /"none" means a new plan with no further question/,
+    /declines to reopen a Done match[^.]*untouched[^.]*no plan[^.]*stop with a report/,
+    /fails the plan checks stays the plan[^.]*write nothing to it[^.]*chat summary[^.]*failed check/,
+  ]) {
+    assert.match(item, part);
+  }
+});
+
+test('ship writes a quick plan by default and interviews only on request', async () => {
+  const [item] = itemsWith(await startSection(), /quick plan/);
+
+  assert.ok(item, 'ship never writes a quick plan');
+  for (const part of [
+    /only when none matches/, /free kebab-case name/, /run the plan checks on that path/,
+    /assumptions stated and ask nothing about it/,
+    /asks for an interview[^.]*`drakom-plan`'s interview if installed/,
+    /no approval stop/,
+    /run the checks again, write the plan yourself without overwriting anything/,
+    /`\*\*Synopsis:\*\* <[^>]+>`/,
+    /requirements, exclusions, acceptance criteria, how it will be tested and `## Status details`/,
+  ]) {
+    assert.match(item, part);
+  }
+  assert.ok(item.search(/run the checks again/) > item.search(/interview/), 'the checks run again only before the write');
+});
+
+test('ship writes no plan without Git, .drakom-ai/plans/ or passing checks', async () => {
+  const start = await startSection();
+  const [item] = itemsWith(start, /[Ww]rite no new plan/);
+
+  assert.ok(item, 'ship never says when it writes no plan');
+  for (const part of [
+    /ask nothing about one/, /without Git/, /without `\.drakom-ai\/plans\/`/,
+    /not ignored, a symlink, tracked, a file already there, or a check that can't run or is unclear/,
+    /[Cc]reate no folder or ignore file/, /chat summary as the resume record/,
+  ]) {
+    assert.match(item, part);
+  }
+  assert.doesNotMatch(oneLine(start), /[Nn]ever create a plan/);
+  const [fresh] = itemsWith(start, /[Ff]or a new plan/);
+  assert.match(fresh ?? '', /nothing may exist at the path/);
+  assert.match(fresh ?? '', /no permission makes a tracked path usable/);
+});
+
+test('ship keeps and resumes from the plan\'s ## Status details', async () => {
+  const start = await startSection();
+  const [update] = itemsWith(start, /keep its `## Status details` current/);
+
+  assert.ok(update, 'ship never updates the plan as it goes');
+  for (const part of [
+    /each phase change/, /build done, each local round, PR opened, each published round and any stop/,
+    /branch, base, PR, phase, both round counts, check attempt counts and decisions/,
+    /adding the section if missing/, /[Cc]hange nothing else in it but the status line and PR link/, /plan checks before every write/,
+    /tracked plan[^.]*only the status line and PR link; keep its checkpoint in chat/,
+    /blocked, keep the record in chat and report the gap/,
+  ]) {
+    assert.match(update, part);
+  }
+  const [resume] = itemsWith(start, /On resume, first find/);
+  for (const part of [
+    /Active plan whose `## Status details` names this branch or PR, then match by title and synopsis/,
+    /reuse it with no new plan or interview/, /reconcile/, /[Nn]ever reset either count/,
+  ]) {
+    assert.match(resume ?? '', part);
+  }
+});
+
+test('ship reports the plan it created, reused or skipped', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const report = oneLine(text.split('## Report once')[1] ?? '');
+
+  assert.match(report, /plan path and whether you created, reused or skipped it/);
+  assert.match(report, /failed check for a skipped one/);
+  assert.match(report, /no `\.drakom-ai\/` or `plans\/`, say no plan was used/);
+});
+
+test('the plan checks pass a fresh name beside a shared plan, and catch the shared one and a tracked one', async (t) => {
+  const { root, git } = await disposableGit(t, 'ship-plan-');
+  const plans = path.join(root, '.drakom-ai', 'plans');
+  await mkdir(plans, { recursive: true });
+  assert.equal(git(root, 'init', '-q').status, 0);
+  await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/shared.md\n');
+  const ignored = (/** @type {string} */ name) => git(root, 'check-ignore', '-q', '--no-index', `.drakom-ai/plans/${name}`).status;
+
+  assert.equal(ignored('shared.md'), 1, 'a shared plan name passes the check');
+  assert.equal(ignored('new-work.md'), 0, 'a fresh plan name fails the check');
+  await writeFile(path.join(plans, 'kept.md'), '# Kept\n');
+  assert.equal(git(root, 'add', '--force', '.drakom-ai/plans/kept.md').status, 0);
+  assert.equal(git(root, 'ls-files', '.drakom-ai/plans/kept.md').stdout, '.drakom-ai/plans/kept.md\n', 'a tracked plan looks private');
 });
 
 test('ship suggests one guard for a recurring important finding, without a round or an unasked edit', async () => {
@@ -452,6 +562,19 @@ test('the walkthrough approves a plan by name, shows it turning Active and a gua
   assert.ok(itemsWith(guide, /\bActive\b/).some((item) => /before it changes any code/.test(item)));
   const [guard] = itemsWith(guide, /same kind of problem/);
   for (const part of [/test, lint rule or project rule/, /unless you agree/, /review round/]) assert.match(guard ?? '', part);
+});
+
+test('the docs say ship writes a plan when the repo keeps plans and none matches', async () => {
+  const guide = oneLine(await readFile(new URL('../docs/walkthrough.md', import.meta.url), 'utf8'));
+  const readme = oneLine(await readFile(new URL('../README.md', import.meta.url), 'utf8'));
+  const agents = (await readFile(new URL('../AGENTS.md', import.meta.url), 'utf8')).match(/\| `\/drakom-ship` \|[^|]*/)?.[0] ?? '';
+
+  assert.doesNotMatch(guide, /creates no plan/);
+  assert.match(guide, /`\.drakom-ai\/plans\/`[^.]*none matches[^.]*quick plan/);
+  assert.match(guide, /`interview`/);
+  assert.match(guide, /[Tt]o resume[^#]*plan/);
+  assert.match(readme, /no plan matches, `drakom-ship` writes a quick plan[^.]*interview/);
+  assert.match(agents, /writes a plan if none matches/);
 });
 
 test('the shipping diagram and walkthrough show both limits and the stop condition', async () => {
