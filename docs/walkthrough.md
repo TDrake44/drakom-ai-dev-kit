@@ -173,7 +173,9 @@ Leave settings and persistence alone.
 The agent works from the request or from a plan you name. Naming a plan approves it,
 and the agent marks it Active before building. If your repo keeps `.drakom-ai/plans/`
 ignored by Git and none matches, it writes a quick plan with stated assumptions and builds from it; start the
-request with `interview` to answer the open decisions first. It checks for an existing branch and PR,
+request with `interview` to answer the open decisions first. If your plan
+doesn't say how to tell the work is done, it asks you the open questions together, adds your
+answers below the existing text and builds. It checks for an existing branch and PR,
 builds, tests, gets a fresh review and follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 
@@ -191,17 +193,29 @@ building itself and still gets each review from a fresh session.
 ### Choose who reviews
 
 By default, shipping uses fresh reviewers from its own provider for both the local
-change and the published PR, even when another tool is approved. You can name either
-reviewer or both.
+change and the published PR. Approving a tool for reviews in general doesn't change that.
+To have another tool review the published PR, name it in the request, with a model and
+effort if you like.
 
 ```text
-/drakom-ship Fix the startup flag. Use your own subagents locally and Codex at high effort for PR reviews.
+/drakom-ship Fix the startup flag. PR reviews: codex, high effort
 ```
 
-“For PR reviews” applies only to the published change. Once the PR exists, no local
-reviewer runs, even for a repair that isn't pushed yet. If a named reviewer is unavailable,
-the agent reports the gap and uses only a fallback you allowed. The final report shows
-who checked each revision.
+To choose it for every run, add a line to your personal instructions instead.
+
+```text
+For drakom-ship's published PR reviews, use Codex at high effort. If it's
+unavailable, use an isolated subagent and say so.
+```
+
+The request overrides that line. Naming the tool in either place lets it read the published
+PR and use your quota, never your local work. Project rules can forbid a tool but can't
+approve one. You can also name a different local reviewer in the request.
+
+Once the PR exists, no local reviewer runs, even for a repair that isn't pushed yet. If a
+named reviewer is unavailable, the agent reports the gap and uses only a fallback you
+allowed. The final report shows who checked each revision and where the choice of PR
+reviewer came from.
 
 ### What appears on GitHub
 
@@ -232,8 +246,9 @@ round three allows no further fix.
    findings, the next review runs on the same commit.
 
 **Stop and rethink** if an important problem remains at either limit. The agent
-reports what still breaks and waits for your decision. A repeated failure of
-the same check stops the run sooner. If a repair raises the risk or makes the
+reports what still breaks and waits for your decision. The run stops sooner if the same
+check still fails after two repairs, counted across local runs and CI. The first failure
+doesn't count. If a repair raises the risk or makes the
 PR's risk description inaccurate, the agent pauses before pushing and asks you
 how to proceed.
 
@@ -245,13 +260,14 @@ it stays visible on the PR and the agent stops without trying another fix.
 | Result | What it means for you |
 | --- | --- |
 | **Blocked** | Something prevents safe progress. For example, the local change is tested but there's no reviewer to clear it for the first push. |
-| **Needs inspection** | A PR exists, but it's a draft, a required review or post is missing, a check or approval is pending, or required evidence is incomplete. |
+| **Needs inspection** | A PR exists, but a required review or post is missing, a check or approval is pending, or required evidence is incomplete. |
+| **Clear draft** | Everything needed to merge is in place, but the PR is still a draft. Mark it ready when you want; the agent won't without your permission. |
 | **Ready to merge** | The current PR meets the request and the project's checks, independent review and merge conditions. You still decide whether to merge. |
 
 To resume, invoke `drakom-ship` again with the existing PR or branch and the original
 task. Include the earlier summary if the agent can't see it. The agent picks up the plan
-that names the branch or PR and checks ownership, prior failures and both counts before
-proceeding. It won't open a duplicate just because the previous session lost its connection.
+that names the branch or PR, or an Active or Next plan for the same work, and checks
+ownership, prior failures and both counts before proceeding. It won't open a duplicate just because the previous session lost its connection.
 If no push is needed, a fresh review of the full published PR can establish coverage
 when the earlier local report is missing. The first push still requires a local review.
 

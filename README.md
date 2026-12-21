@@ -89,10 +89,19 @@ Without an approved tool, a review uses an isolated reviewer or a fresh session,
 never the session that wrote the change, and opinions gives you prompts to relay.
 
 You can name a reviewer for either part of shipping. For example,
-`/drakom-ship Fix the startup flag. Use Codex at high effort for PR reviews.`
+`/drakom-ship Fix the startup flag. PR reviews: codex, high effort`
 keeps local reviews with the agent's own isolated reviewers. Codex reviews the
 published PR after it opens and after each repair push, and the shipping agent posts each
-review. Without a named reviewer, both phases use the shipping agent's own provider.
+review. To make that your standing choice, add a line to your personal instructions:
+
+```text
+For drakom-ship's published PR reviews, use Codex at high effort.
+```
+
+The request overrides that line. Naming a tool in either place lets it read the published PR
+and use your quota, but never local work. Approving a tool for reviews in general doesn't change
+who reviews when shipping: without a named reviewer, both phases use the shipping agent's own
+provider.
 When the repo keeps `.drakom-ai/plans/` ignored by Git and no plan matches, `drakom-ship`
 writes a quick plan, or interviews you first if you ask, so the work shows as Active and can
 resume.

@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 770" width="660" height="847" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 798" width="660" height="878" role="img" aria-labelledby="title desc">
   <title id="title">Shipping a change through local and GitHub review</title>
-  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI, and post every PR review before fixing. PR reviews start again at round one. Each repair is tested and pushed with no local reviewer, and the next PR review checks it. Rejected findings get a reply with evidence. If an important issue remains on local review three or PR review three, the agent stops and asks you to rethink the approach. You decide whether to merge.</desc>
+  <desc id="desc">The first local review counts as round one. When clear, push and open or reuse the PR. Review the published diff and description, even without CI, and post every PR review before fixing. PR reviews start again at round one. Each repair is tested and pushed with no local reviewer, and the next PR review checks it. Rejected findings get a reply with evidence. If an important issue remains on local review three or PR review three, the agent stops and asks you to rethink the approach. It stops sooner if the same check still fails after two repairs. A clear PR that is still a draft ends as Clear draft, for you to mark ready. You decide whether to merge.</desc>
   <defs>
     <style>
       text { font: 20px "Segoe UI", Arial, sans-serif; fill: #c2ccde; }
@@ -22,8 +22,8 @@
       <path d="M-6 0H6" stroke="#ff9d92" stroke-width="3"/>
     </g>
   </defs>
-  <rect width="600" height="770" rx="12" fill="#0d111c"/>
-  <path d="M24 67H576M24 645H576" stroke="#303b51" stroke-width="2"/>
+  <rect width="600" height="798" rx="12" fill="#0d111c"/>
+  <path d="M24 67H576M24 673H576" stroke="#303b51" stroke-width="2"/>
   <g stroke="#a6afff" stroke-width="2.5" fill="none">
     <circle cx="30" cy="26" r="4"/><circle cx="30" cy="46" r="4"/><circle cx="48" cy="26" r="4"/>
     <path d="M30 30V42M48 30Q48 39 30 39"/>
@@ -76,9 +76,10 @@
   <text x="63" y="508" class="fresh">Clear</text>
   <path d="M44 596l12 12-12 12-12-12Z" fill="#503914" stroke="#ffbf50" stroke-width="2.5"/>
   <text x="70" y="616" class="heading you">Ready to merge? You decide.</text>
+  <text x="70" y="644" class="you">Clear draft? Mark it ready first.</text>
 
-  <use href="#blocked" x="44" y="677"/>
-  <text x="70" y="684" class="heading stop">Blocked · Stop and rethink</text>
-  <text x="70" y="713">The agent lists the issues and waits for you.</text>
-  <text x="70" y="740">It stops sooner if the same check fails twice.</text>
+  <use href="#blocked" x="44" y="705"/>
+  <text x="70" y="712" class="heading stop">Blocked · Stop and rethink</text>
+  <text x="70" y="741">The agent lists the issues and waits for you.</text>
+  <text x="70" y="768">It stops sooner if a check still fails after 2 repairs.</text>
 </svg>
