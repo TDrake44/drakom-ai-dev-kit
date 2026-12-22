@@ -32,6 +32,20 @@ function trackedFiles() {
 }
 
 /**
+ * Every tracked file of a kit skill, keyed by its path inside the skill folder, with LF endings.
+ * @param {string} name
+ * @returns {Promise<Map<string, string>>}
+ */
+async function filesOfSkill(name) {
+  const folder = `skills/${name}/`;
+  const files = new Map();
+  for (const file of trackedFiles().filter((tracked) => tracked.startsWith(folder))) {
+    files.set(file.slice(folder.length), (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n'));
+  }
+  return files;
+}
+
+/**
  * The frontmatter of a SKILL.md, parsed as YAML the way the `skills` CLI does.
  * @param {string} relativePath
  * @returns {Promise<Record<string, unknown>>}
@@ -341,15 +355,15 @@ async function handoffSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the handoff skill is one file with a title and named sections', async () => {
-  const files = trackedFiles().filter((file) => file.startsWith(`${HANDOFF_DIR}/`));
+test('the handoff skill has a title and named sections, with only the merged plans rules beside it', async () => {
+  const files = await filesOfSkill('drakom-handoff');
 
-  assert.deepEqual(files, [`${HANDOFF_DIR}/SKILL.md`]);
+  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/merged-plans.md']);
   assertSkillShape(await handoffSkill(), 'the handoff skill');
 });
 
 test('the handoff skill stands alone: it names no other skill file and only repo files it can do without', async () => {
-  const text = await handoffSkill();
+  const text = [...(await filesOfSkill('drakom-handoff')).values()].join('\n');
 
   assert.ok(text.length > 0, 'the handoff skill is missing');
   assert.doesNotMatch(text, /skills\/(?!drakom-handoff\b)[\w-]+\//, 'names a file in another skill folder');
@@ -525,15 +539,15 @@ async function devSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the dev skill is one file with a title and named sections', async () => {
-  const files = trackedFiles().filter((file) => file.startsWith(`${DEV_DIR}/`));
+test('the dev skill has a title and named sections, with only the merged plans rules beside it', async () => {
+  const files = await filesOfSkill('drakom-dev');
 
-  assert.deepEqual(files, [`${DEV_DIR}/SKILL.md`]);
+  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/merged-plans.md']);
   assertSkillShape(await devSkill(), 'the dev skill');
 });
 
 test('the dev skill stands alone: it names no other skill file and only repo files it can do without', async () => {
-  const text = await devSkill();
+  const text = [...(await filesOfSkill('drakom-dev')).values()].join('\n');
 
   assert.ok(text.length > 0, 'the dev skill is missing');
   assert.doesNotMatch(text, /skills\/(?!drakom-dev\b)[\w-]+\//, 'names a file in another skill folder');
@@ -623,15 +637,15 @@ async function planSkill() {
   return (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-test('the plan skill is one file with a title and named sections', async () => {
-  const files = trackedFiles().filter((file) => file.startsWith(`${PLAN_DIR}/`));
+test('the plan skill has a title and named sections, with only the merged plans rules beside it', async () => {
+  const files = await filesOfSkill('drakom-plan');
 
-  assert.deepEqual(files, [`${PLAN_DIR}/SKILL.md`]);
+  assert.deepEqual([...files.keys()].sort(), ['SKILL.md', 'references/merged-plans.md']);
   assertSkillShape(await planSkill(), 'the plan skill');
 });
 
 test('the plan skill stands alone: it names no other skill file and only repo files it can do without', async () => {
-  const text = await planSkill();
+  const text = [...(await filesOfSkill('drakom-plan')).values()].join('\n');
 
   assert.ok(text.length > 0, 'the plan skill is missing');
   assert.doesNotMatch(text, /skills\/(?!drakom-plan\b)[\w-]+\//, 'names a file in another skill folder');
@@ -863,69 +877,104 @@ async function skillText(name) {
   return (await readFile(path.join(repositoryRoot, `skills/${name}/SKILL.md`), 'utf8')).replaceAll('\r\n', '\n');
 }
 
-/** The shared "Merged plans" section, as written in one of its skills. @param {string} [name] */
+/** The short "Merged plans" section every run reads, as written in one skill's SKILL.md. @param {string} [name] */
 async function mergedPlans(name = 'drakom-dev') {
   return (await skillText(name)).match(MERGED_PLANS)?.[1].trim() ?? '';
 }
 
-test('plan, dev, ship and handoff share one Merged plans section that agrees with cleanup', async () => {
+/** The rules a run reads only once it finds such a plan, as shipped with one skill. @param {string} [name] */
+async function mergedPlansRules(name = 'drakom-dev') {
+  return (await filesOfSkill(name)).get('references/merged-plans.md') ?? '';
+}
+
+test('plan, dev, ship and handoff share one short Merged plans section and one reference, which agree with cleanup', async () => {
   const section = await mergedPlans();
+  const rules = await mergedPlansRules();
 
   assert.ok(section.length > 0, 'drakom-dev has no "Merged plans" section');
+  assert.ok(rules.length > 0, 'drakom-dev has no references/merged-plans.md');
+  assert.match(rules, /^# Merged plans\n/);
   for (const name of OFFERED_SKILLS) {
-    assert.equal(await mergedPlans(name), MERGED_PLAN_SKILLS.includes(name) ? section : '', `${name}'s section differs`);
+    const offers = MERGED_PLAN_SKILLS.includes(name);
+    assert.equal(await mergedPlans(name), offers ? section : '', `${name}'s section differs`);
+    assert.equal(await mergedPlansRules(name), offers ? rules : '', `${name}'s references/merged-plans.md differs`);
   }
-  assert.doesNotMatch(section, KIT_SKILL_NAME, 'the section leans on another skill');
-  const text = oneLine(section);
+  for (const text of [section, rules]) assert.doesNotMatch(text, KIT_SKILL_NAME, 'the text leans on another skill');
+  assert.doesNotMatch(rules, /skills\/|references\//, 'the reference leans on another file');
   const cleanup = oneLine(await cleanupSkill());
-  for (const shared of [
-    '`Done: merged in #<number> (<date>)`',
-    '`gh pr view <url> --json state,mergedAt`',
-    '`**Pull request:** <url>` lines among the paragraphs after the header',
-    'nly those lines count; ignore a pull request cited anywhere else',
+  for (const [text, shared] of [
+    [rules, '`Done: merged in #<number> (<date>)`'],
+    [rules, '`gh pr view <url> --json state,mergedAt`'],
+    [section, '`**Pull request:** <url>` lines among the paragraphs after the header'],
+    [section, 'nly those lines count; ignore a pull request cited anywhere else'],
   ]) {
-    assert.ok(text.includes(shared), `the section lacks: ${shared}`);
+    assert.ok(oneLine(text).includes(shared), `the four skills lack: ${shared}`);
     assert.ok(cleanup.includes(shared), `cleanup lacks: ${shared}`);
   }
   const merged = /last listed pull request merged,? (?:and )?none is open/;
-  assert.match(text, merged);
+  assert.match(oneLine(rules), merged);
   assert.match(cleanup, merged);
 });
 
-test('merged plans: only unpinned Active plans with a verified merge, and never Done while work is left', async () => {
+test('merged plans: a run lists the plans folder, and with no such plan stops before the reference and any gh call', async () => {
   const text = oneLine(await mergedPlans());
 
+  assert.match(text, /[Ll]ist the `\.drakom-ai\/plans\/` folder itself, because search tools skip Git-ignored files/);
+  const steps = [
+    /[Ll]ist the `\.drakom-ai\/plans\/` folder/,
+    /With no such plan, make no `gh` call and stop here, without reading the reference\./,
+    /Otherwise read `references\/merged-plans\.md` before going on\./,
+    /If it can't be read, say so and change nothing\./,
+  ].map((step) => text.search(step));
+  assert.ok(steps.every((at) => at >= 0), `the section lacks a step: ${steps}`);
+  assert.deepEqual([...steps].sort((a, b) => a - b), steps, 'the steps are out of order');
+  assert.doesNotMatch(text, /`gh pr view/, 'the detailed rules belong in the reference');
+});
+
+test('merged plans: only unpinned Active plans with a verified merge, and never Done while work is left', async () => {
+  const section = oneLine(await mergedPlans());
+  const rules = oneLine(await mergedPlansRules());
+
   for (const part of [
-    /[Oo]nly at Active plans in `\.drakom-ai\/plans\/`/,
+    /[Oo]nly at Active plans/,
     /aren't `\*\*Kind:\*\* Pinned`/,
     /With no such plan, make no `gh` call/,
+  ]) {
+    assert.match(section, part);
+  }
+  for (const part of [
     /[Gg]o on with a plan only when its last listed pull request merged and none is open/,
     /`gh` is missing, not logged in or fails, or the URL is not a GitHub pull request, say the link is unchecked and change nothing in that plan/,
     /never infer its state/,
     /still names work to do[^.]*(?:another piece|check|release)[^.]*, or you can't tell, don't offer Done/,
     /corrected status line that stays Active, or nothing when the line is already right/,
   ]) {
-    assert.match(text, part);
+    assert.match(rules, part);
   }
 });
 
 test('merged plans: one question at the end of the outermost skill, and only a yes changes a plan', async () => {
-  const text = oneLine(await mergedPlans());
+  const section = oneLine(await mergedPlans());
+  const rules = oneLine(await mergedPlansRules());
 
   for (const part of [
     /[Dd]o this last, with this skill's final report/,
     /[Ww]hen another skill runs this one, skip it and leave it to that skill/,
+  ]) {
+    assert.match(section, part);
+  }
+  for (const part of [
     /[Aa]sk one question for all the plans found/,
     /[Cc]hange only the status line of each plan with a yes/,
     /no answer is a no/,
     /approves nothing else/,
   ]) {
-    assert.match(text, part);
+    assert.match(rules, part);
   }
 });
 
 test('merged plans: a yes corrects the status text on an existing queue line and nothing more', async () => {
-  const [queue] = itemsWith(await mergedPlans(), /`\.drakom-ai\/plans\/queue\.md` exists/);
+  const [queue] = itemsWith(await mergedPlansRules(), /`\.drakom-ai\/plans\/queue\.md` exists/);
 
   for (const part of [
     /On a yes, if `\.drakom-ai\/plans\/queue\.md` exists and links the plan, correct only the status text on that line/,
@@ -936,40 +985,45 @@ test('merged plans: a yes corrects the status text on an existing queue line and
   }
 });
 
-test('merged plans: the checks cover every file written, queue.md too, and catch a tracked or shared one', async (t) => {
-  const [checks] = itemsWith(await mergedPlans(), /git check-ignore/);
+test('merged plans: each skill\'s own plan checks cover every file written, queue.md too, and catch a tracked or shared one', async (t) => {
+  const [checks] = itemsWith(await mergedPlansRules(), /plan checks/);
 
   for (const part of [
     /[Bb]efore asking, and again before each write/,
-    /plan checks above/,
-    /each file to change, `queue\.md` included/,
-    /symlink/,
+    /run this skill's plan checks on each file to change, `queue\.md` included/,
+    /[Ww]here they say plan, they mean that file/,
+    /[Cc]reate or edit nothing to make a check pass/,
     /[Ii]f a check fails or can't run, leave that file unchanged and say why/,
-    /tracked file[^.]*say in the question that it is tracked, and write it only on that yes/,
+    /one exception is a tracked file, one that `git ls-files` lists: when the other checks pass, say in the question that it is tracked, and write it only on that yes/,
   ]) {
     assert.match(checks ?? '', part);
   }
+
+  // The reference repeats no command, so each skill's own checks must work on queue.md as worded.
+  const queue = '.drakom-ai/plans/queue.md';
   for (const name of MERGED_PLAN_SKILLS) {
     const above = oneLine((await skillText(name)).split('## Merged plans')[0]);
     assertChecksRunForReal(above, `${name}, above its Merged plans section,`);
-    assert.match(above, /plan checks/i, `${name} has nothing called "plan checks" for the section to mean`);
-  }
+    assert.match(above, /plan checks/i, `${name} has nothing called "plan checks" for the reference to mean`);
+    assert.match(above, /symlink/, `${name}'s plan checks miss a symlink`);
+    assert.match(above, /explicitly allows editing that tracked plan|explicit yes allows updating it|edit one only on a yes/, `${name} leaves no yes for a tracked file`);
 
-  const ignored = checks.match(/`git (check-ignore [^`]+<file>)` must succeed/)?.[1] ?? '';
-  const tracked = checks.match(/`git (ls-files <file>)` must print nothing/)?.[1] ?? '';
-  const { root, git } = await disposableGit(t, 'drakom-merged-plans-');
-  const queue = '.drakom-ai/plans/queue.md';
-  const run = (/** @type {string} */ command) => git(root, ...command.replace('<file>', queue).split(' '));
-  await mkdir(path.join(root, '.drakom-ai', 'plans'), { recursive: true });
-  assert.equal(git(root, 'init', '-q').status, 0);
-  await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/\n');
-  await writeFile(path.join(root, queue), '1. [Work](work.md) — Active.\n');
-  assert.equal(run(ignored).status, 0, 'an ignored queue fails');
-  assert.equal(run(tracked).stdout, '', 'an untracked queue looks shared');
-  assert.equal(git(root, 'add', '--force', queue).status, 0);
-  assert.equal(run(tracked).stdout, `${queue}\n`, 'a tracked queue goes unnoticed');
-  await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/queue.md\n');
-  assert.equal(run(ignored).status, 1, 'a queue Git does not ignore passes');
+    const ignored = above.match(/`git (check-ignore [^`]*<(?:plan|file)>)`/)?.[1] ?? '';
+    const tracked = above.match(/`git (ls-files [^`]+)`/)?.[1] ?? '';
+    assert.ok(ignored && tracked, `${name} does not give both Git checks`);
+    const { root, git } = await disposableGit(t, 'drakom-merged-plans-');
+    const run = (/** @type {string} */ command) => git(root, ...command.replace(/<(?:plan|file)>/, queue).split(' '));
+    await mkdir(path.join(root, '.drakom-ai', 'plans'), { recursive: true });
+    assert.equal(git(root, 'init', '-q').status, 0);
+    await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/\n');
+    await writeFile(path.join(root, queue), '1. [Work](work.md) — Active.\n');
+    assert.equal(run(ignored).status, 0, `${name}: an ignored queue fails`);
+    assert.equal(run(tracked).stdout, '', `${name}: an untracked queue looks shared`);
+    assert.equal(git(root, 'add', '--force', queue).status, 0);
+    assert.equal(run(tracked).stdout, `${queue}\n`, `${name}: a tracked queue goes unnoticed`);
+    await writeFile(path.join(root, '.drakom-ai', '.gitignore'), 'plans/*\n!plans/queue.md\n');
+    assert.equal(run(ignored).status, 1, `${name}: a queue Git does not ignore passes`);
+  }
 });
 
 test('each skill\'s own steps leave room for the merged plans question', async () => {

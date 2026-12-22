@@ -49,24 +49,8 @@ the session.
 Do this last, with this skill's final report, so it never holds up the work. When another skill
 runs this one, skip it and leave it to that skill.
 
-- Look only at Active plans in `.drakom-ai/plans/` that have `**Pull request:** <url>` lines among
-  the paragraphs after the header and aren't `**Kind:** Pinned`. Only those lines count; ignore a
-  pull request cited anywhere else. With no such plan, make no `gh` call and skip the rest.
-- For each URL, run `gh pr view <url> --json state,mergedAt`. Go on with a plan only when its last
-  listed pull request merged and none is open. If `gh` is missing, not logged in or fails, or the
-  URL is not a GitHub pull request, say the link is unchecked and change nothing in that plan; never
-  infer its state.
-- If the plan still names work to do beyond the merged pull requests, such as another piece, a check
-  or a release, or you can't tell, don't offer Done. Offer a corrected status line that stays Active,
-  or nothing when the line is already right. Otherwise offer `Done: merged in #<number> (<date>)`,
-  from the last pull request.
-- Before asking, and again before each write, run the plan checks above on each file to change,
-  `queue.md` included: no part of its path below the root is a symlink and, in a Git repository, from
-  its root, `git check-ignore -q --no-index <file>` must succeed and `git ls-files <file>` must print
-  nothing. If a check fails or can't run, leave that file unchanged and say why. For a tracked file
-  that passes the others, say in the question that it is tracked, and write it only on that yes.
-- Ask one question for all the plans found, showing each new status line. Change only the status line
-  of each plan with a yes; no answer is a no. A yes here approves nothing else.
-- On a yes, if `.drakom-ai/plans/queue.md` exists and links the plan, correct only the status text on
-  that line. Never add, remove or reorder lines, or create the file. Without the file or a link, say
-  nothing about it.
+List the `.drakom-ai/plans/` folder itself, because search tools skip Git-ignored files. Look only
+at Active plans that have `**Pull request:** <url>` lines among the paragraphs after the header and
+aren't `**Kind:** Pinned`. Only those lines count; ignore a pull request cited anywhere else. With no
+such plan, make no `gh` call and stop here, without reading the reference. Otherwise read
+`references/merged-plans.md` before going on. If it can't be read, say so and change nothing.
