@@ -48,7 +48,8 @@ alone, the word count, the questions before pushing or the hands-off rule.
    comment, when the template has no place for it; a `Not done: …, because …` line in Reviewer
    focus for each criterion left out; and the manual checks. Count its words outside comments
    against the budget its opening comment sets, else about 200, and cut to fit; a large change may
-   run over, with Reviewer focus kept short. The title follows the commit conventions.
+   run over, with Reviewer focus kept short. End with the [footer](#footer). The title follows the
+   commit conventions.
 6. **Open.** Recheck the target and clean tree before you push. If either changed, repeat
    the affected checks. Confirm the intended remote and commits, then push the branch and run `gh pr create`, ready for review unless
    `.drakom-ai/rules/pr.md` asks for a draft.
@@ -56,6 +57,23 @@ alone, the word count, the questions before pushing or the hands-off rule.
    add `**Pull request:** <url>` as its own paragraph after the header and any such line already
    there, and update the status line. Keep the status word Active while work or review remains,
    and write no status word but Active, Next, Later or Done. Never create a plan or an ignore file.
+
+## Footer
+
+End every description with this line as its own last paragraph, even when the template doesn't
+mention it:
+
+```markdown
+<sub>`/drakom-pr` · Opened · AGENT_TOOL · MODEL (EFFORT)</sub>
+```
+
+Give the agent tool and model writing the description. When another installed skill, such as
+`/drakom-ship`, opens the pull request through this one, name that skill instead. Take the model's
+family and tier, not its exact ID, and its effort from the tool's settings or session info, never
+from the model's own description of itself. Write `model unknown` if they don't show the model, and
+leave out an effort they don't show. If the user's, project's or tool's rules forbid AI attribution
+or naming the model, leave out what they forbid, even the whole line. The footer doesn't count
+toward the word budget. Commit messages get no footer.
 
 ## Hands off
 

@@ -128,7 +128,8 @@ A recommendation never supplies a required GitHub approval.
 On GitHub, the [review template](../skills/drakom-review/references/github-review.md#github-review-template)
 keeps important findings open and groups optional suggestions and resolved findings
 separately. Expand **What changed** or **Checks** for the evidence. Failed or missing
-checks open automatically. The footer links both commits.
+checks open automatically. The footer names the reviewer's tool and model and
+links both commits.
 
 ### Choose what the agent can do
 
@@ -231,6 +232,11 @@ reply. Shipping grants no approval and resolves no threads. Say “keep reviews 
 to skip posting. On resume the agent reuses a verified post or reply instead of
 repeating it. If the posting account changed or an earlier post is stale, it reports
 the gap and withholds a second post.
+
+The PR description, reviews and replies each end with a small footer naming the skill, agent tool,
+model and effort, for example `/drakom-ship` · Opened · Claude Code · Claude Opus (high). The
+model comes from the tool's settings or session info, else it reads `model unknown`. If your rules
+forbid AI attribution or naming the model, the agent leaves that out.
 
 ### Two separate limits
 

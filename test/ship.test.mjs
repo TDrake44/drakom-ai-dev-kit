@@ -362,6 +362,41 @@ test('every published review round is posted once, before fixing, and retries ne
   assert.doesNotMatch(text, /final verified published review|post only the final|one final/i);
 });
 
+test('ship ends its description, reviews and replies with a footer, and its hidden markers stay last', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const footer = text.split('\n## Footer\n')[1]?.split('\n## ')[0] ?? '';
+
+  assert.ok(footer, 'ship has no Footer section');
+  assert.match(footer, /^<sub>`\/drakom-ship` · Replied · AGENT_TOOL · MODEL \(EFFORT\) · Round N<\/sub>$/m, 'skill, action, agent tool, model, effort and round');
+  for (const part of [
+    /End each PR description, review and reply you write with this line as its own paragraph/,
+    /`Opened`, `Full`, `Follow-up` or `Replied`/,
+    /[Ll]eave the round out of a description/,
+    /name the reviewer's tool and model for a review, whoever posts it, and your own otherwise/i,
+    /even the whole line, but never a hidden marker/,
+    /doesn't count toward a word budget/,
+    /[Cc]ommit messages get no footer/,
+  ]) assert.match(oneLine(footer), part);
+
+  // With or without drakom-pr, the description ends with ship's own footer.
+  const [open] = itemsWith(text, /^- Reuse a matching PR/);
+  assert.match(open, /Either way, the description ends with the \[footer\]\(#footer\) naming `\/drakom-ship`/);
+  assert.ok(open.indexOf('Either way') > open.indexOf('Only if the skill is missing'));
+
+  // A resume finds a reply by its marker, which follows the footer.
+  const [reply] = itemsWith(text, /^- Reply once/);
+  assert.match(reply, /with the evidence and the \[footer\]\(#footer\), ending with `<!-- drakom-ship reply round=<n> -->`/);
+  assert.match(reply, /reuse a matching marked reply/);
+
+  // A review keeps its order: round marker, footer, drakom-review marker. Detection reads the
+  // marker, because a rule against attribution can leave out the visible line.
+  const [mark] = itemsWith(text, /^- Shipping adds to those checks/);
+  const order = ['<!-- drakom-ship round=<n>', 'before the footer', '<!-- drakom-review head=<head> base=<base> -->'].map((part) => mark.indexOf(part));
+  assert.ok(order.every((at) => at >= 0));
+  assert.deepEqual([...order].sort((a, b) => a - b), order);
+  assert.match(oneLine(text), /the closing footer's hidden marker matching its submitted commit/);
+});
+
 test('ship follows the review skill\'s shared posting section by its heading and keeps a fallback with the same checks', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const post = text.split('## Post each published review')[1]?.split('## Report once')[0] ?? '';

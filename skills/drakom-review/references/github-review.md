@@ -148,7 +148,7 @@ Passing the string `"false"` still skips the startup animation.
 </details>
 
 ---
-<sub>`/drakom-review` · Follow-up · REVIEWER · [`SHORT_BASE`](BASE_URL)…[`SHORT_HEAD`](HEAD_URL)</sub>
+<sub>`/drakom-review` · Follow-up · AGENT_TOOL · MODEL (EFFORT) · Round N · [`SHORT_BASE`](BASE_URL)…[`SHORT_HEAD`](HEAD_URL)</sub>
 <!-- drakom-review head=<head> base=<base> -->
 ```
 
@@ -165,8 +165,14 @@ Passing the string `"false"` still skips the startup animation.
   and ⚠️ for gaps. Include actual coverage, risk labels, level, assessor, any mismatch,
   reviewer independence, inherited context and fallback. Mark unknowns explicitly.
 - Even a clean post keeps the heading, reason, change summary, checks and footer.
-  Give Full or Follow-up and reviewer model and effort in the footer. Link both short
-  SHAs to the reviewed commits. End with the hidden marker using full head and base SHAs.
+- In the footer give Full or Follow-up, the reviewer's agent tool, model and effort, whoever
+  posts the review, and the round only when shipping. Link both short SHAs to the reviewed
+  commits. Take the model's family and tier, not its exact ID, and its effort from the
+  tool's settings or session info, never from the model's own description of itself. Write
+  `model unknown` if they don't show the model, and leave out an effort they don't show. If
+  the user's, project's or tool's rules forbid AI attribution or naming the model, leave out
+  what they forbid, even the whole line, but never the hidden marker. End with the hidden
+  marker using full head and base SHAs.
 
 ## Commands
 
