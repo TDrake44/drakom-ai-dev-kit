@@ -84,7 +84,10 @@ Standalone `post` and shipping both apply these checks to every review they post
   Recheck the new target before drawing conclusions.
 - Pending review: if the account already has a pending review on the pull request, leave it
   untouched, stop and ask the user: GitHub allows one per person, and it may be their own draft.
-  Never overwrite another draft.
+  Never overwrite another draft. The only exception is the review this run just created for its
+  inline findings. Submit it only when its ID is the one GitHub returned on creation and its
+  account, pull request and `commit_id` match. If any of that can't be verified, including after
+  a resume or an uncertain creation, leave it untouched, stop and ask.
 - Retries: after an uncertain response or a 5xx, check for a successful write before trying
   again, so there is no duplicate. Never post twice.
 
@@ -172,9 +175,12 @@ Passing the string `"false"` still skips the startup animation.
   Each comment has `path`, `line` and `body`, and `side`: `RIGHT` for an added or unchanged line,
   `LEFT` for a deleted one; a range adds `start_line` and `start_side`. A range the diff can't hold
   anchors to its last line. Apply the pending-review check in [Posting safely](#posting-safely) first.
+  Keep the `id` it returns.
 - Links: `gh api --paginate repos/{owner}/{repo}/pulls/{number}/reviews/{id}/comments` gives each
   comment's `html_url`, the link for its line in the summary.
-- Submit: `gh api repos/{owner}/{repo}/pulls/{number}/reviews/{id}/events -f event=COMMENT
+- Submit: verify the review with
+  `gh api repos/{owner}/{repo}/pulls/{number}/reviews/{id} --jq '.id, .state, .user.login, .commit_id'`,
+  then `gh api repos/{owner}/{repo}/pulls/{number}/reviews/{id}/events -f event=COMMENT
   -F body=@summary.md`. Retry only as [Posting safely](#posting-safely) says.
 - No comments: `gh api repos/{owner}/{repo}/pulls/{number}/reviews -f commit_id=<head> -f
   event=COMMENT -F body=@summary.md`, which posts it at once with no pending step.

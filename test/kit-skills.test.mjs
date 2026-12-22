@@ -466,8 +466,9 @@ test('review and ship scope reviewer choices and permission to the requested tar
     assert.match(text, /PR-only permission never covers local/i);
     assert.match(text, /unavailable[^.]*report the gap without substituting[^.]*user allowed a fallback/i);
   }
+  assert.match(ship, /`PR reviews: <tool>`, with an optional model and effort, or “for PR reviews” selects only the reviewer of the published PR/);
   assert.match(review, /when shipping, keep the reviewer selected for this target/i);
-  assert.match(ship, /both phases, by default use an isolated subagent from your own provider, then a fresh session, even when another provider is authorized/i);
+  assert.match(ship, /both phases, by default use an isolated subagent from your own provider, then a fresh session, even when another provider is authorized for reviews in general/i);
   assert.match(ship, /different provider's tool only for a target the user named it for/i);
   assert.doesNotMatch(ship, /published PR, prefer an authorized tool from a different provider/i);
 });
@@ -481,8 +482,13 @@ test('standalone review prefers an authorized different provider, ship its own p
   /** @type {[string, string, string[]][]} */
   const selections = [
     ['review', who, ['different provider', 'isolated', 'fresh session']],
-    ['ship', selection, ['isolated subagent from your own provider', 'fresh session', 'different provider']],
+    ['ship', selection, ['the request names', 'personal instructions', 'isolated subagent from your own provider', 'fresh session', 'different provider']],
   ];
+  // Which personal line counts, and what naming a tool allows.
+  assert.match(selection, /personal instructions name for PR reviews or for `drakom-ship`'s published reviews/);
+  assert.match(selection, /even when another provider is authorized for reviews in general/);
+  assert.match(selection, /[Nn]aming it as PR reviewer in either authorizes both for the published PR only/);
+  assert.match(ship.split('## Report once')[1] ?? '', /whether the request, personal instructions or the default chose the PR reviewer/);
   for (const [name, text, kinds] of selections) {
     assert.ok(text.length > 0, `${name} has no reviewer selection`);
     const order = kinds.map((part) => text.indexOf(part));
@@ -1393,6 +1399,17 @@ test('the docs describe direct opinions and reviews with a relay fallback, and h
   assert.match(opinionsSection, /`manual`[^.]*\b(?:paste|relay)/, 'the opinions section does not offer manual relay');
   assert.doesNotMatch(walkthrough, /still lets you relay prompts/);
   assert.match(walkthrough, /[Aa]nother model of the same tool is not a different provider/);
+});
+
+test('the docs show both ways to choose a PR reviewer, which one wins and what a general approval leaves alone', async () => {
+  for (const file of ['README.md', 'docs/walkthrough.md']) {
+    const text = oneLine(await readFile(path.join(repositoryRoot, file), 'utf8'));
+    assert.match(text, /`?\/drakom-ship [^`]*PR reviews: codex/, `${file} never shows the short form`);
+    assert.match(text, /```text For drakom-ship's published PR reviews, use [^`]*```/, `${file} never shows the personal line`);
+    assert.match(text, /[Tt]he request overrides (?:it|that line)/, file);
+    assert.match(text, /reviews in general (?:doesn't|does not) change/, file);
+    assert.match(text, /never (?:your )?local work/, file);
+  }
 });
 
 test('the docs say opinion rounds live in .drakom-ai/assets/', async () => {

@@ -80,6 +80,27 @@ test('ship writes a quick plan by default and interviews only on request', async
   assert.ok(item.search(/run the checks again/) > item.search(/interview/), 'the checks run again only before the write');
 });
 
+test('ship fills in a stub plan from one set of questions, below its text and with no approval stop', async () => {
+  const start = await startSection();
+  const [stub] = itemsWith(start, /is a stub/);
+
+  assert.ok(stub, 'ship never says what a stub plan is');
+  for (const part of [
+    /nothing in it says how to tell the work is done/, /[Jj]udge the content, not the headings/,
+    /[Bb]efore any write, ask the open questions together, each with a recommended answer/,
+    /add the decisions, exclusions, acceptance criteria and tests below the existing text, rewriting none of it/,
+    /no approval stop/, /plan checks block the write or the plan is tracked, keep the answers in chat/,
+    /[Aa] resume never interviews/,
+  ]) {
+    assert.match(stub, part);
+  }
+  // The two lines that limit plan edits must leave room for the stub's answers.
+  const [approve] = itemsWith(start, /approves it\. After these checks/);
+  assert.match(approve ?? '', /change nothing else in it except to fill in a stub/);
+  const [update] = itemsWith(start, /keep its `## Status details` current/);
+  assert.match(update ?? '', /[Aa]part from filling in a stub, change nothing else in it but the status line and PR link/);
+});
+
 test('ship writes no plan without Git, .drakom-ai/plans/ or passing checks', async () => {
   const start = await startSection();
   const [item] = itemsWith(start, /[Ww]rite no new plan/);
@@ -105,7 +126,7 @@ test('ship keeps and resumes from the plan\'s ## Status details', async () => {
   assert.ok(update, 'ship never updates the plan as it goes');
   for (const part of [
     /each phase change/, /build done, each local round, PR opened, each published round and any stop/,
-    /branch, base, PR, phase, both round counts, check attempt counts and decisions/,
+    /branch, base, PR, phase, both round counts, check counts and decisions/,
     /adding the section if missing/, /[Cc]hange nothing else in it but the status line and PR link/, /plan checks before every write/,
     /tracked plan[^.]*only the status line and PR link; keep its checkpoint in chat/,
     /blocked, keep the record in chat and report the gap/,
@@ -114,8 +135,9 @@ test('ship keeps and resumes from the plan\'s ## Status details', async () => {
   }
   const [resume] = itemsWith(start, /On resume, first find/);
   for (const part of [
-    /Active plan whose `## Status details` names this branch or PR, then match by title and synopsis/,
-    /reuse it with no new plan or interview/, /reconcile/, /[Nn]ever reset either count/,
+    /Active plan whose `## Status details` names this branch or PR, then an Active or Next plan whose title and synopsis clearly match/,
+    /[Mm]ark it Active and reuse it with no new plan or interview/,
+    /[Rr]ecover the phase, both round counts, check counts and decisions/, /reconcile/, /[Nn]ever reset either count/,
     /[Ww]ith no such plan, write none, interview no one and keep the chat record/,
   ]) {
     assert.match(resume ?? '', part);
@@ -206,7 +228,7 @@ test('ship keeps publication with the coordinator and delegates building and rep
   const roles = text.split('## Who does what')[1]?.split('## Build')[0] ?? '';
   assert.ok(roles.length > 0, 'ship has no "Who does what" section before Build and review');
   const [coordinator] = itemsWith(roles, /coordinator checks the checkout/i);
-  for (const part of [/plan and branch/, /rounds, decisions and check attempts/, /verifies evidence/, /`drakom-pr`/, /posts reviews and replies/, /pushes/, /reports/, /short reports/, /code, logs and Git state/]) {
+  for (const part of [/plan and branch/, /rounds, decisions and check counts/, /verifies evidence/, /`drakom-pr`/, /posts reviews and replies/, /pushes/, /reports/, /short reports/, /code, logs and Git state/]) {
     assert.match(coordinator ?? '', part);
   }
   const [dev] = itemsWith(roles, /dev agent uses/i);
@@ -262,27 +284,40 @@ test('round three posts as Round 3 even when blocked, and neither phase allows a
   ]) assert.match(third ?? '', part);
 });
 
-test('check failures count once across local runs and CI, survive a replacement and exclude deliberate red tests', async () => {
+test('a check gets two repairs, counted once across local runs and CI and kept across a replacement', async () => {
   const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
-  const items = itemsWith(text, /same check fails twice/);
+  const items = itemsWith(text, /same check still fails after two repairs/);
   assert.equal(items.length, 1, 'state the failure limit once');
   for (const part of [
-    /initial failure counts, whether local or in CI/, /once across local runs and CI/, /matching CI steps to the commands they run/,
-    /same run again adds nothing/, /deliberately failing test written before a change or repair/, /ordinary reproduction counts/,
+    /[Aa] repair is one attempt to fix a failing check followed by a completed rerun, local or in CI/,
+    /first failure doesn't count/, /check's count is the number of repairs after which it still failed/,
+    /stop as soon as the same check still fails after two repairs/,
+    /[Cc]ount each repair once across local runs and CI/, /matching CI steps to the commands they run/,
+    /rerun without a repair adds nothing/, /pass never resets a count/,
+    /deliberately failing test written before a change or repair is not a check failure/,
     /current counts with every assignment and on resume/, /stricter repo limits/,
   ]) assert.match(items[0], part);
   const [replace] = itemsWith(text, /cannot resume/);
   for (const part of [
-    /verify the checkout and reconcile check attempts before replacing it/, /[Ss]top if ownership or results are uncertain/,
+    /verify the checkout and reconcile check counts before replacing it/, /[Ss]top if ownership or results are uncertain/,
     /task, permissions, phase, round, revisions, findings, decisions and counts/,
   ]) assert.match(replace ?? '', part);
 });
 
+test('the skill, the project rules and the docs state one check limit, with none of the old wording left', async () => {
+  for (const name of ['skills/drakom-ship/SKILL.md', 'AGENTS.md', 'docs/walkthrough.md', 'docs/ship-flow.svg']) {
+    const text = oneLine(await readFile(new URL(`../${name}`, import.meta.url), 'utf8'));
+    assert.match(text, /after (?:two|2) repairs/, `${name} never gives the two-repair limit`);
+    assert.doesNotMatch(text, /fails twice|second failure|initial failure counts|repeated (?:check )?failure|check attempt/i, name);
+  }
+});
+
 test('the dev agent reports its evidence and stops where the coordinator would', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  assert.match(text, /dev report gives the revision, commits, changed files, each check and its result, decisions and rejections with evidence, and remaining work/i);
+  assert.match(text, /dev report gives the revision, commits, changed files, each check with its result and count, decisions and rejections with evidence, and remaining work/i);
   assert.match(text, /evidence the shipping, review and PR rules require/i);
-  assert.match(text, /dev agent and the coordinator both stop for scope changes, increased risk, decisions only the user can make or the second failure of the same check, and preserve existing work/i);
+  assert.match(text, /dev agent and the coordinator both stop for scope changes, increased risk, decisions only the user can make or a check that reaches the limit below, and preserve existing work/i);
+  assert.match(text.split('## Report once')[1] ?? '', /who built each revision, the check counts/i);
 });
 
 test('the shipping docs say who builds and who publishes', async () => {
@@ -358,6 +393,27 @@ test('ship follows the review skill\'s shared posting section by its heading and
   assert.match(post, /Shipping adds[^.]*before each write, verify the open PR, repository, base, head and description/i);
 });
 
+test('a run submits only the pending review it created itself, in the shared section and in ship\'s fallback', async () => {
+  const post = oneLine(await readFile(source, 'utf8')).split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
+  const fallback = post.split(/If missing/)[1]?.split('Shipping adds')[0] ?? '';
+  const github = oneLine(await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8'));
+  const shared = github.split(' - Pending review: ')[1]?.split(' - Retries: ')[0] ?? '';
+
+  for (const [name, text] of [['the shared section', shared], ['ship\'s fallback', fallback]]) {
+    const stop = text.search(/already has a pending review/);
+    const own = text.search(/only exception is the review this run just created/);
+    assert.ok(stop >= 0 && own > stop, `${name} does not make its own review an exception to the stop`);
+    const rule = text.slice(own);
+    assert.match(rule, /[Ss]ubmit it only when its ID is the one GitHub returned on creation/, name);
+    assert.match(rule, /account, (?:PR|pull request) and `commit_id` match/, name);
+    assert.match(rule, /can't be verified, including after a resume or an uncertain creation, leave it untouched, stop and ask/, name);
+  }
+  // Submitting needs the ID and the identity check, so the commands show both.
+  const commands = github.split('## Commands')[1] ?? '';
+  assert.match(commands, /- Create:.*Keep the `id` it returns/);
+  assert.match(commands, /- Submit:.*pulls\/\{number\}\/reviews\/\{id\} --jq '\.id, \.state, \.user\.login, \.commit_id'/);
+});
+
 test('shipping uses the review template without inheriting standalone thread actions', async () => {
   const review = await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8');
   const github = await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8');
@@ -385,10 +441,27 @@ test('a change in risk can block a push in either phase', async () => {
 test('ship bounds repairs and distinguishes pending evidence from success', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   for (const rule of [
-    /same.*check.*twice/i, /unresolved.*findings/i,
+    /same check still fails after two repairs/i, /unresolved.*findings/i,
     /pending/i, /fresh.*review/i, /current base and head/i, /required approvals/i,
     /Ready to merge/, /Needs inspection/, /Blocked/, /pre-existing/i,
   ]) assert.match(text, rule);
+});
+
+test('a clean draft is a Clear draft, and the three published results never overlap', async () => {
+  const report = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n').split('## Report once')[1] ?? '';
+  const [inspect] = itemsWith(report, /^- \*\*Needs inspection\*\*/);
+  const [draft] = itemsWith(report, /^- \*\*Clear draft\*\*/);
+  const [ready] = itemsWith(report, /^- \*\*Ready to merge\*\*/);
+
+  assert.ok(draft, 'ship has no Clear draft result');
+  assert.match(draft, /every `Ready to merge` condition holds except that the PR is a draft/);
+  assert.match(draft, /[Tt]ell the user to mark it ready/);
+  assert.match(draft, /waiting for that alone is not `Blocked`/);
+  assert.match(inspect ?? '', /any `Ready to merge` condition besides the draft flag is unmet or unverified/);
+  assert.match(inspect ?? '', /merge conditions that are uncertain, including any the draft flag hides/);
+  assert.doesNotMatch(inspect ?? '', /with a draft flag/, 'a draft alone still needs inspection');
+  assert.match(ready ?? '', /only for a published, non-draft PR/);
+  assert.match(ready ?? '', /required checks, manual checks, approvals and merge conditions satisfied/);
 });
 
 test('ship requires a published review on open, resume and every repair push, with no local reviewer after publication', async () => {
@@ -453,7 +526,7 @@ test('each phase allows three review rounds, round three allows no fix, and coun
   assert.doesNotMatch(text, /three repair rounds total|shared (?:limit|budget)/i);
 });
 
-test('the kit requires separate authorization for PR follow-up and treats drafts as pending', async () => {
+test('the kit requires separate authorization for PR follow-up and tells a clear draft from pending work', async () => {
   const agents = (await readFile(new URL('../AGENTS.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
   const policy = agents.split(/\*\*After Opening a Pull Request\*\*/)[1]?.split(/\* \*\*Runtime\*\*/)[0] ?? '';
   assert.ok(policy.length > 0, 'AGENTS.md has no "After Opening a Pull Request" policy');
@@ -467,7 +540,9 @@ test('the kit requires separate authorization for PR follow-up and treats drafts
   assert.match(policy, /rejected finding the next reviewer upholds/i);
   assert.doesNotMatch(policy, /a disputed finding/i);
   assert.doesNotMatch(policy, /one final|keep earlier rounds private|repair attempts|never approve, reply/i);
-  assert.match(policy, /draft.*Needs inspection/i);
+  assert.match(policy, /pending check or missing approval, report `Needs inspection`/i);
+  assert.match(policy, /`Clear draft` when only the draft flag is left/i);
+  assert.match(policy, /never promote a draft without explicit permission/i);
 });
 
 test('the reviewer brief gives the goal, requirements, exclusions, scope, rules, risk and exact base and head; only a follow-up adds history', async () => {
@@ -545,7 +620,6 @@ test('ship distinguishes withheld publication, a moving base and missing evidenc
   assert.match(text, /reject.*evidence.*[Ss]top when it upholds a rejected finding/);
   assert.match(text, /Blocked.{0,280}cannot publish/i);
   assert.match(text, /Needs inspection.{0,120}published/i);
-  assert.match(text, /initial failure.*counts/i);
   assert.match(text, /shared account.*independence/i);
 });
 
@@ -556,7 +630,7 @@ test('the walkthrough links accessible diagrams and uses the skill outcomes', as
   for (const [kind, skill, decisions] of [
     ['skills', 'ship', ['drakom-ship', 'drakom-review']],
     ['review', 'review', ['Changes recommended', 'Needs a closer look', 'Approval recommended']],
-    ['ship', 'ship', ['Blocked', 'Needs inspection', 'Ready to merge']],
+    ['ship', 'ship', ['Blocked', 'Needs inspection', 'Clear draft', 'Ready to merge']],
   ]) {
     const name = `${kind}-flow.svg`;
     const diagram = await readFile(new URL(`../docs/${name}`, import.meta.url), 'utf8');
@@ -589,7 +663,8 @@ test('the docs say ship writes a plan when the repo keeps plans and none matches
   assert.doesNotMatch(guide, /creates no plan/);
   assert.match(guide, /`\.drakom-ai\/plans\/`[^.]*none matches[^.]*quick plan/);
   assert.match(guide, /`interview`/);
-  assert.match(guide, /[Tt]o resume[^#]*plan/);
+  assert.match(guide, /[Tt]o resume[^#]*plan that names the branch or PR, or an Active or Next plan for the same work/);
+  assert.match(guide, /doesn't say how to tell the work is done, it asks you the open questions together/);
   assert.match(readme, /no plan matches, `drakom-ship` writes a quick plan[^.]*interview/);
   assert.match(agents, /writes a plan if none matches/);
 });
