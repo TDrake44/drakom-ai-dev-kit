@@ -1,6 +1,6 @@
 # From a request to a reviewed pull request
 
-[Quick start](../README.md#quick-start) · [Project setup](agent-workflows.md) · [What changed](#what-changed)
+[Quick start](../README.md#quick-start) · [Project setup](agent-workflows.md)
 
 Imagine your app plays an animation at startup. You want callers to be able to skip it.
 Everyone who does nothing should see exactly what they see today.
@@ -38,8 +38,10 @@ git diff --staged -- .drakom-ai/.gitignore
 git commit -m "chore: ignore local plans and assets" -- .drakom-ai/.gitignore
 ```
 
-To publish with `/drakom-ship`, start with a clean work tree, a base branch with at least one
-commit and a GitHub remote. Shipping never runs `git init` or adds a remote.
+To publish with `/drakom-ship`, you need a base branch with at least one commit and a GitHub
+remote. Shipping never runs `git init` or adds a remote. A clean work tree is simplest, but if
+the checkout has uncommitted edits the agent didn't make, it can use a separate worktree, unless
+your rules say to stop and ask.
 
 Every example below also works without setup. See [Setting up a project](agent-workflows.md#setting-up-a-project) for details.
 
@@ -300,19 +302,9 @@ The agent checks each PR linked in a plan with `gh`. If it can't, it says the li
 and changes nothing. It never offers Done for a pinned plan, or when a PR is open or the last one
 closed without merging. If Git tracks the plan, the question says so first.
 
-## What changed
+## What stays optional
 
-| Previously | Now |
-| --- | --- |
-| Several skills ended by asking which step or session to start next. | Standalone requests end at the requested result. One explicit ship request authorizes the routine steps together. |
-| An earlier review under the same GitHub account could narrow what the next tool saw. | Start with the whole change. Name an earlier review to continue it. |
-| A report could say “No open issues” above a nit and count PR wording edits alongside bugs. | The recommendation leads. Suggestions are optional. A materially misleading description gets one correction. Editorial changes stay out of fix counts. |
-| Opening a PR could create a preference file even after declining a template. | Opening uses a fallback in memory. Install templates through setup. Declining that offer writes no preference. |
-| Reusing a risk result could depend on the last commit alone. | Check both sides of the change and the working tree. A local fix cannot resolve a remote finding. |
-| The kit's own project rules prohibited calling a second tool for review. | An authorized, supported reviewer can work from a fresh brief. The separate blind risk check stays in the current tool here. |
-| `drakom-opinions` needed you to relay every prompt. | It asks the tools you approve directly and gives you prompts to relay for the rest. |
-
-**What stays optional.** No new service, provider registry or background process
+No new service, provider registry or background process
 is required. Use `drakom-setup` for project rules and `drakom-cleanup` to inspect
 local plans and older opinion folders. A ship run follows checks during that
 session. It does not keep watching after the session ends.

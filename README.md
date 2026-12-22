@@ -47,6 +47,11 @@ It allows up to three local reviews and then up to three PR reviews.
 If important issues remain at either limit, it stops so you can rethink the approach.
 You decide when to merge.
 
+When the repo keeps `.drakom-ai/plans/` ignored by Git and no plan matches, `drakom-ship`
+writes a quick plan to resume from, or interviews you first if you ask.
+If your tool has subagents, a dev agent builds, repairs and commits the change locally but
+[never pushes or touches GitHub](docs/walkthrough.md#who-does-the-work).
+
 `drakom-plan`, `drakom-dev`, `drakom-ship` and `drakom-handoff` notice Active plans whose linked
 PR has merged. They ask once, at the end, before marking a finished plan Done or correcting the
 status of one with work left. This needs `gh`, signed in; without it, nothing changes.
@@ -90,43 +95,35 @@ never write that line for you. Installing a tool or using it in an earlier topic
 is not approval, and project rules can only restrict which tools are used.
 
 Without an approved tool, a review uses an isolated reviewer or a fresh session,
-never the session that wrote the change, and opinions gives you prompts to relay.
+never the session that wrote the change.
 
-You can name a reviewer for either part of shipping. For example,
-`/drakom-ship Fix the startup flag. PR reviews: codex, high effort`
-keeps local reviews with the agent's own isolated reviewers. Codex reviews the
-published PR after it opens and after each repair push, and the shipping agent posts each
-review. To make that your standing choice, add a line to your personal instructions:
+Approving a tool for reviews in general doesn't change who reviews when shipping: by default,
+both phases use the shipping agent's own provider. To have another tool review the published PR,
+name it in the request, such as `/drakom-ship Fix the startup flag. PR reviews: codex, high effort`,
+or add a line to your personal instructions:
 
 ```text
 For drakom-ship's published PR reviews, use Codex at high effort.
 ```
 
 The request overrides that line. Naming a tool in either place lets it read the published PR
-and use your quota, but never local work. Approving a tool for reviews in general doesn't change
-who reviews when shipping: without a named reviewer, both phases use the shipping agent's own
-provider.
-When the repo keeps `.drakom-ai/plans/` ignored by Git and no plan matches, `drakom-ship`
-writes a quick plan, or interviews you first if you ask, so the work shows as Active and can
-resume.
-The shipping agent hands the build and each repair round to a dev agent on its own
-model. The dev agent commits locally but never pushes or touches GitHub; the shipping
-agent verifies its work, pushes, posts and replies.
+and use your quota, but never local work. See
+[Choose who reviews](docs/walkthrough.md#choose-who-reviews) for local reviewers and fallbacks.
 
 PR descriptions, reviews and replies the skills post end with a small footer naming the skill, agent
-tool, model and effort, or `model unknown` if the tool doesn't show it. To leave any of that out,
-forbid it in your personal instructions or project rules.
+tool, model and effort, or `model unknown` if the tool doesn't show it. Your personal
+instructions or project rules can forbid any of it.
 
-The separate risk check looks at what could go wrong from the diff alone.
-To choose its model, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
-Most projects can use the default.
+The separate risk check judges what could go wrong from the diff alone. Most projects
+can use its default model; to change it, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
 
 ## Updating
 
 Use `npx skills update -g` to update global installations.
 
 Coming from a version that used the `drakom-ai` command? Follow the one-time
-cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070).
+cleanup in the [0.7.0 changelog entry](CHANGELOG.md#070), but finish with
+`/drakom-setup`, the setup skill's new name.
 
 Upgrading from 0.7.0, where `drakom-setup` and `drakom-cleanup` had other
 names? Run `npx skills remove -g drakom-ai-setup drakom-plan-audit`, then
@@ -147,13 +144,11 @@ AGENTS.md / CLAUDE.md    # Agent entry points
 ```
 
 Any rule file can go in `.drakom-ai/rules/`; the skills load it when `AGENTS.md`,
-`CLAUDE.md` or `.drakom-ai/rules/README.md` routes to it. Six names there are
-optional extension files the skills find on their own: `verification.md`,
-`review.md`, `plan.md`, `dev.md`, `pr.md` and `handoff.md`. The `rules/README.md`
-that setup writes says what each holds.
+`CLAUDE.md` or `.drakom-ai/rules/README.md` routes to it. Six
+[optional extension files](docs/agent-workflows.md#rules-and-extension-files) need no route.
 
 The [workflow guide](docs/agent-workflows.md) covers the layout, rules and
-worktrees in more detail. See the [changelog](CHANGELOG.md) and
+worktrees. See the [changelog](CHANGELOG.md) and
 [GitHub Releases](https://github.com/TDrake44/drakom-ai-dev-kit/releases) for
 release history and the [security policy](SECURITY.md) for vulnerability
 reporting.
