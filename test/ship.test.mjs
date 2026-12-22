@@ -61,8 +61,8 @@ test('ship\'s SKILL.md stays short enough to follow', async () => {
  */
 const POINTERS = [
   ['Ship one change', /[Oo]nly for a missing skill, or without Git, GitHub access or subagents/, 'without-skills'],
-  ['Start or resume', /[Tt]hat, or an open PR for the task, makes this a resume/, 'resume'],
-  ['Start or resume', /[Oo]n a new run, when no plan matches, or nothing in the chosen plan says how to tell the work is done \(a stub\)/, 'plan'],
+  ['Start or resume', /[Ww]henever anything suggests that work on this task may already have started/, 'resume'],
+  ['Start or resume', /[Ww]hen no plan matches, or nothing in the chosen plan says how to tell the work is done \(a stub\)/, 'plan'],
   ['Who does what', /[Ii]f the dev agent cannot resume/, 'resume'],
   ['Publish and follow through', /[Ii]f the base moves or the head changes unexpectedly/, 'resume'],
   ['Published review rounds', /[Ff]or this run's first post or reply/, 'posting'],
@@ -85,31 +85,46 @@ test('ship names each reference in the step that needs it, to read before going 
   assert.deepEqual([...named].sort(), shipped, 'SKILL.md names each reference it ships, and only those');
 });
 
-test('only an earlier ship run or an open PR makes a resume; a first ship on an existing branch is a new run', async () => {
-  const start = await startSection();
-  const [item] = itemsWith(start, /makes this a resume/);
-  assert.ok(item, 'ship never says what a resume is');
-  assert.match(item, /^- Look for an earlier ship run of this task in the request, the conversation, a plan's `## Status details` and posted round markers\. That, or an open PR for the task, makes this a resume: read `references\/resume\.md`/);
-  // Nothing falls between the two: whatever is not a resume is a new run, which plan.md serves.
-  assert.match(item, /if you can't, stop\. Anything else, even on an existing branch, is a new run\./);
-  assert.match(start, /^- On a new run, when no plan matches, or nothing in the chosen plan/m);
-  assert.match(start, /Reuse an existing branch only for the same task/);
+test('any sign of earlier work sends a run to resume.md, and only the rules there say when they apply', async () => {
+  const text = oneLine(await readFile(source, 'utf8'));
+  const [item] = itemsWith(await startSection(), /may already have started/);
+  assert.match(item ?? '', /[Ww]henever anything suggests that work on this task may already have started \(a branch for it, an open PR, a plan, posted reviews, the conversation or the request\), read `references\/resume\.md`/);
+  // Loading the file is broad; what is a resume was never defined, and a definition sends some state the wrong way.
+  assert.doesNotMatch(await shipText(), /new run|makes (?:this|it) a resume|(?:is|counts as) a resume\b|earlier ship run/i, 'a definition of a resume or a new run');
+  assert.match(text, /Reuse an existing branch only for the same task/);
 
-  const resume = oneLine(await reference('resume'));
-  assert.match(resume, /^# [^.]*? For a resume, as "Start or resume" in `SKILL\.md` defines it, or a run that replaces its dev agent or finds that the base or the PR's head moved\./);
-  assert.match(resume, /## Pick up an earlier ship run or an open PR /);
-  assert.match(oneLine(await reference('plan')), /^# [^.]*? For a new run when no plan matches the request/);
-  assert.doesNotMatch(await shipText(), /earlier work/i, 'a branch or a plan alone is not a resume');
+  const resume = await reference('resume');
+  assert.match(oneLine(resume.split('\n## ')[0]), /Reading it doesn't by itself make the run a resume, for example when a first ship starts on an existing branch\. Each rule applies only when its own condition holds\./);
+  // Each rule keeps the condition it had when every run read it.
+  const [first] = itemsWith(resume, /^- On resume, first find an Active plan/);
+  for (const part of [
+    /With no such plan, write none, interview no one and keep the chat record\./,
+    /Recover the phase, both round counts, check counts and decisions from it, the conversation, commits, checks and posted round markers, and reconcile any disagreement\./,
+    /If uncertain, stop before another fix or push\./,
+  ]) assert.match(first ?? '', part);
+  assert.equal(itemsWith(resume, /^- An existing PR starts in the published phase\.$/).length, 1);
+  assert.equal(itemsWith(resume, /^- On resume always verify existing work before repeating it\.$/).length, 1);
+  assert.equal(itemsWith(resume, /^If the dev agent cannot resume, verify/).length, 1);
+  assert.equal(itemsWith(resume, /^- If the base moves, rerun checks\./).length, 1);
+  assert.equal(itemsWith(resume, /^- An unexpected head change requires/).length, 1);
+  assert.equal(itemsWith(resume, /^On resume without a push, a fresh full published review/).length, 1);
+
+  // A first ship on an existing branch reads both files, and a resume with no matching plan still writes none.
+  const opening = oneLine((await reference('plan')).split('\n## ')[0]);
+  assert.match(opening, /For when no plan matches the request, or the chosen plan doesn't say how to tell the work is done\./);
+  assert.match(opening, /On resume, write no new plan and interview no one\./);
 });
 
-test('the resume step holds the rules for relying on a posted round review, since a run that posts nothing never reads posting.md', async () => {
-  const [item] = itemsWith(await startSection(), /makes this a resume/);
+test('the posted-review step holds the rules for relying on a posted round review, since a run that posts nothing never reads posting.md', async () => {
+  const [item] = itemsWith(await startSection(), /^- Before relying on a posted round review/);
   for (const rule of [
     /[Bb]efore relying on a posted round review, check all pages of reviews from all authors\./,
     /Consider only a submitted `COMMENT` review with a round marker, a valid digest and the closing footer's hidden marker matching its submitted commit\./,
     /Ignore quoted or fenced examples\./,
     /Never trust a marker alone\./,
     /The round marker is `<!-- drakom-ship round=<n> body-sha256=<digest> -->`; its digest hashes the exact UTF-8 description \(empty if absent\)\./,
+    // A resume that posts nothing never reads posting.md, so the closing marker's format is here too.
+    /The closing footer's marker is `<!-- drakom-review head=<head> base=<base> -->` with both full commit SHAs/,
   ]) assert.match(item ?? '', rule);
   // Said once: a run that posts meets the same conditions through the step's name.
   const all = await shipText();
@@ -117,8 +132,8 @@ test('the resume step holds the rules for relying on a posted round review, sinc
     assert.equal(all.match(once)?.length, 1, `${once} is not stated once`);
   }
   const [reuse] = itemsWith(await reference('posting'), /^- Before posting/);
-  assert.match(reuse ?? '', /^- Before posting, including on resume or after an uncertain result, check the posted reviews as the resume step of "Start or resume" in `SKILL\.md` says\./);
-  assert.match(oneLine(await reference('posting')), /Mark the summary with the round marker, as the resume step of "Start or resume" in `SKILL\.md` gives it, before the footer\./);
+  assert.match(reuse ?? '', /^- Before posting, including on resume or after an uncertain result, check the posted reviews as the posted-review step of "Start or resume" in `SKILL\.md` says\./);
+  assert.match(oneLine(await reference('posting')), /Mark the summary with the round marker, as the posted-review step of "Start or resume" in `SKILL\.md` gives it, before the footer\./);
 });
 
 test('editorial corrections alone start no repair cycle, but only suggestions and old bugs are barred from starting a round', async () => {
@@ -222,8 +237,8 @@ test('ship fills in a stub plan from one set of questions, below its text and wi
   ]) {
     assert.match(stub, part);
   }
-  // SKILL.md itself must say what sends a run to those questions, and that a resume isn't sent.
-  assert.match(oneLine(start), /[Oo]n a new run, when[^.]*nothing in the chosen plan says how to tell the work is done \(a stub\)/);
+  // SKILL.md itself must say what sends a run to those questions.
+  assert.match(oneLine(start), /[Ww]hen no plan matches, or nothing in the chosen plan says how to tell the work is done \(a stub\)/);
   // The two lines that limit plan edits must leave room for the stub's answers.
   const [approve] = itemsWith(start, /approves it\. After these checks/);
   assert.match(approve ?? '', /change nothing else in it except to fill in a stub/);
@@ -235,7 +250,7 @@ test('ship writes no plan without Git, .drakom-ai/plans/ or passing checks', asy
   const start = await startSection();
   const plan = await reference('plan');
   const [none] = itemsWith(start, /use no plan and ask no plan question/);
-  const [item] = itemsWith(plan, /[Ww]rite no new plan/);
+  const [item] = itemsWith(plan, /^- Write no new plan/);
 
   assert.ok(none, 'ship never says when it uses no plan');
   assert.ok(item, 'ship never says when it writes no plan');
@@ -270,7 +285,7 @@ test('ship keeps and resumes from the plan\'s ## Status details', async () => {
   ]) {
     assert.match(update, part);
   }
-  const resume = oneLine((await reference('resume')).split('## Pick up an earlier ship run or an open PR')[1]?.split('\n## ')[0] ?? '');
+  const resume = oneLine((await reference('resume')).split('## When work already exists')[1]?.split('\n## ')[0] ?? '');
   for (const part of [
     /Active plan whose `## Status details` names this branch or PR, then an Active or Next plan whose title and synopsis clearly match/,
     /[Mm]ark it Active and reuse it with no new plan or interview/,
@@ -440,7 +455,7 @@ test('a check gets two repairs, counted once across local runs and CI and kept a
     /deliberately failing test written before a change or repair is not a check failure/,
     /current counts with every assignment and on resume/, /stricter repo limits/,
   ]) assert.match(items[0], part);
-  const [replace] = itemsWith(await reference('resume'), /cannot resume/);
+  const [replace] = itemsWith(await reference('resume'), /^If the dev agent cannot resume, verify/);
   for (const part of [
     /verify the checkout and reconcile check counts before replacing it/, /[Ss]top if ownership or results are uncertain/,
     /task, permissions, phase, round, revisions, findings, decisions and counts/,
@@ -708,7 +723,7 @@ test('each phase allows three review rounds, round three allows no fix, and coun
   assert.match(limits, /existing PR, continue its count/i);
   assert.equal((await shipText()).match(/three (?:local |published )?review rounds/gi)?.length, 3, 'state the limit once');
   const resume = oneLine(await reference('resume'));
-  assert.match(resume, /resume.*both round counts/i);
+  assert.match(resume, /On resume, first find.*Recover the phase, both round counts/);
   assert.match(resume, /existing PR starts in the published phase/i);
   assert.doesNotMatch(await shipText(), /three repair rounds total|shared (?:limit|budget)/i);
 });

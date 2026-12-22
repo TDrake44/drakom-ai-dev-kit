@@ -1,8 +1,8 @@
 # Write a new plan or fill in a stub
 
-For a new run when no plan matches the request, or the chosen plan doesn't say how to tell the work is
-done. This needs Git and an existing `.drakom-ai/plans/`; without either, use no plan. The plan checks
-are the ones under "Start or resume" in `SKILL.md`.
+For when no plan matches the request, or the chosen plan doesn't say how to tell the work is done. On
+resume, write no new plan and interview no one. This needs Git and an existing `.drakom-ai/plans/`;
+without either, use no plan. The plan checks are the ones under "Start or resume" in `SKILL.md`.
 
 ## Write a new plan
 

@@ -1,19 +1,20 @@
 # Resume, or carry on after something moved
 
-For a resume, as "Start or resume" in `SKILL.md` defines it, or a run that replaces its dev agent or
-finds that the base or the PR's head moved. The limits and counts in `SKILL.md` still apply, and
-nothing here resets a count.
+For a run where work on the task may already have started, the dev agent cannot resume, or the base or
+the PR's head moved. Reading it doesn't by itself make the run a resume, for example when a first ship
+starts on an existing branch. Each rule applies only when its own condition holds. The limits and
+counts in `SKILL.md` still apply.
 
-## Pick up an earlier ship run or an open PR
+## When work already exists
 
-- First find an Active plan whose `## Status details` names this branch or PR, then an Active or Next
-  plan whose title and synopsis clearly match. Mark it Active and reuse it with no new plan or
-  interview. With no such plan, write none, interview no one and keep the chat record.
-- Recover the phase, both round counts, check counts and decisions from it, the conversation, commits,
-  checks and posted round markers, and reconcile any disagreement. If uncertain, stop before another
-  fix or push.
+- On resume, first find an Active plan whose `## Status details` names this branch or PR, then an
+  Active or Next plan whose title and synopsis clearly match. Mark it Active and reuse it with no new
+  plan or interview. With no such plan, write none, interview no one and keep the chat record. Recover
+  the phase, both round counts, check counts and decisions from it, the conversation, commits, checks
+  and posted round markers, and reconcile any disagreement. If uncertain, stop before another fix or
+  push.
 - An existing PR starts in the published phase.
-- Always verify existing work before repeating it.
+- On resume always verify existing work before repeating it.
 
 ## Replace the dev agent
 

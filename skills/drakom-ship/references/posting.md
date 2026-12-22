@@ -22,12 +22,12 @@ says what may be posted and when. The footer is the one under "Footer" in `SKILL
 - Shipping adds to those checks: before each write, verify the open PR, repository, base, head
   and description still match the review. On a change, withhold the post and recheck the target
   and review. Submit a single `COMMENT` review. Mark the summary with the round marker, as the
-  resume step of "Start or resume" in `SKILL.md` gives it, before the footer. Whether or not the
+  posted-review step of "Start or resume" in `SKILL.md` gives it, before the footer. Whether or not the
   review skill is installed, end the footer with
   `<!-- drakom-review head=<head> base=<base> -->` using both full commit SHAs. Never approve or
   request changes through GitHub.
 - Before posting, including on resume or after an uncertain result, check the posted reviews as the
-  resume step of "Start or resume" in `SKILL.md` says. A matching post for this round, author,
+  posted-review step of "Start or resume" in `SKILL.md` says. A matching post for this round, author,
   PR, commits and description digest is a retried write: reuse it. A later round on unchanged commits
   has a new round number and gets its own post. If a candidate has a different or unverified author,
   withhold the post and report the possible duplicate. If a post for this round is stale,
