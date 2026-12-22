@@ -62,7 +62,8 @@ The plan stays Next until you approve it. To approve it, name it in your build r
 /drakom-dev Build the first piece of .drakom-ai/plans/skip-startup.md.
 ```
 
-The agent marks the plan Active before it changes any code. It leaves your other plans alone.
+The agent marks the plan Active before it changes any code. Your other plans change only
+if you say yes to [closing a merged one](#close-plans-after-a-merge).
 
 **If you already know the answer**, start here instead.
 
@@ -73,7 +74,9 @@ Keep the current default. Leave settings and persistence alone.
 
 The agent builds and tests that one change. It checks that the opt-in works and existing
 callers still see the animation. Commit and push permissions come from you or your project.
-Use `drakom-handoff` to carry the decisions and remaining work to a fresh session.
+Use `drakom-handoff` to carry the decisions and remaining work to a fresh session. It prints
+a prompt to copy. It also saves the handoff in the work's plan, when there is one: the date,
+branch, last commit, uncommitted files and next step. A new handoff replaces the old one.
 
 ## Get a review you can act on
 
@@ -270,6 +273,24 @@ that names the branch or PR, or an Active or Next plan for the same work, and ch
 ownership, prior failures and both counts before proceeding. It won't open a duplicate just because the previous session lost its connection.
 If no push is needed, a fresh review of the full published PR can establish coverage
 when the earlier local report is missing. The first push still requires a local review.
+
+## Close plans after a merge
+
+Say you merged the startup PR last week, but its plan still says Active. The next time you
+run `drakom-plan`, `drakom-dev`, `drakom-ship` or `drakom-handoff`, the report ends by asking
+once whether to mark finished plans like it Done.
+
+> `skip-startup.md` merged in #42. Mark it `Done: merged in #42 (2026-12-18)`?
+
+- **Yes** changes that plan's status line. If you keep a `.drakom-ai/plans/queue.md` that links
+  the plan, its status there is corrected too. Nothing is added to the queue or reordered.
+- **No**, or no answer, changes nothing.
+- **Work left**, such as another piece or a release, means the plan stays Active. The agent
+  offers a corrected status line only if the current one is out of date.
+
+The agent checks each PR linked in a plan with `gh`. If it can't, it says the link is unchecked
+and changes nothing. It never offers Done for a pinned plan, or when a PR is open or the last one
+closed without merging. If Git tracks the plan, the question says so first.
 
 ## What changed
 
