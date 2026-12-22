@@ -47,6 +47,11 @@ It allows up to three local reviews and then up to three PR reviews.
 If important issues remain at either limit, it stops so you can rethink the approach.
 You decide when to merge.
 
+`drakom-plan`, `drakom-dev`, `drakom-ship` and `drakom-handoff` notice Active plans whose linked
+PR has merged. They ask once, at the end, before marking a finished plan Done or correcting the
+status of one with work left. If you keep a `.drakom-ai/plans/queue.md`, a yes also corrects that
+plan's status there. This needs `gh`, signed in; without it, nothing changes.
+
 [Follow one example from request to PR](docs/walkthrough.md) ·
 [Project rules and worktrees](docs/agent-workflows.md)
 
@@ -62,7 +67,7 @@ You decide when to merge.
 | `drakom-review` | Review the whole change. Use `continue` for a follow-up, `fix` for up to three rounds and `post` to publish one GitHub review. |
 | `drakom-ship` | Delegate one change, review it locally and on the PR, follow checks and post each PR review. Writes a plan if none matches. |
 | `drakom-pr` | Open a prepared branch as a GitHub PR. |
-| `drakom-handoff` | Get a short prompt to resume in a fresh session. |
+| `drakom-handoff` | Get a short prompt to resume in a fresh session. The handoff is also saved in the work's plan, when there is one. |
 | `drakom-opinions` | Compare answers from several tools at any step. It asks approved tools directly and gives you prompts to relay for the rest. |
 | `drakom-cleanup` | Inspect local plans and opinion folders over 7 days old. Approve cleanup before anything changes. |
 

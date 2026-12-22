@@ -19,6 +19,8 @@ description: Build one pull request's worth of work from a plan or a request, te
 Lines in `.drakom-ai/rules/dev.md` add to these steps and cannot remove the failing test first, the
 scope, or reporting each check as it ran.
 
+## Plan checks
+
 Write to a plan only when no part of its path below the root is a symlink. In a Git repository,
 run from its root: `git check-ignore -q --no-index <plan>` must succeed, and `git ls-files <plan>`
 must print nothing unless the user explicitly allows editing that tracked plan. This holds even for
@@ -47,5 +49,33 @@ ignore file unchanged and say what is blocked.
 
 Don't commit or push unless the user or the repo's rules say to. When the checks pass, update the
 plan's status line, if there is a plan. Keep the status word Active while work or review remains,
-and write no status word but Active, Next, Later or Done. Never create a plan. Stop after the build
-unless the user already authorized further work. Respect the limits of that authorization.
+and write no status word but Active, Next, Later or Done. Never create a plan. Unless the user
+already authorized further work, stop after the build, apart from the question under Merged plans.
+Respect the limits of that authorization.
+
+## Merged plans
+
+Do this last, with this skill's final report, so it never holds up the work. When another skill
+runs this one, skip it and leave it to that skill.
+
+- Look only at Active plans in `.drakom-ai/plans/` that have `**Pull request:** <url>` lines among
+  the paragraphs after the header and aren't `**Kind:** Pinned`. Only those lines count; ignore a
+  pull request cited anywhere else. With no such plan, make no `gh` call and skip the rest.
+- For each URL, run `gh pr view <url> --json state,mergedAt`. Go on with a plan only when its last
+  listed pull request merged and none is open. If `gh` is missing, not logged in or fails, or the
+  URL is not a GitHub pull request, say the link is unchecked and change nothing in that plan; never
+  infer its state.
+- If the plan still names work to do beyond the merged pull requests, such as another piece, a check
+  or a release, or you can't tell, don't offer Done. Offer a corrected status line that stays Active,
+  or nothing when the line is already right. Otherwise offer `Done: merged in #<number> (<date>)`,
+  from the last pull request.
+- Before asking, and again before each write, run the plan checks above on each file to change,
+  `queue.md` included: no part of its path below the root is a symlink and, in a Git repository, from
+  its root, `git check-ignore -q --no-index <file>` must succeed and `git ls-files <file>` must print
+  nothing. If a check fails or can't run, leave that file unchanged and say why. For a tracked file
+  that passes the others, say in the question that it is tracked, and write it only on that yes.
+- Ask one question for all the plans found, showing each new status line. Change only the status line
+  of each plan with a yes; no answer is a no. A yes here approves nothing else.
+- On a yes, if `.drakom-ai/plans/queue.md` exists and links the plan, correct only the status text on
+  that line. Never add, remove or reorder lines, or create the file. Without the file or a link, say
+  nothing about it.
