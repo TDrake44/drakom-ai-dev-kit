@@ -1,6 +1,6 @@
 ---
 name: drakom-cleanup
-description: Check where the local plans stand and clean up the kit's leftovers - stale plan statuses, broken links, plans whose pull request merged, and opinion folders over 7 days old, offering finished plans and their opinion folders in one list. Reports first; changes, moves or deletes nothing without a yes. Use for requests such as checking stale plans, where plans stand, or cleaning up old opinions.
+description: Check where the local plans stand and clean up the kit's leftovers - stale plan statuses, broken links, plans whose pull request merged, and opinion folders over 7 days old, offering finished plans and their opinion folders in one list. Reports first; changes, moves or deletes nothing without a yes. Use for checking stale plans, where plans stand, or cleaning up old opinions.
 ---
 
 # Cleanup
@@ -20,26 +20,27 @@ and make that offer for the rest.
 
 Expect each plan to start with a title, then `**Status:** <word>: <one line>`
 (word is Active, Next, Later, or Done) and `**Synopsis:**`. A missing header is
-a finding, not an error: offer to add or fix it, and never delete a plan for it.
+a finding: offer to add or fix it, and never delete a plan for it.
 
-Before reading large plans, inventory plan names, sizes, status headers,
+Before reading large plans, inventory names, sizes, status headers,
 incoming links, and the `**Pull request:** <url>` lines among the paragraphs
 after the header. Only those lines count; ignore a pull request cited anywhere
-else. Check material status claims against the current worktree, code, tests,
-documentation, and relevant commits. Classify each plan as current, deferred
-but useful, completed history, superseded, or uncertain. Read only the sections
-needed to justify that classification.
+else. Check material status claims against the current worktree and relevant
+commits. Classify each plan as current, deferred but useful, completed history,
+superseded, or uncertain. Read only the sections this needs.
 
 A plan without the line gets these checks unchanged and no `gh` call. For each
 URL, run `gh pr view <url> --json state,mergedAt`. If the last listed pull
-request merged, none is open, and the status is not Done, propose Done, as
-`Done: merged in #<number> (<date>)`. A Done plan with a listed pull request
-still open is a finding. If the last one closed without merging, the plan is
-uncertain, so ask. When `gh` is missing, not logged in or fails, or the URL is
-not a GitHub pull request, report that link as unchecked and finish the other
-checks; never infer its state from the plan's text.
+request merged, none is open, and the status isn't Done, propose Done, as
+`Done: merged in #<number> (<date>)`. Never propose Done for a `**Kind:** Pinned`
+plan, one naming work beyond its merged pull requests, or when you can't tell. A
+Done plan with a listed pull request still open is a finding. If the last one
+closed without merging, the plan is uncertain, so ask. When `gh` is missing, not
+logged in or fails, or the URL isn't a GitHub pull request, report that link as
+unchecked and finish the other checks; never infer its state from the plan's
+text.
 
-Open the report with the plans grouped by status word, each with its title. On a
+Open the report with plans grouped by status word, each with its title. On a
 yes to Done, change only the status line. Also offer one list to delete: every
 Done or proposed-Done plan whose last listed pull request `gh` showed merged
 with none open, or that lists none and is clearly completed or superseded, and
@@ -64,5 +65,5 @@ none in a spec or rule. Delete nothing outside `.drakom-ai/assets/opinions/`.
 ## Report
 
 Verify the remaining relative links and list what was kept, changed and deleted.
-Say that deletions of ignored files do not show in Git status, and that only
-this checkout was cleaned up, since other worktrees keep their own copies.
+Say that Git status doesn't show deleted ignored files, and that only this
+checkout was cleaned up; other worktrees keep their copies.

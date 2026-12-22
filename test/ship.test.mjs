@@ -233,7 +233,7 @@ test('ship fills in a stub plan from one set of questions, below its text and wi
     /nothing in it says how to tell the work is done/, /[Jj]udge the content, not the headings/,
     /[Bb]efore any write, ask the open questions together, each with a recommended answer/,
     /add the decisions, exclusions, acceptance criteria and tests below the existing text, rewriting none of it/,
-    /no approval stop/, /plan checks block the write or the plan is tracked, keep the answers in chat/,
+    /no approval stop/, /plan checks block the write or the plan is tracked, keep the answers in chat and in the build assignment\./,
     /[Aa] resume never interviews/,
   ]) {
     assert.match(stub, part);
@@ -322,6 +322,12 @@ test('ship reports the plan it created, reused or skipped', async () => {
   assert.match(report, /no `\.drakom-ai\/` or `plans\/`, say no plan was used/);
 });
 
+test('ship reports where it left a separate worktree', async () => {
+  const report = oneLine((await readFile(source, 'utf8')).split('## Report once')[1] ?? '');
+
+  assert.match(report, /[Gg]ive any leftover worktree's path\./);
+});
+
 test('the plan checks pass a fresh name beside a shared plan, and catch the shared one and a tracked one', async (t) => {
   const { root, git } = await disposableGit(t, 'ship-plan-');
   const plans = path.join(root, '.drakom-ai', 'plans');
@@ -362,7 +368,8 @@ test('ship limits authority to one explicit request, with no dependency on sibli
   assert.doesNotMatch(await shipText(), /skills\/drakom-|\.agents\/skills|\.claude\/skills/);
   const fallback = oneLine(await reference('without-skills'));
   for (const rule of [
-    /[Ww]ithout GitHub access, do the safe local work only/, /[Ww]ithout Git, offer a local patch in chat/,
+    /^# Work without a skill, remote, GitHub, Git or subagents /, /## No remote, GitHub, Git or subagents /,
+    /[Ww]ithout a remote or GitHub access, do the safe local work only/, /[Ww]ithout Git, offer a local patch in chat/,
     /adds a failing example for a behavior change, implements it, runs checks and inspects the diff/,
     /[Pp]ush and open the new PR yourself\. Use the repo template or summarize the outcome, risk, checks, review and undo steps/,
   ]) assert.match(fallback, rule);
@@ -563,9 +570,9 @@ test('ship ends its description, reviews and replies with a footer, and its hidd
   assert.match(footer, /In a review or reply:\n\n```markdown\n<sub>`\/drakom-ship` · Replied/, 'a review or reply keeps its own line');
   assert.match(footer, /^<sub>`\/drakom-ship` · Replied · AGENT_TOOL · MODEL \(EFFORT\) · Round N<\/sub>$/m, 'skill, action, agent tool, model, effort and round');
   for (const part of [
-    /End each PR description, review and reply you write with this line as its own paragraph/,
+    /End each PR description, review and reply you write with the matching line as its own paragraph/,
     /The action is `Full`, `Follow-up` or `Replied`\./,
-    /[Ll]eave the round out of a description/,
+    /A review using an installed `drakom-review`'s template keeps that footer, with the round, instead\./,
     /name the reviewer's tool and model for a review, whoever posts it, and your own otherwise/i,
     /even the whole line, but never a hidden marker/,
     /doesn't count toward a word budget/,
@@ -734,7 +741,7 @@ test('the selected PR reviewer must cover the published description even when on
     for (const rule of [
       /repository and PR number/, /published diff and description/, /unpublished work/,
       /reviewer.*confirm.*description snapshot/, /missing evidence.*incomplete/i,
-      /withhold the expected digest/i, /compute.*digest.*body.*read/i,
+      /withhold the expected digest/i, /compute a SHA-256 digest of the body they read/,
       /claim.*checked.*even when clear/i, /empty description/i,
     ]) assert.match(brief ?? '', rule);
   }

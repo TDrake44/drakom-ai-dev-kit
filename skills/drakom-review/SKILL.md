@@ -12,7 +12,7 @@ description: Review a local change or PR in chat. Use continue with a named revi
   route to for the changed paths. With none: a claim nothing backs, an input the author did not
   try, a stated risk that claims too little.
 - **Verification commands:** `.drakom-ai/rules/verification.md`, `AGENTS.md` or `CLAUDE.md`, else
-  the package scripts, Makefile or CI. Name the ones you used.
+  the package scripts, Makefile or CI. Name those you used.
 - **Risk labels:** the opening comment of `pull_request_template.md` (any case, or `.txt`) in
   `.github/`, the root or `docs/`, else **credentials** or **user data** (High),
   **agent instructions**, **weakens a check** or **other code** (Medium), and Low for the rest.
@@ -74,7 +74,7 @@ Have the reviewer confirm the diff and description snapshot inspected. Require a
 claim they checked against the change and their conclusion, even when clear. For an empty
 description or one with no claims, require them to say so. Compare their evidence with
 the exact body supplied and recheck it on GitHub. If they fetch the body independently,
-withhold the expected digest and have them compute a digest of the body they read.
+withhold the expected digest and have them compute a SHA-256 digest of the body they read.
 Verify it against GitHub. Missing evidence or a mismatch means the review is incomplete.
 Only for a follow-up include prior findings and decisions. Require evidence of the revision and
 files actually read. Reject unverifiable results. The reviewer never edits, posts or delegates.
