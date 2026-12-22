@@ -1,9 +1,9 @@
 <!--
-About 200 words outside these comments; count them before opening. Count words, not lines, and
-keep each bullet to one short line. A large change may run longer: keep Reviewer focus short and
-put the extra in Summary. Say what a user of the kit would see. Every sentence is a claim the
-reviewer will check; history and step-by-step detail go in commits or the plan. These comments
-don't render.
+About 200 words outside these comments and any footer line a skill adds at the end; count them
+before opening. Count words, not lines, and keep each bullet to one short line. A large change may
+run longer: keep Reviewer focus short and put the extra in Summary. Say what a user of the kit would
+see. Every sentence is a claim the reviewer will check; history and step-by-step detail go in
+commits or the plan. These comments don't render.
 
 Risk labels; name each that applies:
   consumer files: writes, overwrites or deletes files in a consumer's repo

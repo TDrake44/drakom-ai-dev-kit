@@ -114,6 +114,10 @@ The shipping agent hands the build and each repair round to a dev agent on its o
 model. The dev agent commits locally but never pushes or touches GitHub; the shipping
 agent verifies its work, pushes, posts and replies.
 
+PR descriptions, reviews and replies the skills post end with a small footer naming the skill, agent
+tool, model and effort, or `model unknown` if the tool doesn't show it. To leave any of that out,
+forbid it in your personal instructions or project rules.
+
 The separate risk check looks at what could go wrong from the diff alone.
 To choose its model, name one in `.drakom-ai/rules/review.md` or `AGENTS.md`.
 Most projects can use the default.

@@ -1816,6 +1816,82 @@ test('the pull request and review skills run the same risk check, with the same 
   assert.match(riskLabelsItem(review), /`pull_request_template\.md` \(any case, or `\.txt`\) in `\.github\/`, the root or `docs\/`/);
 });
 
+/** The footer rules that `drakom-pr`, `drakom-review` and `drakom-ship` share word for word, since they install separately. */
+const SHARED_FOOTER_SENTENCES = [
+  'Take the model\'s family and tier, not its exact ID, and its effort from the tool\'s settings or session info, never from the model\'s own description of itself.',
+  'Write `model unknown` if they don\'t show the model, and leave out an effort they don\'t show.',
+  'If the user\'s, project\'s or tool\'s rules forbid AI attribution or naming the model, leave out what they forbid, even the whole line',
+];
+
+test('the pull request, review and ship skills take the footer\'s model from the tool, and follow a rule against attribution', async () => {
+  const sources = {
+    'drakom-pr': (await prSkillFiles()).get('SKILL.md') ?? '',
+    'drakom-review': (await reviewSkillFiles()).get('references/github-review.md') ?? '',
+    'drakom-ship': await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'),
+  };
+
+  for (const [name, text] of Object.entries(sources)) {
+    for (const sentence of SHARED_FOOTER_SENTENCES) {
+      assert.equal(oneLine(text).split(sentence).length - 1, 1, `${name} should say once: ${sentence}`);
+    }
+  }
+});
+
+test('a pull request description ends with a footer line, whatever the template, outside the word budget', async () => {
+  const skill = (await prSkillFiles()).get('SKILL.md') ?? '';
+  const footer = skill.split('\n## Footer\n')[1]?.split('\n## ')[0] ?? '';
+
+  assert.ok(footer, 'the pull request skill has no Footer section');
+  assert.match(footer, /^<sub>`\/drakom-pr` · Opened · AGENT_TOOL · MODEL \(EFFORT\)<\/sub>$/m, 'skill, action, agent tool, model and effort');
+  for (const part of [
+    /[Ee]nd every description with this line as its own last paragraph, even when the template doesn't mention it/,
+    /doesn't count toward the word budget/,
+    /tool and model writing the description/,
+    /[Ww]hen another installed skill, such as `\/drakom-ship`, opens the pull request through this one, name that skill instead/,
+    /[Cc]ommit messages get no footer/,
+  ]) assert.match(oneLine(footer), part);
+  const [description] = itemsWith(skill, /^5\. \*\*Description\.\*\*/);
+  assert.match(description, /\[footer\]\(#footer\)/, 'the description step never points to the footer');
+});
+
+test('every PR template leaves a skill\'s footer out of the word budget and asks no person to add one', async () => {
+  for (const file of ['.github/pull_request_template.md', 'skills/drakom-pr/references/pull_request_template.md', 'skills/drakom-setup/references/pull_request_template.md']) {
+    const template = (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
+    const opening = oneLine(template.split('-->')[0]);
+
+    assert.match(opening, /About 200 words outside these comments and any footer line a skill adds at the end; count them before opening\./, file);
+    assert.doesNotMatch(template.slice(template.indexOf('-->')), /footer|\/drakom-/i, `${file} puts a footer where a person would fill it in`);
+  }
+});
+
+test('a posted review\'s footer names the reviewer\'s tool, model and round, before the commit links and the hidden marker', async () => {
+  const github = ((await reviewSkillFiles()).get('references/github-review.md') ?? '').replaceAll('\r\n', '\n');
+  const template = github.split('```markdown\n')[1]?.split('\n```')[0] ?? '';
+
+  assert.match(
+    template,
+    /\n<sub>`\/drakom-review` · Follow-up · AGENT_TOOL · MODEL \(EFFORT\) · Round N · \[`SHORT_BASE`\]\(BASE_URL\)…\[`SHORT_HEAD`\]\(HEAD_URL\)<\/sub>\n<!-- drakom-review head=<head> base=<base> -->$/,
+  );
+  const [rule] = itemsWith(github, /^- In the footer/);
+  for (const part of [
+    /Full or Follow-up/,
+    /reviewer's agent tool, model and effort, whoever posts the review/,
+    /the round only when shipping/,
+    /[Ll]ink both short SHAs/,
+    /even the whole line, but never the hidden marker/,
+    /[Ee]nd with the hidden marker using full head and base SHAs/,
+  ]) assert.match(rule ?? '', part);
+});
+
+test('the README and the walkthrough say what the footer names', async () => {
+  for (const file of ['README.md', 'docs/walkthrough.md']) {
+    const [footer] = itemsWith(await readFile(path.join(repositoryRoot, file), 'utf8'), /small footer/);
+    for (const part of [/descriptions?, reviews? and repl(?:y|ies)/, /skill, agent tool, model and effort/, /`model unknown`/, /forbid/]) {
+      assert.match(footer ?? '', part, file);
+    }
+  }
+});
+
 test('the starter template gives the skills\' default labels and levels, a word budget and a short Risk line', async () => {
   const starter = (await prSkillFiles()).get('references/pull_request_template.md') ?? '';
   const review = (await reviewSkillFiles()).get('SKILL.md') ?? '';

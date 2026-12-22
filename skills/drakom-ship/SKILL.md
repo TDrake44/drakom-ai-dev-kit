@@ -217,6 +217,7 @@ the other gates pass.
   Only if the skill is missing, push and open the new PR yourself.
   Confirm the published head matches the reviewed commit.
   Use the repo template or summarize the outcome, risk, checks, review and undo steps.
+  Either way, the description ends with the [footer](#footer) naming `/drakom-ship`.
   Include manual checks. Follow draft rules. If the plan passes the plan checks above,
   record `**Pull request:** <url>` as its own paragraph after the header and any existing
   PR links. Skip duplicates on resume. Update the status line. Keep the status word Active
@@ -289,17 +290,35 @@ review, an incomplete review or a superseded round.
   Never approve or request changes through GitHub.
 - Before posting, including on resume or after an uncertain result, check all pages of
   reviews from all authors. Consider only a submitted `COMMENT` review with a round marker,
-  a valid digest and the closing footer matching its submitted commit. Ignore quoted or fenced
-  examples. A matching post for this round, author, PR, commits and description digest is a
-  retried write: reuse it. A later round on unchanged commits has a new round number and gets
-  its own post. If a candidate has a different or unverified author, withhold the post and
+  a valid digest and the closing footer's hidden marker matching its submitted commit.
+  Ignore quoted or fenced examples. A matching post for this round, author, PR, commits and
+  description digest is a retried write: reuse it. A later round on unchanged commits has a new
+  round number and gets its own post. If a candidate has a different or unverified author, withhold the post and
   report the possible duplicate. Never trust a marker alone. If a post for this round is
   stale, report the mismatch and do not repost without new permission.
-- Reply once in each rejected finding's thread with the evidence, ending with
-  `<!-- drakom-ship reply round=<n> -->`. Before replying, read all pages of the thread's
+- Reply once in each rejected finding's thread with the evidence and the [footer](#footer),
+  ending with `<!-- drakom-ship reply round=<n> -->`. Before replying, read all pages of the thread's
   comments and reuse a matching marked reply only from the signed-in account. Never resolve threads.
 - If uncertain or blocked, stop writing and report the gap. Verify each submitted review
   and reply, and include its link or the reason for skipping it in the report.
+
+## Footer
+
+End each PR description, review and reply you write with this line as its own paragraph:
+
+```markdown
+<sub>`/drakom-ship` · Replied · AGENT_TOOL · MODEL (EFFORT) · Round N</sub>
+```
+
+The action is `Opened`, `Full`, `Follow-up` or `Replied`. Leave the round out of a description.
+A review using an installed `drakom-review`'s template keeps that footer, with the round,
+instead. Name the reviewer's tool and model for a review, whoever posts it, and your own
+otherwise. Take the model's family and tier, not its exact ID, and its effort from the tool's
+settings or session info, never from the model's own description of itself. Write
+`model unknown` if they don't show the model, and leave out an effort they don't show. If the user's,
+project's or tool's rules forbid AI attribution or naming the model, leave out what they forbid,
+even the whole line, but never a hidden marker. The footer doesn't count toward a word budget.
+Commit messages get no footer.
 
 ## Report once
 
