@@ -41,8 +41,7 @@ that.
 
 Print the prompt in the chat as one fenced block for the user to copy, using a longer fence than
 any inside it. After it, say only whether the plan's status line and Handoff section changed, and why
-not when a check stopped it. Then ask the question under Merged plans, if there is one. Don't start
-the session.
+not when a check stopped it. Then follow Merged plans. Don't start the session.
 
 ## Merged plans
 

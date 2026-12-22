@@ -49,8 +49,7 @@ You decide when to merge.
 
 `drakom-plan`, `drakom-dev`, `drakom-ship` and `drakom-handoff` notice Active plans whose linked
 PR has merged. They ask once, at the end, before marking a finished plan Done or correcting the
-status of one with work left. If you keep a `.drakom-ai/plans/queue.md`, a yes also corrects that
-plan's status there. This needs `gh`, signed in; without it, nothing changes.
+status of one with work left. This needs `gh`, signed in; without it, nothing changes.
 
 [Follow one example from request to PR](docs/walkthrough.md) ·
 [Project rules and worktrees](docs/agent-workflows.md)

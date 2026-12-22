@@ -291,8 +291,7 @@ once whether to mark finished plans like it Done.
 
 > `skip-startup.md` merged in #42. Mark it `Done: merged in #42 (2026-12-18)`?
 
-- **Yes** changes that plan's status line. If you keep a `.drakom-ai/plans/queue.md` that links
-  the plan, its status there is corrected too. Nothing is added to the queue or reordered.
+- **Yes** changes that plan's status line.
 - **No**, or no answer, changes nothing.
 - **Work left**, such as another piece or a release, means the plan stays Active. The agent
   offers a corrected status line only if the current one is out of date.

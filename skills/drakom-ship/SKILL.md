@@ -238,7 +238,7 @@ review of the next revision checks each repair.
 
 ## Footer
 
-End each PR description, review and reply you write with this line as its own paragraph.
+End each PR description, review and reply you write with the matching line as its own paragraph.
 
 In a description:
 
@@ -252,15 +252,14 @@ In a review or reply:
 <sub>`/drakom-ship` · Replied · AGENT_TOOL · MODEL (EFFORT) · Round N</sub>
 ```
 
-The action is `Full`, `Follow-up` or `Replied`. Leave the round out of a description.
-A review using an installed `drakom-review`'s template keeps that footer, with the round,
-instead. Name the reviewer's tool and model for a review, whoever posts it, and your own
-otherwise. Take the model's family and tier, not its exact ID, and its effort from the tool's
-settings or session info, never from the model's own description of itself. Write
-`model unknown` if they don't show the model, and leave out an effort they don't show. If the user's,
-project's or tool's rules forbid AI attribution or naming the model, leave out what they forbid,
-even the whole line, but never a hidden marker. The footer doesn't count toward a word budget.
-Commit messages get no footer.
+The action is `Full`, `Follow-up` or `Replied`. A review using an installed `drakom-review`'s
+template keeps that footer, with the round, instead. Name the reviewer's tool and model for a
+review, whoever posts it, and your own otherwise. Take the model's family and tier, not its exact
+ID, and its effort from the tool's settings or session info, never from the model's own description
+of itself. Write `model unknown` if they don't show the model, and leave out an effort they don't
+show. If the user's, project's or tool's rules forbid AI attribution or naming the model, leave out
+what they forbid, even the whole line, but never a hidden marker. The footer doesn't count toward a
+word budget. Commit messages get no footer.
 
 ## Report once
 
@@ -272,7 +271,8 @@ model, effort, round, base and head, files inspected, review links and any missi
 whether the request, personal instructions or the default chose the PR reviewer. Include rejections
 without a thread and their evidence. Give the plan path and whether you created, reused or skipped it,
 with the failed check for a skipped one; with no `.drakom-ai/` or `plans/`, say no plan was used.
-End the report, whatever the result, with the question under Merged plans, if there is one.
+Give any leftover worktree's path. End the report, whatever the result, with the question under
+Merged plans, if there is one.
 
 - **Blocked** if you cannot publish safely (including missing independent review before
   opening), need a decision or access, or stop with a failed check or important issue.
