@@ -777,13 +777,13 @@ test('the Active line dev and ship write is the plan header cleanup reads', asyn
   assert.deepEqual(words, ['Active', 'Next', 'Later', 'Done']);
   assert.match(plan, /`\*\*Status:\*\* <word>: <one line[^`]*>`/);
 
-  for (const name of ['dev', 'ship']) {
-    const text = await readFile(path.join(repositoryRoot, `skills/drakom-${name}/SKILL.md`), 'utf8');
+  for (const file of ['drakom-dev/SKILL.md', 'drakom-ship/SKILL.md', 'drakom-ship/references/plan.md']) {
+    const text = await readFile(path.join(repositoryRoot, 'skills', file), 'utf8');
     const lines = [...text.matchAll(/`(\*\*Status:\*\* [^`]*)`/g)].map(([, line]) => line);
-    assert.ok(lines.length > 0, `drakom-${name} writes no status line`);
-    for (const line of lines) assert.match(line, /^\*\*Status:\*\* Active: <[^>]+>$/, `drakom-${name}: ${line}`);
+    assert.ok(lines.length > 0, `${file} writes no status line`);
+    for (const line of lines) assert.match(line, /^\*\*Status:\*\* Active: <[^>]+>$/, `${file}: ${line}`);
   }
-  const ship = await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8');
+  const ship = await readFile(path.join(repositoryRoot, 'skills/drakom-ship/references/plan.md'), 'utf8');
   const header = /`# <Title>`, then `\*\*Status:\*\* [^`]*` and `\*\*Synopsis:\*\* <[^`]*>`, each its own paragraph/;
   assert.match(oneLine(ship), header, 'a plan ship writes lacks the header plan writes');
   assert.match(plan, header);
