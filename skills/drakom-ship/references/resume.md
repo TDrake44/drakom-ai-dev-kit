@@ -1,9 +1,10 @@
 # Resume, or carry on after something moved
 
-For a run that picks up earlier work, replaces its dev agent, or finds that the base or the PR's head
-moved. The limits and counts in `SKILL.md` still apply, and nothing here resets a count.
+For a resume, as "Start or resume" in `SKILL.md` defines it, or a run that replaces its dev agent or
+finds that the base or the PR's head moved. The limits and counts in `SKILL.md` still apply, and
+nothing here resets a count.
 
-## Pick up earlier work
+## Pick up an earlier ship run or an open PR
 
 - First find an Active plan whose `## Status details` names this branch or PR, then an Active or Next
   plan whose title and synopsis clearly match. Mark it Active and reuse it with no new plan or
@@ -22,7 +23,6 @@ revisions, findings, decisions and counts.
 
 ## The base or head moved
 
-- If the target changed, invalidate stale evidence and recheck.
 - If the base moves, rerun checks. The next review in that phase is a full review against the new base
   and counts a round like any other.
 - An unexpected head change requires verifying ownership and coverage again.

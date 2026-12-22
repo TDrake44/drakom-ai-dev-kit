@@ -21,21 +21,18 @@ says what may be posted and when. The footer is the one under "Footer" in `SKILL
   verify it as below.
 - Shipping adds to those checks: before each write, verify the open PR, repository, base, head
   and description still match the review. On a change, withhold the post and recheck the target
-  and review. Submit a single `COMMENT` review. Mark the summary with
-  `<!-- drakom-ship round=<n> body-sha256=<digest> -->` before the footer. Hash the exact UTF-8
-  description (empty if absent). Whether or not the review skill is installed, end the footer with
-  `<!-- drakom-review head=<head> base=<base> -->` using both full commit SHAs.
-  Never approve or request changes through GitHub.
-- Before posting, including on resume or after an uncertain result, check all pages of
-  reviews from all authors. Consider only a submitted `COMMENT` review with a round marker,
-  a valid digest and the closing footer's hidden marker matching its submitted commit.
-  Ignore quoted or fenced examples. A matching post for this round, author, PR, commits and
-  description digest is a retried write: reuse it. A later round on unchanged commits has a new
-  round number and gets its own post. If a candidate has a different or unverified author,
-  withhold the post and report the possible duplicate. Never trust a marker alone. If a post for
-  this round is stale, report the mismatch and do not repost without new permission.
+  and review. Submit a single `COMMENT` review. Mark the summary with the round marker, as the
+  resume step of "Start or resume" in `SKILL.md` gives it, before the footer. Whether or not the
+  review skill is installed, end the footer with
+  `<!-- drakom-review head=<head> base=<base> -->` using both full commit SHAs. Never approve or
+  request changes through GitHub.
+- Before posting, including on resume or after an uncertain result, check the posted reviews as the
+  resume step of "Start or resume" in `SKILL.md` says. A matching post for this round, author,
+  PR, commits and description digest is a retried write: reuse it. A later round on unchanged commits
+  has a new round number and gets its own post. If a candidate has a different or unverified author,
+  withhold the post and report the possible duplicate. If a post for this round is stale,
+  report the mismatch and do not repost without new permission.
 - Reply once in each rejected finding's thread with the evidence and the footer,
   ending with `<!-- drakom-ship reply round=<n> -->`. Before replying, read all pages of the thread's
   comments and reuse a matching marked reply only from the signed-in account. Never resolve threads.
-- If uncertain or blocked, stop writing and report the gap. Verify each submitted review
-  and reply, and include its link or the reason for skipping it in the report.
+- If uncertain or blocked, stop writing and report the gap.

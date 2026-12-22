@@ -45,6 +45,11 @@ async function filesOfSkill(name) {
   return files;
 }
 
+/** All of ship's text, `SKILL.md` and every reference, on one line: wording it must not hold may turn up in any file. */
+async function shipText() {
+  return oneLine([...(await filesOfSkill('drakom-ship')).values()].join('\n\n'));
+}
+
 /**
  * The frontmatter of a SKILL.md, parsed as YAML the way the `skills` CLI does.
  * @param {string} relativePath
@@ -484,7 +489,7 @@ test('review and ship scope reviewer choices and permission to the requested tar
   assert.match(review, /when shipping, keep the reviewer selected for this target/i);
   assert.match(ship, /both phases, by default use an isolated subagent from your own provider, then a fresh session, even when another provider is authorized for reviews in general/i);
   assert.match(ship, /different provider's tool only for a target the user named it for/i);
-  assert.doesNotMatch(ship, /published PR, prefer an authorized tool from a different provider/i);
+  assert.doesNotMatch(await shipText(), /published PR, prefer an authorized tool from a different provider/i);
 });
 
 test('standalone review prefers an authorized different provider, ship its own provider, then a fresh session, never self-review', async () => {
@@ -826,8 +831,7 @@ test('dev, ship and pr carry the same plan-edit guard: no symlink, no tracked pl
     assert.match(dev, part);
   }
   assertChecksRunForReal(oneLine(dev), 'the plan-edit guard');
-  const shipSkill = oneLine(await readFile(path.join(repositoryRoot, 'skills/drakom-ship/SKILL.md'), 'utf8'));
-  assert.doesNotMatch(shipSkill, /safe to edit/, 'ship names a vague safety test instead of the guard');
+  assert.doesNotMatch(await shipText(), /safe to edit/, 'ship names a vague safety test instead of the guard');
 });
 
 test('the plan-edit guard passes an ignored plan, and catches a missing ignore and a tracked plan', async (t) => {
@@ -2163,7 +2167,10 @@ test('every kit skill that names .drakom-ai/.gitignore carries the same setup st
     const text = (await readFile(path.join(repositoryRoot, file), 'utf8')).replaceAll('\r\n', '\n');
     const step = text.match(SETUP_STEP);
     if (step) copies.set(file, step[1].trim());
-    else assert.doesNotMatch(text, /`\.drakom-ai\/\.gitignore`/, `${file} names .drakom-ai/.gitignore without the setup step`);
+    else {
+      const all = [...(await filesOfSkill(file.split('/')[1])).values()].join('\n\n');
+      assert.doesNotMatch(all, /`\.drakom-ai\/\.gitignore`/, `${file} or its references name .drakom-ai/.gitignore without the setup step`);
+    }
   }
 
   assert.deepEqual([...copies.keys()].sort(), [`${OPINIONS_DIR}/SKILL.md`, `${PLAN_DIR}/SKILL.md`, 'skills/drakom-setup/SKILL.md']);
