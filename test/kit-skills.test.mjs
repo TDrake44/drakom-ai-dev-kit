@@ -1846,16 +1846,28 @@ test('a pull request description ends with a footer line, whatever the template,
   const footer = skill.split('\n## Footer\n')[1]?.split('\n## ')[0] ?? '';
 
   assert.ok(footer, 'the pull request skill has no Footer section');
-  assert.match(footer, /^<sub>`\/drakom-pr` · Opened · AGENT_TOOL · MODEL \(EFFORT\)<\/sub>$/m, 'skill, action, agent tool, model and effort');
+  assert.match(footer, /^<sub>Opened with `\/drakom-pr` · AGENT_TOOL · MODEL \(EFFORT\)<\/sub>$/m, 'action, skill, agent tool, model and effort');
   for (const part of [
     /[Ee]nd every description with this line as its own last paragraph, even when the template doesn't mention it/,
     /doesn't count toward the word budget/,
     /tool and model writing the description/,
-    /[Ww]hen another installed skill, such as `\/drakom-ship`, opens the pull request through this one, name that skill instead/,
+    /[Ww]hen another installed skill, such as `\/drakom-ship`, opens the pull request through this one and has its own footer for a description, use that line instead/,
     /[Cc]ommit messages get no footer/,
   ]) assert.match(oneLine(footer), part);
   const [description] = itemsWith(skill, /^5\. \*\*Description\.\*\*/);
   assert.match(description, /\[footer\]\(#footer\)/, 'the description step never points to the footer');
+});
+
+test('no skill or doc shows the old description footer, or has ship open a pull request in drakom-pr\'s words', async () => {
+  // The changelog keeps its history, and the tests name the old wording to forbid it.
+  const files = trackedFiles().filter((file) => /\.(?:md|svg)$/.test(file) && file !== 'CHANGELOG.md');
+  assert.ok(files.includes('skills/drakom-ship/SKILL.md'));
+  for (const file of files) {
+    const text = oneLine(await readFile(path.join(repositoryRoot, file), 'utf8'));
+    assert.doesNotMatch(text, /· Opened\b|`Opened`|Opened with `\/drakom-ship`|name that skill instead/, file);
+  }
+  const walkthrough = oneLine(await readFile(path.join(repositoryRoot, 'docs/walkthrough.md'), 'utf8'));
+  assert.match(walkthrough, /Built with `\/drakom-ship` · Claude Code · Claude Opus \(high\)/);
 });
 
 test('every PR template leaves a skill\'s footer out of the word budget and asks no person to add one', async () => {

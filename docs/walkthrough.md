@@ -179,8 +179,10 @@ and the agent marks it Active before building. If your repo keeps `.drakom-ai/pl
 ignored by Git and none matches, it writes a quick plan with stated assumptions and builds from it; start the
 request with `interview` to answer the open decisions first. If your plan
 doesn't say how to tell the work is done, it asks you the open questions together, adds your
-answers below the existing text and builds. It checks for an existing branch and PR,
-builds, tests, gets a fresh review and follows the published change. It respects
+answers below the existing text and builds. If the checkout has uncommitted edits it didn't make, it
+can build in a separate worktree and leave them alone, unless your rules say to stop and ask. It
+checks for an existing branch and PR, builds, tests, gets a fresh review and
+follows the published change. It respects
 draft requirements and stops for material decisions. Tool permissions and branch protections still apply.
 
 ### Who does the work
@@ -234,9 +236,10 @@ repeating it. If the posting account changed or an earlier post is stale, it rep
 the gap and withholds a second post.
 
 The PR description, reviews and replies each end with a small footer naming the skill, agent tool,
-model and effort, for example `/drakom-ship` · Opened · Claude Code · Claude Opus (high). The
-model comes from the tool's settings or session info, else it reads `model unknown`. If your rules
-forbid AI attribution or naming the model, the agent leaves that out.
+model and effort. A description that shipping writes ends with a line like
+“Built with `/drakom-ship` · Claude Code · Claude Opus (high)”. The model comes from the tool's
+settings or session info, else it reads `model unknown`. If your rules forbid AI
+attribution or naming the model, the agent leaves that out.
 
 ### Two separate limits
 
@@ -257,9 +260,9 @@ round three allows no further fix.
 **Stop and rethink** if an important problem remains at either limit. The agent
 reports what still breaks and waits for your decision. The run stops sooner if the same
 check still fails after two repairs, counted across local runs and CI. The first failure
-doesn't count. If a repair raises the risk or makes the
-PR's risk description inaccurate, the agent pauses before pushing and asks you
-how to proceed.
+doesn't count. A new error from the same command is still the same check. If a repair
+raises the risk or makes the PR's risk description inaccurate, the agent pauses
+before pushing and asks you how to proceed.
 
 For example, suppose the startup change passes on the third local review.
 The first PR review then catches a problem on a different platform. All three PR
