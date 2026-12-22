@@ -487,11 +487,13 @@ test('someone else\'s uncommitted edits move the build to a separate worktree, u
     /[Uu]nless user or project rules say to stop and ask/, /where those rules say, else outside this checkout/,
     // An ignored plan isn't in a new worktree.
     /[Kk]eep reading and writing plans in the original checkout, by full path, and run the plan checks there\./,
-    // A subagent may start in the original checkout, where the edits are.
-    /[Gg]ive the dev agent the worktree's path\./,
+    // Any of these may start in the original checkout, where the edits are. "Target" is what a reviewer's brief
+    // allows, and "local" leaves out the published PR's reviewer, who must not see unpublished work.
+    /[Gg]ive the dev agent, local risk check and local reviewers the worktree's path as their target\./,
     // The stop that stays covers what the run would use, not edits it leaves alone.
     /[Ss]top on uncertain ownership of any branch, commit or edit the run would build on or publish\./,
   ]) assert.match(item ?? '', part);
+  assert.match(oneLine(await readFile(source, 'utf8')), /[Gg]ive the reviewer only the goal, [^.]*\btarget\b/, 'the brief leaves out the target, so the path too');
   assert.doesNotMatch(item ?? '', /[Ss]top on uncertain ownership\./, 'a bare stop contradicts the worktree permission');
   const walkthrough = oneLine(await readFile(new URL('../docs/walkthrough.md', import.meta.url), 'utf8'));
   assert.match(walkthrough, /uncommitted edits it didn't make, it can build in a separate worktree and leave them alone, unless your rules say to stop and ask/);
