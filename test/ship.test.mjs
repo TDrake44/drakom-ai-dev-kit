@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import test from 'node:test';
 
@@ -22,6 +22,149 @@ function itemsWith(text, pattern) {
 
 /** A text on one line. @param {string} text */
 const oneLine = (text) => text.replace(/\s+/g, ' ');
+
+/** One of the ship skill's references, with LF endings. @param {string} name */
+async function reference(name) {
+  return (await readFile(new URL(`../skills/drakom-ship/references/${name}.md`, import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
+}
+
+/** `SKILL.md` and every reference: wording ship must not hold, or must hold once, may turn up in any file. */
+async function shipFiles() {
+  const folder = new URL('../skills/drakom-ship/references/', import.meta.url);
+  const files = (await readdir(folder)).filter((file) => file.endsWith('.md')).sort().map((file) => new URL(file, folder));
+  return (await Promise.all([source, ...files].map((file) => readFile(file, 'utf8')))).join('\n\n').replaceAll('\r\n', '\n');
+}
+
+/** The same files on one line. */
+const shipText = async () => oneLine(await shipFiles());
+
+/** The one section that limits the review rounds of both phases. */
+async function roundLimits() {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  return text.split('\n## Round limits\n')[1]?.split('\n## ')[0] ?? '';
+}
+
+/**
+ * The most words `SKILL.md` may hold. A run reads all of it, so this catches a new section, not one more sentence.
+ * Over it, move rules a run rarely needs into a reference; never trim wording to fit.
+ */
+const WORD_LIMIT = 3600;
+
+test('ship\'s SKILL.md stays short enough to follow', async () => {
+  const words = (await readFile(source, 'utf8')).split(/\s+/).filter(Boolean).length;
+  assert.ok(words <= WORD_LIMIT, `SKILL.md is ${words} words, over ${WORD_LIMIT}: move rules a run rarely needs into a reference, don't trim wording`);
+});
+
+/**
+ * Where a run needs each reference: the section, the trigger in the same step, and the file.
+ * @type {[string, RegExp, string][]}
+ */
+const POINTERS = [
+  ['Ship one change', /[Oo]nly for a missing skill, or without Git, GitHub access or subagents/, 'without-skills'],
+  ['Start or resume', /[Ww]henever anything suggests that work on this task may already have started/, 'resume'],
+  ['Start or resume', /[Ww]hen no plan matches, or nothing in the chosen plan says how to tell the work is done \(a stub\)/, 'plan'],
+  ['Who does what', /[Ii]f the dev agent cannot resume/, 'resume'],
+  ['Publish and follow through', /[Ii]f the base moves or the head changes unexpectedly/, 'resume'],
+  ['Published review rounds', /[Ff]or this run's first post or reply/, 'posting'],
+];
+
+test('ship names each reference in the step that needs it, to read before going on or stop', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  for (const [heading, trigger, name] of POINTERS) {
+    const section = text.split(new RegExp(`^##? ${heading}$`, 'm'))[1]?.split(/^## /m)[0] ?? '';
+    const [step] = itemsWith(section, trigger);
+    assert.ok(step, `${heading} never says when to read ${name}.md`);
+    assert.ok(
+      step.slice(step.search(trigger)).includes(`read \`references/${name}.md\` before going on; if you can't, stop.`),
+      `${heading} does not say to read ${name}.md first, or stop: ${step}`,
+    );
+  }
+  const folder = new URL('../skills/drakom-ship/references/', import.meta.url);
+  const shipped = (await readdir(folder)).filter((file) => file.endsWith('.md')).sort();
+  const named = new Set([...text.matchAll(/`references\/([\w-]+\.md)`/g)].map(([, file]) => file));
+  assert.deepEqual([...named].sort(), shipped, 'SKILL.md names each reference it ships, and only those');
+});
+
+test('any sign of earlier work sends a run to resume.md, and only the rules there say when they apply', async () => {
+  const text = oneLine(await readFile(source, 'utf8'));
+  const [item] = itemsWith(await startSection(), /may already have started/);
+  assert.match(item ?? '', /[Ww]henever anything suggests that work on this task may already have started \(a branch for it, an open PR, a plan, posted reviews, the conversation or the request\), read `references\/resume\.md`/);
+  // Loading the file is broad; what is a resume was never defined, and a definition sends some state the wrong way.
+  assert.doesNotMatch(await shipText(), /new run|makes (?:this|it) a resume|(?:is|counts as) a resume\b|earlier ship run/i, 'a definition of a resume or a new run');
+  assert.match(text, /Reuse an existing branch only for the same task/);
+
+  const resume = await reference('resume');
+  assert.match(oneLine(resume.split('\n## ')[0]), /Reading it doesn't by itself make the run a resume, for example when a first ship starts on an existing branch\. Each rule applies only when its own condition holds\./);
+  // Each rule keeps the condition it had when every run read it.
+  const [first] = itemsWith(resume, /^- On resume, first find an Active plan/);
+  for (const part of [
+    /With no such plan, write none, interview no one and keep the chat record\./,
+    /Recover the phase, both round counts, check counts and decisions from it, the conversation, commits, checks and posted round markers, and reconcile any disagreement\./,
+    /If uncertain, stop before another fix or push\./,
+  ]) assert.match(first ?? '', part);
+  assert.equal(itemsWith(resume, /^- An existing PR starts in the published phase\.$/).length, 1);
+  assert.equal(itemsWith(resume, /^- On resume always verify existing work before repeating it\.$/).length, 1);
+  assert.equal(itemsWith(resume, /^If the dev agent cannot resume, verify/).length, 1);
+  assert.equal(itemsWith(resume, /^- If the base moves, rerun checks\./).length, 1);
+  assert.equal(itemsWith(resume, /^- An unexpected head change requires/).length, 1);
+  assert.equal(itemsWith(resume, /^On resume without a push, a fresh full published review/).length, 1);
+
+  // A first ship on an existing branch reads both files, and a resume with no matching plan still writes none.
+  const opening = oneLine((await reference('plan')).split('\n## ')[0]);
+  assert.match(opening, /For when no plan matches the request, or the chosen plan doesn't say how to tell the work is done\./);
+  assert.match(opening, /On resume, write no new plan and interview no one\./);
+});
+
+test('the posted-review step holds the rules for relying on a posted round review, since a run that posts nothing never reads posting.md', async () => {
+  const [item] = itemsWith(await startSection(), /^- Before relying on a posted round review/);
+  for (const rule of [
+    /[Bb]efore relying on a posted round review, check all pages of reviews from all authors\./,
+    /Consider only a submitted `COMMENT` review with a round marker, a valid digest and the closing footer's hidden marker matching its submitted commit\./,
+    /Ignore quoted or fenced examples\./,
+    /Never trust a marker alone\./,
+    /The round marker is `<!-- drakom-ship round=<n> body-sha256=<digest> -->`; its digest hashes the exact UTF-8 description \(empty if absent\)\./,
+    // A resume that posts nothing never reads posting.md, so the closing marker's format is here too.
+    /The closing footer's marker is `<!-- drakom-review head=<head> base=<base> -->` with both full commit SHAs/,
+  ]) assert.match(item ?? '', rule);
+  // Said once: a run that posts meets the same conditions through the step's name.
+  const all = await shipText();
+  for (const once of [/all pages of reviews/g, /[Cc]onsider only a submitted/g, /quoted or fenced/g, /trust a marker alone/g, /body-sha256/g, /exact UTF-8/g]) {
+    assert.equal(all.match(once)?.length, 1, `${once} is not stated once`);
+  }
+  const [reuse] = itemsWith(await reference('posting'), /^- Before posting/);
+  assert.match(reuse ?? '', /^- Before posting, including on resume or after an uncertain result, check the posted reviews as the posted-review step of "Start or resume" in `SKILL\.md` says\./);
+  assert.match(oneLine(await reference('posting')), /Mark the summary with the round marker, as the posted-review step of "Start or resume" in `SKILL\.md` gives it, before the footer\./);
+});
+
+test('editorial corrections alone start no repair cycle, but only suggestions and old bugs are barred from starting a round', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const [repair] = itemsWith(text.split('## Build')[1] ?? '', /^3\. /);
+  assert.match(repair, /Suggestions, pre-existing bugs and editorial corrections alone never start a repair cycle; list them separately/);
+  const [published] = itemsWith(text.split('## Published review rounds')[1] ?? '', /^- In rounds one and two/);
+  assert.match(published, /Suggestions and pre-existing bugs alone never start a round\./);
+  assert.doesNotMatch(await shipText(), /editorial corrections[^.;]*\bround/i, 'a corrected description still gets its review');
+});
+
+test('every push rechecks a changed target, and no PR opens without a clear local review, even from a pushed branch', async () => {
+  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const [build, publish] = text.split('## Build and review')[1]?.split('## Publish and follow through') ?? [];
+  assert.match(oneLine(build ?? ''), /Do not open the PR without a clear local review and passing required local checks\./);
+  const [gate] = itemsWith(publish ?? '', /^- Before each push/);
+  assert.match(gate, /If the target changed, invalidate stale evidence and recheck\./);
+  assert.match(gate, /Push only after local checks pass\. Before the PR exists, also require a clear local review\./);
+});
+
+test('each ship reference stands alone: a title, a trigger, and no file outside its own skill unless installed', async () => {
+  for (const name of new Set(POINTERS.map(([, , file]) => file))) {
+    const text = await reference(name);
+    assert.match(text, /^# \S.*\n\n\S/, `${name}.md has no title and opening line`);
+    assert.doesNotMatch(text, /skills\/drakom-|\.agents\/skills|\.claude\/skills|\]\(#/, `${name}.md leans on a path or anchor it lacks`);
+    const skill = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+    for (const [, heading] of text.matchAll(/"([^"]+)" in `SKILL\.md`/g)) {
+      assert.match(skill, new RegExp(`^## ${heading}$`, 'm'), `${name}.md names a section SKILL.md lacks: ${heading}`);
+    }
+  }
+});
 
 test('standalone ship marks the approved plan Active after preflight and before the first edit', async () => {
   const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
@@ -63,7 +206,7 @@ test('ship picks or writes a plan in its own step after the Git preflight', asyn
 });
 
 test('ship writes a quick plan by default and interviews only on request', async () => {
-  const [item] = itemsWith(await startSection(), /quick plan/);
+  const [item] = itemsWith(await reference('plan'), /quick plan/);
 
   assert.ok(item, 'ship never writes a quick plan');
   for (const part of [
@@ -82,7 +225,7 @@ test('ship writes a quick plan by default and interviews only on request', async
 
 test('ship fills in a stub plan from one set of questions, below its text and with no approval stop', async () => {
   const start = await startSection();
-  const [stub] = itemsWith(start, /is a stub/);
+  const [stub] = itemsWith(await reference('plan'), /is a stub/);
 
   assert.ok(stub, 'ship never says what a stub plan is');
   for (const part of [
@@ -94,6 +237,8 @@ test('ship fills in a stub plan from one set of questions, below its text and wi
   ]) {
     assert.match(stub, part);
   }
+  // SKILL.md itself must say what sends a run to those questions.
+  assert.match(oneLine(start), /[Ww]hen no plan matches, or nothing in the chosen plan says how to tell the work is done \(a stub\)/);
   // The two lines that limit plan edits must leave room for the stub's answers.
   const [approve] = itemsWith(start, /approves it\. After these checks/);
   assert.match(approve ?? '', /change nothing else in it except to fill in a stub/);
@@ -103,18 +248,25 @@ test('ship fills in a stub plan from one set of questions, below its text and wi
 
 test('ship writes no plan without Git, .drakom-ai/plans/ or passing checks', async () => {
   const start = await startSection();
-  const [item] = itemsWith(start, /[Ww]rite no new plan/);
+  const plan = await reference('plan');
+  const [none] = itemsWith(start, /use no plan and ask no plan question/);
+  const [item] = itemsWith(plan, /^- Write no new plan/);
 
+  assert.ok(none, 'ship never says when it uses no plan');
   assert.ok(item, 'ship never says when it writes no plan');
+  assert.match(none, /^- Without Git or `\.drakom-ai\/plans\/`, use no plan and ask no plan question/);
   for (const part of [
-    /^- Without Git or `\.drakom-ai\/plans\/`, use no plan and ask no plan question/, /ask nothing about one/,
-    /not ignored, a symlink, tracked, a file already there, or a check that can't run or is unclear/,
-    /[Cc]reate no folder or ignore file/, /chat summary as the resume record/,
+    /ask nothing about one/,
+    /when a plan check fails for its path: not ignored, a symlink, tracked, a file already there, or a check that can't run or is unclear/,
   ]) {
     assert.match(item, part);
   }
-  assert.doesNotMatch(oneLine(start), /[Nn]ever create a plan/);
-  const [fresh] = itemsWith(start, /[Ff]or a new plan/);
+  for (const part of [/[Cc]reate no folder or ignore file/, /chat summary as the resume record/]) {
+    assert.match(none, part);
+    assert.match(item, part);
+  }
+  assert.doesNotMatch(await shipText(), /[Nn]ever create a plan/);
+  const [fresh] = itemsWith(plan, /[Ff]or a new plan/);
   assert.match(fresh ?? '', /nothing may exist at the path/);
   assert.match(fresh ?? '', /no permission makes a tracked path usable/);
 });
@@ -133,15 +285,16 @@ test('ship keeps and resumes from the plan\'s ## Status details', async () => {
   ]) {
     assert.match(update, part);
   }
-  const [resume] = itemsWith(start, /On resume, first find/);
+  const resume = oneLine((await reference('resume')).split('## When work already exists')[1]?.split('\n## ')[0] ?? '');
   for (const part of [
     /Active plan whose `## Status details` names this branch or PR, then an Active or Next plan whose title and synopsis clearly match/,
     /[Mm]ark it Active and reuse it with no new plan or interview/,
-    /[Rr]ecover the phase, both round counts, check counts and decisions/, /reconcile/, /[Nn]ever reset either count/,
-    /[Ww]ith no such plan, write none, interview no one and keep the chat record/,
+    /[Rr]ecover the phase, both round counts, check counts and decisions/, /reconcile/,
+    /[Aa]lways verify existing work before repeating it/, /[Ww]ith no such plan, write none, interview no one and keep the chat record/,
   ]) {
-    assert.match(resume ?? '', part);
+    assert.match(resume, part);
   }
+  assert.match(oneLine(await readFile(source, 'utf8')), /[Nn]ever reset either count on a retry, new session or new commit/);
   assert.match(update, /[Bb]efore assigning the build, record the branch, base and phase "building", for a reused plan too/);
 });
 
@@ -184,7 +337,7 @@ test('the plan checks pass a fresh name beside a shared plan, and catch the shar
 });
 
 test('ship suggests one guard for a recurring important finding, without a round or an unasked edit', async () => {
-  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const text = await shipFiles();
   const items = itemsWith(text, /recur/i);
 
   assert.equal(items.length, 1, 'state the recurrence rule once');
@@ -198,13 +351,20 @@ test('ship limits authority to one explicit request, with no dependency on sibli
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   for (const rule of [
     /explicit.*drakom-ship/i, /never.*merge.*deploy/i, /never.*force.push/i,
-    /draft.*promot/i, /no.*settings/i, /missing.*below/i,
-    /authorized.*sharing.*quota/i, /without GitHub/i, /same.*branch.*base/i,
+    /draft.*promot/i, /no.*settings/i, /missing skill[^.]*`references\/without-skills\.md`/i,
+    /never initialize a repo, add a remote or install tools just to ship/i,
+    /authorized.*sharing.*quota/i, /without Git, GitHub access or subagents/i, /same.*branch.*base/i,
     /never.*second PR/i, /never post a local review/i,
     /one GitHub `COMMENT` review per published round/i, /evidence replies to rejected findings/i,
     /never force-push[^.]*approve[^.]*request changes[^.]*resolve threads/i,
   ]) assert.match(text, rule);
-  assert.doesNotMatch(text, /skills\/drakom-|\.agents\/skills|\.claude\/skills/);
+  assert.doesNotMatch(await shipText(), /skills\/drakom-|\.agents\/skills|\.claude\/skills/);
+  const fallback = oneLine(await reference('without-skills'));
+  for (const rule of [
+    /[Ww]ithout GitHub access, do the safe local work only/, /[Ww]ithout Git, offer a local patch in chat/,
+    /adds a failing example for a behavior change, implements it, runs checks and inspects the diff/,
+    /[Pp]ush and open the new PR yourself\. Use the repo template or summarize the outcome, risk, checks, review and undo steps/,
+  ]) assert.match(fallback, rule);
 });
 
 test('ship loads each installed skill at its step and owns the review loop', async () => {
@@ -237,8 +397,8 @@ test('ship keeps publication with the coordinator and delegates building and rep
   }
   const flat = roles.replace(/\s+/g, ' ');
   assert.match(flat, /evaluate its own work and fix it in one pass.*never counts as a reviewer.*fresh independent reviews and the risk check/i);
-  assert.match(flat, /without subagents, do the dev work yourself and get each review from a fresh session\. Never self-review/i);
-  assert.doesNotMatch(flat, /subagent (?:count|budget)|usage track/i);
+  assert.match(oneLine(await reference('without-skills')), /without subagents, do the dev work yourself and get each review from a fresh session\. Never self-review/i);
+  assert.doesNotMatch(await shipText(), /subagent (?:count|budget)|usage track/i);
 });
 
 test('a mixed review in round one or two gets one dev assignment, after the post and before the replies and push', async () => {
@@ -251,9 +411,9 @@ test('a mixed review in round one or two gets one dev assignment, after the post
     /[Ss]uggestions, pre-existing bugs and editorial corrections alone never start a repair cycle/,
     /check its scope, risk, results and rejection evidence against the reviewed revision/,
   ]) assert.match(repair ?? '', part);
-  const rounds = (text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '').replace(/\s+/g, ' ');
+  const rounds = (text.split('## Published review rounds')[1]?.split('## Footer')[0] ?? '').replace(/\s+/g, ' ');
   assert.match(rounds, /[Ii]n rounds one and two, send the actionable findings and failing check evidence on the published revision to the dev agent together in one assignment/);
-  const order = ['Post each verified review', 'to the dev agent', 'reply in its thread', 'to the same PR'].map((part) => rounds.indexOf(part));
+  const order = ['posts every verified published review', 'to the dev agent', 'reply in its thread', 'to the same PR'].map((part) => rounds.indexOf(part));
   assert.ok(order.every((at) => at >= 0), `missing a step: ${order}`);
   assert.deepEqual([...order].sort((a, b) => a - b), order, 'post, assign, reply and push must come in that order');
 });
@@ -261,31 +421,29 @@ test('a mixed review in round one or two gets one dev assignment, after the post
 test('a rejection without a thread reaches the report and the next brief, rejections alone get a same-head review and an upheld one stops', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const local = text.split('## Publish')[0];
-  const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
+  const rounds = text.split('## Published review rounds')[1]?.split('## Footer')[0] ?? '';
   const report = text.split('## Report once')[1] ?? '';
   assert.match(local, /[Gg]ive the next reviewer every rejection with its evidence/);
   assert.match(local, /[Rr]ejections without a PR thread, including every local one, go in the report/);
   assert.match(rounds, /[Ww]ithout a thread, give the evidence in the next brief and the report/);
   assert.match(report, /rejections without a thread and their evidence/i);
   for (const phase of [local, rounds]) assert.match(phase, /only rejections remain.*same head without an empty commit/i);
-  assert.match(local, /[Ss]top when it upholds a rejected finding/);
+  assert.match(local, /[Ss]top when it upholds a rejected finding, when a dispute cannot be settled safely, for scope changes or for decisions only the user can make\./);
 });
 
 test('round three posts as Round 3 even when blocked, and neither phase allows another dev assignment or a fourth review', async () => {
-  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
-  const local = text.split('## Publish')[0].replace(/\s+/g, ' ');
-  const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
-  assert.match(local, /[Rr]ound three allows no further fix cycle: no dev assignment, triage, repair or fourth review in that phase/);
-  assert.match(local, /clear third local review permits publication once the other gates pass/i);
-  const [third] = itemsWith(rounds, /round three/i);
+  const [third] = itemsWith(await roundLimits(), /round three/i);
+  assert.equal((await shipText()).match(/round three/gi)?.length, 1, 'state the round-three rule once');
   for (const part of [
-    /no dev assignment, triage or repair/, /`Round 3` even when it blocks/, /link it in the report/,
-    /important problem or a required check fails.*`Blocked`.*rethink/, /clear third published review ends review.*checks, approvals and merge requirements/,
+    /[Rr]ound three allows no further fix cycle: no dev assignment, triage, repair or fourth review in that phase/,
+    /clear third local review permits publication once the other gates pass/i,
+    /`Round 3` even when it blocks/, /link it in the report/,
+    /important problem, or a required check fails.*`Blocked`.*rethink/, /clear third published review ends review.*checks, approvals and merge requirements/,
   ]) assert.match(third ?? '', part);
 });
 
 test('a check gets two repairs, counted once across local runs and CI and kept across a replacement', async () => {
-  const text = (await readFile(source, 'utf8')).replaceAll('\r\n', '\n');
+  const text = await shipFiles();
   const items = itemsWith(text, /same check still fails after two repairs/);
   assert.equal(items.length, 1, 'state the failure limit once');
   for (const part of [
@@ -297,7 +455,7 @@ test('a check gets two repairs, counted once across local runs and CI and kept a
     /deliberately failing test written before a change or repair is not a check failure/,
     /current counts with every assignment and on resume/, /stricter repo limits/,
   ]) assert.match(items[0], part);
-  const [replace] = itemsWith(text, /cannot resume/);
+  const [replace] = itemsWith(await reference('resume'), /^If the dev agent cannot resume, verify/);
   for (const part of [
     /verify the checkout and reconcile check counts before replacing it/, /[Ss]top if ownership or results are uncertain/,
     /task, permissions, phase, round, revisions, findings, decisions and counts/,
@@ -308,7 +466,7 @@ test('the skill, the project rules and the docs state one check limit, with none
   for (const name of ['skills/drakom-ship/SKILL.md', 'AGENTS.md', 'docs/walkthrough.md', 'docs/ship-flow.svg']) {
     const text = oneLine(await readFile(new URL(`../${name}`, import.meta.url), 'utf8'));
     assert.match(text, /after (?:two|2) repairs/, `${name} never gives the two-repair limit`);
-    assert.doesNotMatch(text, /fails twice|second failure|initial failure counts|repeated (?:check )?failure|check attempt/i, name);
+    assert.doesNotMatch(name.endsWith('SKILL.md') ? await shipText() : text, /fails twice|second failure|initial failure counts|repeated (?:check )?failure|check attempt/i, name);
   }
 });
 
@@ -334,32 +492,37 @@ test('the shipping docs say who builds and who publishes', async () => {
 
 test('every published review round is posted once, before fixing, and retries never duplicate it', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  const post = text.split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
-  assert.ok(post.length > 0, 'ship has no posting section');
+  const post = oneLine(await reference('posting'));
+  const rounds = text.split('## Published review rounds')[1]?.split('## Footer')[0] ?? '';
+  // What may be posted stays in SKILL.md, since every run needs it; how to post is in the reference.
   for (const rule of [
-    /coordinator posts every verified published review, including the first/i,
-    /reviewers stay read-only unless the user asks the named PR reviewer to post its own review/i,
+    /coordinator posts every verified published review before fixing anything, including the first/i,
+    /one attributed GitHub `COMMENT` review/,
+    /reviewers stay read-only unless the user asks the named PR reviewer to post its own review\. Then it writes only that review, and you verify it as that file says/i,
     /never post a local review, an incomplete review or a superseded round/i,
+    /chat-only request/i, /disclose any blocked action/i,
+    // A chat-only run posts nothing, so this can't wait in posting.md.
+    /[Vv]erify each submitted review and reply, and include its link or the reason for skipping it in the report\./,
+  ]) assert.match(rounds, rule);
+  for (const rule of [
+    /named PR reviewer to post its own review, it writes only that review, and you verify it/i,
     /installed.*`drakom-review post`/i, /inline comments for findings on the diff/i,
-    /if missing.*summary.*round/i, /chat-only request/i, /disclose any blocked action/i,
+    /if missing.*summary.*round/i,
     /before each write.*base.*head.*description/i, /commit_id.*reviewed head/i,
-    /pending review untouched.*stop/i, /round=<n> body-sha256=<digest>/,
-    /all pages.*all authors/i, /different or unverified author.*withhold/i,
-    /only a submitted `COMMENT` review.*footer.*quoted.*examples/i,
+    /pending review untouched.*stop/i, /different or unverified author.*withhold/i,
     /matching post for this round, author, PR, commits and description digest is a retried write: reuse it/i,
     /later round on unchanged commits has a new round number and gets its own post/i,
-    /stale.*do not repost/i, /never trust a marker alone/i,
+    /stale.*do not repost/i,
     /reply once in each rejected finding's thread with the evidence/i, /reply round=<n>/,
-    /reuse a matching marked reply only from the signed-in account/i, /never resolve threads/i, /link/i,
+    /reuse a matching marked reply only from the signed-in account/i, /never resolve threads/i,
   ]) assert.match(post, rule);
-  const rounds = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
-  assert.ok(rounds.indexOf('Post each verified review') < rounds.indexOf('to the dev agent'), 'posting comes before repairs');
+  assert.ok(rounds.indexOf('posts every verified published review') < rounds.indexOf('to the dev agent'), 'posting comes before repairs');
   assert.ok(rounds.indexOf('reply in its thread') < rounds.indexOf('to the same PR'), 'replies go out before a push changes the head');
   assert.match(rounds.replace(/\s+/g, ' '), /reply in its thread with evidence while the PR still matches the reviewed head/);
-  assert.match(post, /including the first and even on a draft/);
+  assert.match(rounds, /including the first and even on a draft/);
   assert.match(post, /add `Round <n>` to the visible footer/i);
   assert.match(text.split('## Report once')[1], /Needs inspection.*missing required post/i);
-  assert.doesNotMatch(text, /final verified published review|post only the final|one final/i);
+  assert.doesNotMatch(await shipText(), /final verified published review|post only the final|one final/i);
 });
 
 test('ship ends its description, reviews and replies with a footer, and its hidden markers stay last', async () => {
@@ -384,22 +547,23 @@ test('ship ends its description, reviews and replies with a footer, and its hidd
   assert.ok(open.indexOf('Either way') > open.indexOf('Only if the skill is missing'));
 
   // A resume finds a reply by its marker, which follows the footer.
-  const [reply] = itemsWith(text, /^- Reply once/);
-  assert.match(reply, /with the evidence and the \[footer\]\(#footer\), ending with `<!-- drakom-ship reply round=<n> -->`/);
+  const posting = await reference('posting');
+  assert.match(oneLine(posting), /footer is the one under "Footer" in `SKILL\.md`/);
+  const [reply] = itemsWith(posting, /^- Reply once/);
+  assert.match(reply, /with the evidence and the footer, ending with `<!-- drakom-ship reply round=<n> -->`/);
   assert.match(reply, /reuse a matching marked reply/);
 
   // A review keeps its order: round marker, footer, drakom-review marker. Detection reads the
   // marker, because a rule against attribution can leave out the visible line.
-  const [mark] = itemsWith(text, /^- Shipping adds to those checks/);
-  const order = ['<!-- drakom-ship round=<n>', 'before the footer', '<!-- drakom-review head=<head> base=<base> -->'].map((part) => mark.indexOf(part));
+  const [mark] = itemsWith(posting, /^- Shipping adds to those checks/);
+  const order = ['Mark the summary with the round marker', 'before the footer', '<!-- drakom-review head=<head> base=<base> -->'].map((part) => mark.indexOf(part));
   assert.ok(order.every((at) => at >= 0));
   assert.deepEqual([...order].sort((a, b) => a - b), order);
   assert.match(oneLine(text), /the closing footer's hidden marker matching its submitted commit/);
 });
 
 test('ship follows the review skill\'s shared posting section by its heading and keeps a fallback with the same checks', async () => {
-  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  const post = text.split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
+  const post = oneLine(await reference('posting'));
   const github = (await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8')).replaceAll('\r\n', '\n');
 
   const named = post.match(/`(## [^`]+)` section of its `references\/github-review\.md`/);
@@ -421,15 +585,16 @@ test('ship follows the review skill\'s shared posting section by its heading and
   // Ship-only rules live in ship and never in the shared section.
   const start = github.indexOf(`\n${named[1]}\n`);
   const shared = github.slice(start + 1).split(/\n(?=## )/)[0] ?? '';
+  const all = await shipText();
   for (const shipOnly of [/drakom-ship round=<n> body-sha256=<digest>/, /drakom-ship reply round=<n>/, /description \(empty if absent\)/]) {
-    assert.match(post, shipOnly);
+    assert.match(all, shipOnly);
     assert.doesNotMatch(shared, shipOnly);
   }
   assert.match(post, /Shipping adds[^.]*before each write, verify the open PR, repository, base, head and description/i);
 });
 
 test('a run submits only the pending review it created itself, in the shared section and in ship\'s fallback', async () => {
-  const post = oneLine(await readFile(source, 'utf8')).split('## Post each published review')[1]?.split('## Report once')[0] ?? '';
+  const post = oneLine(await reference('posting'));
   const fallback = post.split(/If missing/)[1]?.split('Shipping adds')[0] ?? '';
   const github = oneLine(await readFile(new URL('../skills/drakom-review/references/github-review.md', import.meta.url), 'utf8'));
   const shared = github.split(' - Pending review: ')[1]?.split(' - Retries: ')[0] ?? '';
@@ -501,7 +666,7 @@ test('a clean draft is a Clear draft, and the three published results never over
 
 test('ship requires a published review on open, resume and every repair push, with no local reviewer after publication', async () => {
   const text = await readFile(source, 'utf8');
-  const phase = text.split('## Published review rounds')[1]?.split('## Post each')[0] ?? '';
+  const phase = text.split('## Published review rounds')[1]?.split('## Footer')[0] ?? '';
   const summary = text.split('## Report once')[1] ?? '';
   const [review] = itemsWith(phase, /published PR review/i);
   for (const part of [
@@ -517,20 +682,23 @@ test('ship requires a published review on open, resume and every repair push, wi
   assert.match(flat, /only rejections remain.*same head without an empty commit/i);
   assert.match(flat, /escalate decisions only the user can make/i);
   assert.match(flat, /`Approval recommended` ends review only for the revision it verified/i);
-  assert.doesNotMatch(text.replace(/\s+/g, ' '), /fresh local review|GitHub repair attempt|attempt three/i);
+  assert.doesNotMatch(await shipText(), /fresh local review|GitHub repair attempt|attempt three/i);
   const report = summary.replace(/\s+/g, ' ');
   assert.match(report, /local and published.*separately.*reviewer.*round.*base and head.*review links/i);
   assert.match(report, /Needs inspection.*missing published review.*Ready to merge.*published PR review/i);
-  assert.match(report, /resume without a push.*full published review.*missing local review record/i);
-  assert.match(report, /missing local review record.*alone does not block readiness/i);
+  const record = oneLine((await reference('resume')).split('## Report without a local review record')[1] ?? '');
+  assert.match(record, /resume without a push.*full published review.*missing local review record/i);
+  assert.match(record, /missing local review record.*alone does not block readiness/i);
   assert.match(report, /Needs inspection.*other missing required evidence/i);
-  assert.match(report, /never.*replace.*local review before the first push/i);
+  assert.match(record, /never.*replace.*local review before the first push/i);
 });
 
 test('the selected PR reviewer must cover the published description even when only the body changes', async () => {
   const ship = await readFile(source, 'utf8');
   const review = await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8');
-  for (const skill of [ship, review]) {
+  // With drakom-review installed, ship follows its brief; without it, the fallback carries the same one.
+  assert.match(oneLine(ship), /[Ll]oad and follow `drakom-review` if installed for each review\. It covers the blind risk check, the reviewer's brief and their evidence/);
+  for (const skill of [await reference('without-skills'), review]) {
     const [brief] = itemsWith(skill, /PR target includes/i);
     for (const rule of [
       /repository and PR number/, /published diff and description/, /unpublished work/,
@@ -543,22 +711,21 @@ test('the selected PR reviewer must cover the published description even when on
 });
 
 test('each phase allows three review rounds, round three allows no fix, and counts survive resuming', async () => {
-  const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const review = (await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
-  const local = text.split('## Publish')[0];
-  const remote = text.split('## Published review rounds')[1]?.split('## Report')[0] ?? '';
+  const limits = oneLine(await roundLimits());
 
-  assert.match(local, /each phase allows up to three review rounds, and its first review is round one/i);
-  assert.match(local, /round three allows no further fix cycle/i);
-  assert.match(local, /three local review rounds/i);
-  assert.match(local, /first (?:full )?review (?:counts|is round one)/i);
-  assert.match(local, /third.*important.*stop.*before.*push.*rethink/i);
+  assert.match(limits, /each phase allows up to three review rounds, and its first review is round one/i);
+  assert.match(limits, /round three allows no further fix cycle/i);
+  assert.match(limits, /three local review rounds before the first push/i);
+  assert.match(limits, /third.*important.*stop.*rethink.*local phase that means no push, and no PR to continue local work/i);
   assert.match(review, /third review.*important.*stop.*rethink/i);
-  assert.match(remote, /three published review rounds.*round one regardless of local rounds/i);
-  assert.match(remote, /existing PR, continue its count/i);
-  assert.match(text, /resume.*both round counts/i);
-  assert.match(text, /existing PR starts in the published phase/i);
-  assert.doesNotMatch(text, /three repair rounds total|shared (?:limit|budget)/i);
+  assert.match(limits, /three published review rounds.*round one regardless of local rounds/i);
+  assert.match(limits, /existing PR, continue its count/i);
+  assert.equal((await shipText()).match(/three (?:local |published )?review rounds/gi)?.length, 3, 'state the limit once');
+  const resume = oneLine(await reference('resume'));
+  assert.match(resume, /On resume, first find.*Recover the phase, both round counts/);
+  assert.match(resume, /existing PR starts in the published phase/i);
+  assert.doesNotMatch(await shipText(), /three repair rounds total|shared (?:limit|budget)/i);
 });
 
 test('the kit requires separate authorization for PR follow-up and tells a clear draft from pending work', async () => {
@@ -595,12 +762,14 @@ test('the reviewer brief gives the goal, requirements, exclusions, scope, rules,
 test('ship assesses risk apart from the author where it can, reports a fallback and uses review\'s default levels', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
   const review = (await readFile(new URL('../skills/drakom-review/SKILL.md', import.meta.url), 'utf8')).replace(/\s+/g, ' ');
-  const risk = text.match(/2\. (.*?)Get a fresh read-only review/)?.[1] ?? '';
+  const step = text.match(/2\. (.*?)Get a fresh read-only review/)?.[1] ?? '';
+  const risk = oneLine(itemsWith(await reference('without-skills'), /blind risk check/)[0] ?? '');
   /** The `**label** (Level)` defaults in a text, in order. @param {string} from */
   const levels = (from) => [...from.matchAll(/((?:\*\*[^*]+\*\*(?:, | or )?)+) \((High|Medium)\)/g)]
     .flatMap(([, group, level]) => [...group.matchAll(/\*\*([^*]+)\*\*/g)].map(([, label]) => `${label}: ${level}`));
 
-  for (const part of [/isolated/, /author/, /report the fallback/, /project labels/, /Low for the rest/, /compare/]) assert.match(risk, part);
+  for (const part of [/isolated/, /author/, /report the fallback/, /project labels/, /Low for the rest/]) assert.match(risk, part);
+  for (const part of [/blind risk check/, /highest level and compare later assessments/, /what could break and how to undo it/]) assert.match(step, part);
   const defaults = levels(risk);
   assert.ok(defaults.length > 0, 'ship gives no default levels');
   assert.deepEqual(defaults, levels(review.match(/\*\*Risk labels:\*\*(.*?)- \*\*/)?.[1] ?? ''));
@@ -650,8 +819,11 @@ test('the Git sandbox ignores a caller repo and config passed down through Git v
 
 test('ship distinguishes withheld publication, a moving base and missing evidence on a PR', async () => {
   const text = (await readFile(source, 'utf8')).replace(/\s+/g, ' ');
-  assert.match(text, /base moves.*full review.*counts a round like any other/i);
-  assert.doesNotMatch(text, /counts no round|[Ss]top for disputes/);
+  assert.match(text, /[Nn]ever merge or rebase automatically/);
+  const resume = oneLine(await reference('resume'));
+  assert.match(resume, /base moves.*full review.*counts a round like any other/i);
+  assert.match(resume, /unexpected head change requires verifying ownership and coverage again/);
+  assert.doesNotMatch(await shipText(), /counts no round|[Ss]top for disputes/);
   assert.match(text, /reject.*evidence.*[Ss]top when it upholds a rejected finding/);
   assert.match(text, /Blocked.{0,280}cannot publish/i);
   assert.match(text, /Needs inspection.{0,120}published/i);
