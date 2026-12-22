@@ -988,7 +988,6 @@ test('merged plans: each skill\'s own plan checks cover the plan written, and ca
   for (const part of [
     /[Bb]efore asking, and again before each write/,
     /run this skill's plan checks on each file to change\./,
-    /[Ww]here they say plan, they mean that file/,
     /[Cc]reate or edit nothing to make a check pass/,
     /[Ii]f a check fails or can't run, leave that file unchanged and say why/,
     /one exception is a tracked file, one that `git ls-files` lists: when the other checks pass, say in the question that it is tracked, and write it only on that yes/,
@@ -1216,7 +1215,7 @@ test('cleanup proposes Done for a merged plan, but never a pinned one, one with 
   const [item] = itemsWith(await cleanupSkill(), /propose Done, as/);
 
   assert.match(item ?? '', /last listed pull request merged, none is open, and the status is(?:n't| not) Done, propose Done/);
-  assert.match(item ?? '', /[Nn]ever propose Done for a `\*\*Kind:\*\* Pinned` plan, one naming work still to do, or when you can't tell\./);
+  assert.match(item ?? '', /[Nn]ever propose Done for a `\*\*Kind:\*\* Pinned` plan, one naming work beyond its merged pull requests, or when you can't tell\./);
 });
 
 test('the docs give cleanup\'s 7-day age for opinion folders', async () => {

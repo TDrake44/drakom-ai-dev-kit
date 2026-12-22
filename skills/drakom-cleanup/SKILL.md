@@ -22,7 +22,7 @@ Expect each plan to start with a title, then `**Status:** <word>: <one line>`
 (word is Active, Next, Later, or Done) and `**Synopsis:**`. A missing header is
 a finding: offer to add or fix it, and never delete a plan for it.
 
-Before reading large plans, inventory plan names, sizes, status headers,
+Before reading large plans, inventory names, sizes, status headers,
 incoming links, and the `**Pull request:** <url>` lines among the paragraphs
 after the header. Only those lines count; ignore a pull request cited anywhere
 else. Check material status claims against the current worktree and relevant
@@ -33,13 +33,14 @@ A plan without the line gets these checks unchanged and no `gh` call. For each
 URL, run `gh pr view <url> --json state,mergedAt`. If the last listed pull
 request merged, none is open, and the status isn't Done, propose Done, as
 `Done: merged in #<number> (<date>)`. Never propose Done for a `**Kind:** Pinned`
-plan, one naming work still to do, or when you can't tell. A Done plan with a
-listed pull request still open is a finding. If the last one closed without
-merging, the plan is uncertain, so ask. When `gh` is missing, not logged in or
-fails, or the URL isn't a GitHub pull request, report that link as unchecked and
-finish the other checks; never infer its state from the plan's text.
+plan, one naming work beyond its merged pull requests, or when you can't tell. A
+Done plan with a listed pull request still open is a finding. If the last one
+closed without merging, the plan is uncertain, so ask. When `gh` is missing, not
+logged in or fails, or the URL isn't a GitHub pull request, report that link as
+unchecked and finish the other checks; never infer its state from the plan's
+text.
 
-Open the report with the plans grouped by status word, each with its title. On a
+Open the report with plans grouped by status word, each with its title. On a
 yes to Done, change only the status line. Also offer one list to delete: every
 Done or proposed-Done plan whose last listed pull request `gh` showed merged
 with none open, or that lists none and is clearly completed or superseded, and

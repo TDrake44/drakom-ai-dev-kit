@@ -368,6 +368,7 @@ test('ship limits authority to one explicit request, with no dependency on sibli
   assert.doesNotMatch(await shipText(), /skills\/drakom-|\.agents\/skills|\.claude\/skills/);
   const fallback = oneLine(await reference('without-skills'));
   for (const rule of [
+    /^# Work without a skill, remote, GitHub, Git or subagents /, /## No remote, GitHub, Git or subagents /,
     /[Ww]ithout a remote or GitHub access, do the safe local work only/, /[Ww]ithout Git, offer a local patch in chat/,
     /adds a failing example for a behavior change, implements it, runs checks and inspects the diff/,
     /[Pp]ush and open the new PR yourself\. Use the repo template or summarize the outcome, risk, checks, review and undo steps/,

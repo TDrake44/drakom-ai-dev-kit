@@ -1,4 +1,4 @@
-# Work without a skill, GitHub, Git or subagents
+# Work without a skill, remote, GitHub, Git or subagents
 
 Use only the parts for what's missing. The shipping rules in `SKILL.md` always apply.
 
@@ -30,7 +30,7 @@ the diff.
   withhold the expected digest and have them compute a SHA-256 digest of the body they read.
   Verify it against GitHub. Missing evidence or a mismatch means the review is incomplete.
 - Verify which files and commits the reviewer inspected.
-- `references/posting.md` says how to post without it.
+- `references/posting.md` says how to post.
 
 ## If `drakom-pr` isn't installed
 

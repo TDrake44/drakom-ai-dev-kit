@@ -11,9 +11,8 @@ For the plans found, using only their `**Pull request:** <url>` lines after the 
   or nothing when the line is already right. Otherwise offer `Done: merged in #<number> (<date>)`,
   from the last pull request.
 - Before asking, and again before each write, run this skill's plan checks on each file to change.
-  Where they say plan, they mean that file. Create or edit nothing to make a check pass. If a check
-  fails or can't run, leave that file unchanged and say why. The one exception is a tracked file, one
-  that `git ls-files` lists: when the other checks pass, say in the question that it is tracked, and
-  write it only on that yes.
+  Create or edit nothing to make a check pass. If a check fails or can't run, leave that file
+  unchanged and say why. The one exception is a tracked file, one that `git ls-files` lists: when the
+  other checks pass, say in the question that it is tracked, and write it only on that yes.
 - Ask one question for all the plans found, showing each new status line. Change only the status line
   of each plan with a yes; no answer is a no. A yes here approves nothing else.
