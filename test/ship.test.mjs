@@ -61,6 +61,7 @@ test('ship\'s SKILL.md stays short enough to follow', async () => {
  */
 const POINTERS = [
   ['Ship one change', /[Oo]nly for a missing skill, or without Git, GitHub access or subagents/, 'without-skills'],
+  ['Start or resume', /[Ww]ithout Git, a remote or PR access/, 'without-skills'],
   ['Start or resume', /[Ww]henever anything suggests that work on this task may already have started/, 'resume'],
   ['Start or resume', /[Ww]hen no plan matches, or nothing in the chosen plan says how to tell the work is done \(a stub\)/, 'plan'],
   ['Who does what', /[Ii]f the dev agent cannot resume/, 'resume'],
@@ -450,6 +451,7 @@ test('a check gets two repairs, counted once across local runs and CI and kept a
     /[Aa] repair is one attempt to fix a failing check followed by a completed rerun, local or in CI/,
     /first failure doesn't count/, /check's count is the number of repairs after which it still failed/,
     /stop as soon as the same check still fails after two repairs/,
+    /[Aa] new error from the same command is still the same check/,
     /[Cc]ount each repair once across local runs and CI/, /matching CI steps to the commands they run/,
     /rerun without a repair adds nothing/, /pass never resets a count/,
     /deliberately failing test written before a change or repair is not a check failure/,
@@ -468,6 +470,31 @@ test('the skill, the project rules and the docs state one check limit, with none
     assert.match(text, /after (?:two|2) repairs/, `${name} never gives the two-repair limit`);
     assert.doesNotMatch(name.endsWith('SKILL.md') ? await shipText() : text, /fails twice|second failure|initial failure counts|repeated (?:check )?failure|check attempt/i, name);
   }
+});
+
+test('the walkthrough says a new error from the same command is still the same check', async () => {
+  const walkthrough = oneLine(await readFile(new URL('../docs/walkthrough.md', import.meta.url), 'utf8'));
+  assert.match(walkthrough, /same check still fails after two repairs[^#]*[Aa] new error from the same command is still the same check\./);
+});
+
+test('someone else\'s uncommitted edits move the build to a separate worktree, unless a rule says to stop', async () => {
+  const [item] = itemsWith(await startSection(), /^- Check Git, `git status/);
+  for (const part of [
+    /Never overwrite existing changes\./, /Never publish unrelated commits or local edits\./,
+    /[Uu]ncommitted edits you didn't make need not stop the run/,
+    /in a separate worktree/, /edits untouched and unpublished/,
+    // A rule to stop and ask, or on where worktrees go, still wins.
+    /[Uu]nless user or project rules say to stop and ask/, /where those rules say, else outside this checkout/,
+    // An ignored plan isn't in a new worktree.
+    /[Kk]eep reading and writing plans in the original checkout, by full path, and run the plan checks there\./,
+    // A subagent may start in the original checkout, where the edits are.
+    /[Gg]ive the dev agent the worktree's path\./,
+    // The stop that stays covers what the run would use, not edits it leaves alone.
+    /[Ss]top on uncertain ownership of any branch, commit or edit the run would build on or publish\./,
+  ]) assert.match(item ?? '', part);
+  assert.doesNotMatch(item ?? '', /[Ss]top on uncertain ownership\./, 'a bare stop contradicts the worktree permission');
+  const walkthrough = oneLine(await readFile(new URL('../docs/walkthrough.md', import.meta.url), 'utf8'));
+  assert.match(walkthrough, /uncommitted edits it didn't make, it can build in a separate worktree and leave them alone, unless your rules say to stop and ask/);
 });
 
 test('the dev agent reports its evidence and stops where the coordinator would', async () => {
@@ -530,10 +557,12 @@ test('ship ends its description, reviews and replies with a footer, and its hidd
   const footer = text.split('\n## Footer\n')[1]?.split('\n## ')[0] ?? '';
 
   assert.ok(footer, 'ship has no Footer section');
+  assert.match(footer, /In a description:\n\n```markdown\n<sub>Built with `\/drakom-ship` · AGENT_TOOL · MODEL \(EFFORT\)<\/sub>\n```\n/, 'a description says what ship did');
+  assert.match(footer, /In a review or reply:\n\n```markdown\n<sub>`\/drakom-ship` · Replied/, 'a review or reply keeps its own line');
   assert.match(footer, /^<sub>`\/drakom-ship` · Replied · AGENT_TOOL · MODEL \(EFFORT\) · Round N<\/sub>$/m, 'skill, action, agent tool, model, effort and round');
   for (const part of [
     /End each PR description, review and reply you write with this line as its own paragraph/,
-    /`Opened`, `Full`, `Follow-up` or `Replied`/,
+    /The action is `Full`, `Follow-up` or `Replied`\./,
     /[Ll]eave the round out of a description/,
     /name the reviewer's tool and model for a review, whoever posts it, and your own otherwise/i,
     /even the whole line, but never a hidden marker/,
